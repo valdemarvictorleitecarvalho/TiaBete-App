@@ -1,4 +1,5 @@
 export type ConfirmButtonProps = {
-  urlToNavigate: string;
   labelButton: string;
+  urlToNavigate?: string;
+  onClick?: () => void;
 };

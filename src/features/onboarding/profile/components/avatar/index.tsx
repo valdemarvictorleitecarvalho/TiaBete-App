@@ -1,8 +1,8 @@
 import { CameraIcon, UserIcon } from "@phosphor-icons/react"
 
-import './onboarding-avatar.css';
+import './onboarding-profile-avatar.css';
 
-export const OnBoardingAvatar = () => {
+export const OnBoardingProfileAvatar = () => {
     return (
         <div className="avatar-wrapper">
             <div className="avatar">

@@ -1,0 +1,19 @@
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #DB0902;
+  color: white;
+  border-radius: 0.625rem;
+  padding: 0.8rem;
+}
+
+.error-icon {
+  flex-shrink: 0;
+}
+
+.error-text {
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}

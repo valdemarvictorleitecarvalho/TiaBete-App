@@ -1,35 +1,20 @@
-import { useState } from "react";
-import {
-  UserIcon,
-  CalendarBlankIcon,
-  EnvelopeIcon,
-  LockKeyIcon,
-} from "@phosphor-icons/react";
-import { StepIndicator } from "@shared/components/step-indicator";
-import { OnBoardingAvatar } from "./components/avatar";
+import { CalendarBlankIcon, EnvelopeSimpleIcon, LockKeyIcon, UserIcon } from "@phosphor-icons/react";
 import { InputArea } from "@shared/components/input-area";
 import { InputAreaType } from "@shared/components/input-area/@types";
-import { ConfirmButton } from "@shared/components/confirm-button";
+import { useState } from "react";
 
-import "./profile-onboarding-page.css";
+import './onboarding-profile-form.css';
 
-export const ProfileOnBoardingPage = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    birthDate: "",
-    email: "",
-    password: "",
-  });
+export const OnBoardingProfileForm = () => {
+    const [formData, setFormData] = useState({
+        name: "",
+        birthDate: "",
+        email: "",
+        password: "",
+      });
 
-  return (
-    <div className="onboarding-container">
-      <StepIndicator totalSteps={4} currentStep={0} />
-
-      <div className="onboarding-content">
-        <h1 className="onboarding-title">Quem é você?</h1>
-        <OnBoardingAvatar />
-
-        <div className="onboarding-form">
+    return (
+        <div className="onboarding-profile-form">
             <InputArea
                 icon={<UserIcon size={28} />}
                 placeholder="Nome Completo"
@@ -46,7 +31,7 @@ export const ProfileOnBoardingPage = () => {
             />
 
             <InputArea
-                icon={<EnvelopeIcon size={28} />}
+                icon={<EnvelopeSimpleIcon size={28} />}
                 type={InputAreaType.EMAIL}
                 placeholder="Email"
                 value={formData.email}
@@ -61,11 +46,5 @@ export const ProfileOnBoardingPage = () => {
                 onChange={(value) => setFormData({ ...formData, password: value })}
             />
         </div>
-      </div>
-
-      <div className="continue-button-onboarding">
-        <ConfirmButton urlToNavigate="/onboarding/sensor" labelButton="Continuar" />
-      </div>
-    </div>
-  );
-};
+    )
+}

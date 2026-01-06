@@ -12,5 +12,6 @@ export enum InputAreaType {
   TEXT = "text",
   EMAIL = "email",
   PASSWORD = "password",
-  DATE = "date"
+  DATE = "date",
+  NUMBER = "number",
 }

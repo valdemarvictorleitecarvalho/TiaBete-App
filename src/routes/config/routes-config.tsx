@@ -1,5 +1,8 @@
 import { LoginPage } from "@features/login/login-page";
-import { ProfileOnBoardingPage } from "@features/onboarding/profile/profile-onboarding-page";
+import { OnBoardingGlucosePage } from "@features/onboarding/glucose/onboarding-glucose-page";
+import { OnBoardingGoalsPage } from "@features/onboarding/goals/onboarding-goals-page";
+import { OnBoardingProfilePage } from "@features/onboarding/profile/onboarding-profile-page";
+import { OnBoardingSensorPage } from "@features/onboarding/sensor/onboarding-sensor-page";
 
 export const routes = [
     {
@@ -9,25 +12,25 @@ export const routes = [
     },
     {
         path: "/onboarding/profile",
-        element: <ProfileOnBoardingPage />,
+        element: <OnBoardingProfilePage />,
         protected: true,
     },
-    /** 
     {
         path: "/onboarding/sensor",
-        element: <SensorOnBoardingPage />,
+        element: <OnBoardingSensorPage />,
         protected: true,
-    },
+    }, 
     {
         path: "/onboarding/glucose",
-        element: <GlucoseOnBoardingPage />,
+        element: <OnBoardingGlucosePage />,
         protected: true,
     },
     {
         path: "/onboarding/goals",
-        element: <GoalsOnBoardingPage />,
+        element: <OnBoardingGoalsPage />,
         protected: true,
     },
+    /**
     {
         path: "/onboarding/pantry",
         element: <PantryOnBoardingPage />,

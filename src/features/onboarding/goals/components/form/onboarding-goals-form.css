@@ -1,0 +1,21 @@
+.onboarding-goals-form {
+  margin-top: 0.94rem;
+  width: 100%;
+  max-width: 23.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.onboarding-goals-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.onboarding-goals-input-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #2D3748;
+    margin: 0;
+}

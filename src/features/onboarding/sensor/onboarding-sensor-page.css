@@ -1,0 +1,72 @@
+.onboarding-sensor-container {
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.onboarding-sensor-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.2rem;
+  margin-bottom: 0rem;
+}
+
+.onboarding-sensor-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3748;
+}
+
+.onboarding-sensor-description {
+  color: #2D3748;       
+  text-align: center;   
+  font-size: 0.875rem;  
+  line-height: 1.25rem;
+  margin-top: 0rem;
+  margin-bottom: 1.7rem;
+  max-width: 20rem;    
+}
+
+.sensor-desc-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.65rem;
+  line-height: 1rem;
+  margin-top: 0.938rem;
+  margin-left: 0.625rem;
+  color: #2D3748; 
+}
+
+.sensor-desc-icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: #718096; 
+}
+
+.connect-button-sensor-onboarding {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.error-toast-wrapper {
+  margin-top: 10rem;
+}
+
+.manual-sensor-wrapper {
+  margin-top: auto;
+}
+
+.manual-sensor-button {
+  width: 100%;               
+  color: #0497CE;            
+  font-size: 0.82rem;      
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
