@@ -1,4 +1,5 @@
 import { LoginPage } from "@features/login/login-page";
+import { ProfileOnBoardingPage } from "@features/onboarding/profile/profile-onboarding-page";
 
 export const routes = [
     {
@@ -6,12 +7,12 @@ export const routes = [
         element: <LoginPage />,
         protected: false,
     },
-    /** 
     {
         path: "/onboarding/profile",
         element: <ProfileOnBoardingPage />,
         protected: true,
     },
+    /** 
     {
         path: "/onboarding/sensor",
         element: <SensorOnBoardingPage />,

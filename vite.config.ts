@@ -9,6 +9,7 @@ export default defineConfig({
       '@features': '/src/features',
       '@routes': '/src/routes',
       '@assets': '/src/assets',
+      '@shared': '/src/shared',
     }
   }
 })
