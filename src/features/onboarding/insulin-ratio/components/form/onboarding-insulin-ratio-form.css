@@ -7,7 +7,6 @@
   gap: 1.3rem;
 }
 
-/* Header toggle */
 .ratio-toggle-row {
   display: flex;
   align-items: center;
@@ -28,13 +27,12 @@
   margin-top: 0.2rem;
 }
 
-/* Fake switch */
 .ratio-switch {
-  width: 60px;
-  height: 40px;
+  width: 3.75rem;
+  height: 2.5rem;
   appearance: none;
   background: #ccc;
-  border-radius: 999px;
+  border-radius: 62.438rem;
   position: relative;
   cursor: pointer;
   transition: 0.2s;
@@ -47,20 +45,19 @@
 .ratio-switch::before {
   content: "";
   position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 32px;
-  height: 32px;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 2rem;
+  height: 2rem;
   background: white;
-  border-radius: 999px;
+  border-radius: 62.438rem;
   transition: 0.2s;
 }
 
 .ratio-switch:checked::before {
-  left: 24px;
+  left: 1.5rem;
 }
 
-/* Section Title */
 .ratio-section-title {
   font-size: 1.2rem;
   font-weight: 600;
@@ -68,7 +65,6 @@
   margin-bottom: 1.5rem;
 }
 
-/* Time grid */
 .ratio-time-list {
   display: flex;
   flex-direction: column;
@@ -90,7 +86,6 @@
   font-weight: 600;
 }
 
-/* Inputs */
 .ratio-input-group {
   display: flex;
   align-items: center;
@@ -100,8 +95,8 @@
 .ratio-input {
   width: 4rem;
   padding: 0.5rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid #02A0DB;
+  border-radius: 62.438rem;
+  border: 0.063rem solid #02A0DB;
   text-align: center;
   font-size: 0.875rem;
   font-weight: 600;

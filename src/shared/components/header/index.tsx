@@ -1,0 +1,33 @@
+import type { HeaderProps } from "./@types";
+import { useNavigate } from "react-router-dom";
+
+import "./header.css";
+
+export function Header({ userName, leftComponent }: Readonly<HeaderProps>) {
+  const navigate = useNavigate();
+
+  return (
+    <header className="header">
+      <div className="header-content">
+        
+        <div className="header-left">
+          {leftComponent ?? (
+            <h1>
+              Bem-vindo, <span className="header-user-bold">{userName}!</span>
+            </h1>
+          )}
+        </div>
+
+        <button
+          onClick={() => navigate("/profile")}
+          className="header-profile-button"
+        >
+          <img
+            src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&crop=face"
+            alt="Avatar"
+          />
+        </button>
+      </div>
+    </header>
+  );
+}

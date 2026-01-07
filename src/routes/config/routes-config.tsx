@@ -1,3 +1,4 @@
+import { HomePage } from "@features/home/home-page";
 import { LoginPage } from "@features/login/login-page";
 import { OnBoardingGlucosePage } from "@features/onboarding/glucose/onboarding-glucose-page";
 import { OnBoardingGoalsPage } from "@features/onboarding/goals/onboarding-goals-page";
@@ -40,6 +41,11 @@ export const routes = [
     {
         path: "/onboarding/insulin-ratio",
         element: <OnBoardingInsulinRatioPage />,
+        protected: true,
+    },
+    {
+        path: "/home",
+        element: <HomePage />,
         protected: true,
     },
 ]
