@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
 export type HeaderProps = {
-  userName: string;
+  userName?: string;
   leftComponent?: ReactNode; 
 };
