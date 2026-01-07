@@ -1,0 +1,132 @@
+.ratio-container {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.3rem;
+  gap: 1.3rem;
+}
+
+/* Header toggle */
+.ratio-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ratio-title {
+  font-weight: 600;
+  color: #2D3748;
+  margin: 0;
+}
+
+.ratio-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #797979;
+  margin: 0;
+  margin-top: 0.2rem;
+}
+
+/* Fake switch */
+.ratio-switch {
+  width: 60px;
+  height: 40px;
+  appearance: none;
+  background: #ccc;
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ratio-switch:checked {
+  background: #02A0DB;
+}
+
+.ratio-switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  background: white;
+  border-radius: 999px;
+  transition: 0.2s;
+}
+
+.ratio-switch:checked::before {
+  left: 24px;
+}
+
+/* Section Title */
+.ratio-section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2D3748;
+  margin-bottom: 1.5rem;
+}
+
+/* Time grid */
+.ratio-time-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ratio-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.75rem;
+}
+
+.ratio-time-label {
+  width: 7rem;
+  font-size: 0.875rem;
+  color: #02A0DB;
+  font-weight: 600;
+}
+
+/* Inputs */
+.ratio-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ratio-input {
+  width: 4rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #02A0DB;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.ratio-input:focus {
+  border-color: #02A0DB;
+}
+
+.ratio-unit {
+  font-size: 0.875rem;
+  color: #02A0DB;
+  font-weight: 600;
+}
+
+.ratio-single-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.75rem;
+}
+
+.ratio-unit-text {
+  font-size: 0.875rem;
+  color: #02A0DB;
+  font-weight: 600;
+}

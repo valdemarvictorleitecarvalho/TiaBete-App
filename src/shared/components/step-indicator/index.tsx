@@ -11,7 +11,7 @@ export const StepIndicator = ({ totalSteps, currentStep }: Readonly<StepIndicato
         <div key={index} className="step-wrapper">
           <div
             className={`step-dot ${
-              index <= currentStep ? "active" : "inactive"
+              index < currentStep ? "active" : "inactive"
             }`}
           />
           {index < totalSteps - 1 && (
@@ -25,4 +25,4 @@ export const StepIndicator = ({ totalSteps, currentStep }: Readonly<StepIndicato
       ))}
     </div>
   );
-}
+};

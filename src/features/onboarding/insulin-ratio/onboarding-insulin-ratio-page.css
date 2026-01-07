@@ -1,0 +1,39 @@
+.onboarding-insulin-ratio-container {
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.onboarding-insulin-ratio-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.2rem;
+  margin-bottom: 0rem;
+}
+
+.onboarding-insulin-ratio-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3748;
+}
+
+.onboarding-insulin-ratio-description {
+  color: #2D3748;       
+  text-align: center;   
+  font-size: 0.875rem;  
+  line-height: 1.25rem;
+  margin-top: 0rem;
+  margin-bottom: 1.7rem;
+  max-width: 20rem;    
+}
+
+.finish-button-insulin-ratio-onboarding {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+
