@@ -1,0 +1,6 @@
+.action-cards-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3rem;
+}

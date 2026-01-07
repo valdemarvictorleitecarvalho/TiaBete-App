@@ -1,0 +1,52 @@
+.glucose-card {
+  min-height: 8.75rem;
+  border-radius: 1rem;
+  padding: 1.7rem;
+  padding-bottom: 1rem;
+  color: white;
+  display: flex;
+  align-items: center;
+}
+
+.glucose-card-normal {
+  background: #02A0DB;
+}
+
+.glucose-card-high, .glucose-card-low {
+  background: #DB0902;
+}
+
+.glucose-card-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.glucose-card-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.glucose-card-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.glucose-number {
+  font-size: 3.5rem;
+  font-weight: 800;
+}
+
+.glucose-unit {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.glucose-label {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
