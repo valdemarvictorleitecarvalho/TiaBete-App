@@ -1,0 +1,15 @@
+.chat-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fafafa;
+}
+
+.chat-content {
+  flex: 1;
+  padding: 0 1.5rem;
+  overflow-y: auto;
+  padding-bottom: 14rem;
+  margin-top: 9rem;
+}
+

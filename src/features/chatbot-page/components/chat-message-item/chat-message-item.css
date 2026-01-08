@@ -1,0 +1,39 @@
+.chat-message {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-message.user {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 280px;
+  padding: 0.75rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  white-space: pre-wrap;       
+  word-break: break-word;     
+  overflow-wrap: break-word;
+}
+
+.chat-bubble p {
+  margin: 5px;
+  white-space: inherit;
+  word-break: inherit;
+  overflow-wrap: inherit;
+}
+
+.chat-message.bot .chat-bubble {
+  background: #EBEBEB;
+}
+
+.chat-message.user .chat-bubble {
+  background: #02a0db;
+  color: white;
+}
+
+.chat-bot-icon img {
+  width: 36px;
+  height: 36px;
+}

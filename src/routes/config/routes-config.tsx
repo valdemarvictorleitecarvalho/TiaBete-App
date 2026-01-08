@@ -1,3 +1,4 @@
+import { ChatbotPage } from "@features/chatbot-page";
 import { HomePage } from "@features/home/home-page";
 import { LoginPage } from "@features/login/login-page";
 import { OnBoardingGlucosePage } from "@features/onboarding/glucose/onboarding-glucose-page";
@@ -64,6 +65,11 @@ export const routes = [
     {
         path: '/community',
         element: <CommunityPage />,
+        protected: true,
+    },
+    {
+        path: '/chat',
+        element: <ChatbotPage />,
         protected: true,
     }
 ]
