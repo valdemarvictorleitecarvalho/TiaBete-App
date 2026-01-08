@@ -7,13 +7,17 @@
   padding: 1.5rem; 
   background: #FBFBFB;
   padding-bottom: 0.8rem;
-
+  height: 3.5rem;
 }
 
 .header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.header-left {
+  height: 100%;
 }
 
 .header-left h1 {

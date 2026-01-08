@@ -1,0 +1,16 @@
+.recipe-content-section-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 0.375rem;
+}
+
+.recipe-content-list {
+  font-size: 0.875rem;
+  padding-left: 1.125rem;
+  margin-bottom: 1rem;
+}
+
+.recipe-tab-preparation {
+  font-size: 0.875rem;
+  white-space: pre-line;
+}

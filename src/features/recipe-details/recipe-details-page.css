@@ -1,0 +1,48 @@
+.recipe-details-page {
+    min-height: 100dvh;
+}
+
+.recipe-details-content {
+  padding-inline: 1.5rem;
+  padding-bottom: 2.5rem;
+  margin-top: 7rem;
+}
+
+.recipe-details-title {
+  text-align: center;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: #2D3748;
+}
+
+.recipe-details-image {
+  overflow: hidden;
+  background: #02A0DB;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  margin-inline: -1.5rem;
+  width: calc(100% + 3rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recipe-details-image img {
+  border-radius: 1rem;
+  width: 80%;
+  height: 11.875rem;
+  object-fit: cover;
+}
+
+.recipe-details-description {
+  font-weight: 300;
+  font-size: 0.875rem;
+  color: #2D3748;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.recipe-details-tab-content {
+  margin-top: 0.75rem;
+  color: #2d3748;
+}

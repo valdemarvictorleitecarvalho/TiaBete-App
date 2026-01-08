@@ -1,0 +1,44 @@
+.recipe-details-tabs {
+  position: relative;
+  display: flex;
+  background: #ededed;
+  border-radius: 0.938rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.recipe-details-tabs-indicator {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: calc(50% - 0.25rem);
+  background: #02A0DB;
+  border-radius: 0.938rem;
+  transition: transform 0.25s ease;
+}
+
+.recipe-details-tabs-indicator.left {
+  transform: translateX(0);
+}
+
+.recipe-details-tabs-indicator.right {
+  transform: translateX(100%);
+}
+
+.recipe-details-tab-btn {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  padding: 0.75rem 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #2d3748;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.recipe-details-tab-btn.active {
+  color: white;
+}

@@ -1,0 +1,1 @@
+export type Ingredients = Record<string, string[]>;
