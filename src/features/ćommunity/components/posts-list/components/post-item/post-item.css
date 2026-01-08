@@ -55,6 +55,7 @@
 
 .post-actions {
   display: flex;
+  justify-content: space-between;
   gap: 1.2rem;
 }
 
@@ -68,4 +69,9 @@
   font-size: 0.85rem; 
   color: #718096;
   padding: 0;
+}
+
+.post-actions-left {
+  display: flex;
+  gap: 1.2rem;
 }

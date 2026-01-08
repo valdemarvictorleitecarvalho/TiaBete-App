@@ -1,4 +1,4 @@
-import { HeartIcon, NewspaperIcon } from "@phosphor-icons/react";
+import { ArrowBendUpRightIcon, HeartIcon, NewspaperIcon } from "@phosphor-icons/react";
 import type { PostItemProps } from "./@types";
 
 import "./post-item.css";
@@ -22,14 +22,20 @@ export function PostItem({ post }: Readonly<PostItemProps>) {
         <p className="post-content">{post.content}</p>
 
         <div className="post-actions">
-          <button type="button">
-            <HeartIcon size={20} />
-            <span>{post.likes}</span>
-          </button>
+          <div className="post-actions-left">
+            <button type="button">
+              <HeartIcon size={20} />
+              <span>{post.likes}</span>
+            </button>
+
+            <button type="button">
+              <NewspaperIcon size={20} />
+              <span>{post.comments}</span>
+            </button>
+          </div>
 
           <button type="button">
-            <NewspaperIcon size={20} />
-            <span>{post.comments}</span>
+            <ArrowBendUpRightIcon size={19} />
           </button>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { BottomNav } from "@shared/components/bottom-nav";
 import type { Post } from "./@types";
 import { mockAds, mockPosts } from "./@constants";
 import { FeaturedAds } from "./components/featured-ads";
-import { PostsList } from "./posts-list";
+import { PostsList } from "./components/posts-list";
 
 import "./community-page.css";
 
