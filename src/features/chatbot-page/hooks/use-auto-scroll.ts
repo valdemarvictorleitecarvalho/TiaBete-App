@@ -7,5 +7,5 @@ export function useAutoScroll({
 }: UseAutoScrollProps) {
   useEffect(() => {
     ref.current?.scrollIntoView({ behavior: "smooth" });
-  }, deps);
+  }, [ref, deps]);
 }

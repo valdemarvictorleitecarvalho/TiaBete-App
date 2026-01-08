@@ -9,5 +9,5 @@ export function useAutoResizeTextarea({
     if (!ref.current) return;
     ref.current.style.height = "auto";
     ref.current.style.height = ref.current.scrollHeight + "px";
-  }, [value]);
+  }, [value, ref]);
 }
