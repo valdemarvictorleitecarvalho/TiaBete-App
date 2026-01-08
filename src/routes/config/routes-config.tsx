@@ -8,6 +8,7 @@ import { OnBoardingProfilePage } from "@features/onboarding/profile/onboarding-p
 import { OnBoardingSensorPage } from "@features/onboarding/sensor/onboarding-sensor-page";
 import { RecipeDetailsPage } from "@features/recipe-details/recipe-details-page";
 import { RegisterInsulinPage } from "@features/register-insulin/register-insulin-page";
+import { CommunityPage } from "@features/ćommunity/community-page";
 
 export const routes = [
     {
@@ -58,6 +59,11 @@ export const routes = [
     {
         path: '/recipe/:id',
         element: <RecipeDetailsPage />,
+        protected: true,
+    },
+    {
+        path: '/community',
+        element: <CommunityPage />,
         protected: true,
     }
 ]

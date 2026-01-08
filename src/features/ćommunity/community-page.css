@@ -1,0 +1,10 @@
+.community-page {
+  min-height: 100dvh;
+  padding-bottom: 5.5rem; 
+  background: #fbfbfb;
+}
+
+.community-content {
+  padding: 1.5rem;
+  margin-top: 4.5rem; 
+}

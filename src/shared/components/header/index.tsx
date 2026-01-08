@@ -3,18 +3,28 @@ import { useNavigate } from "react-router-dom";
 
 import "./header.css";
 
-export function Header({ userName, leftComponent }: Readonly<HeaderProps>) {
+export function Header({
+  leftComponent,
+  title,
+  highlight,
+}: Readonly<HeaderProps>) {
   const navigate = useNavigate();
+
+  const shouldRenderTitle = title || highlight;
 
   return (
     <header className="header">
       <div className="header-content">
-        
         <div className="header-left">
           {leftComponent ?? (
-            <h1>
-              Bem-vindo, <span className="header-user-bold">{userName}!</span>
-            </h1>
+            shouldRenderTitle && (
+              <h1>
+                {title && <span>{title} </span>}
+                {highlight && (
+                  <span className="header-user-bold">{highlight}</span>
+                )}
+              </h1>
+            )
           )}
         </div>
 

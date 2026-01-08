@@ -9,7 +9,10 @@ import "./home-page.css";
 export const HomePage = () => {
     return (
         <>
-            <Header userName={"Persona"} />
+            <Header
+              title="Bem-vindo,"
+              highlight="Persona!"
+            />
             <main className="home-main">
                 <GlucoseCard value={120} status="normal" />
                 <ActionCards />
