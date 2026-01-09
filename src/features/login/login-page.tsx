@@ -20,11 +20,11 @@ export const LoginPage = () => {
         </button>
 
         <button
-          onClick={() => navigate("/onboarding/profile")}
+          onClick={() => navigate("/onboarding/login")}
           className="login-button"
         >
           <EnvelopeSimpleIcon size={24} />
-          Manual Register
+          Login with E-mail
         </button>
       </div>
     </div>

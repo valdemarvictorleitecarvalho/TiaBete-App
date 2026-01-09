@@ -10,6 +10,7 @@ import { LoginPage } from "@features/login/login-page";
 import { OnBoardingGlucosePage } from "@features/onboarding/glucose/onboarding-glucose-page";
 import { OnBoardingGoalsPage } from "@features/onboarding/goals/onboarding-goals-page";
 import { OnBoardingInsulinRatioPage } from "@features/onboarding/insulin-ratio/onboarding-insulin-ratio-page";
+import { OnBoardingLoginPage } from "@features/onboarding/login";
 import { OnBoardingPantryPage } from "@features/onboarding/pantry/onboarding-pantry-page";
 import { OnBoardingProfilePage } from "@features/onboarding/profile/onboarding-profile-page";
 import { OnBoardingSensorPage } from "@features/onboarding/sensor/onboarding-sensor-page";
@@ -25,34 +26,39 @@ export const routes = [
         protected: false,
     },
     {
+        path: "/onboarding/login",
+        element: <OnBoardingLoginPage />,
+        protected: false,
+    },
+    {
         path: "/onboarding/profile",
         element: <OnBoardingProfilePage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/onboarding/sensor",
         element: <OnBoardingSensorPage />,
-        protected: true,
+        protected: false,
     }, 
     {
         path: "/onboarding/glucose",
         element: <OnBoardingGlucosePage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/onboarding/goals",
         element: <OnBoardingGoalsPage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/onboarding/pantry",
         element: <OnBoardingPantryPage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/onboarding/insulin-ratio",
         element: <OnBoardingInsulinRatioPage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/home",
