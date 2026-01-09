@@ -18,6 +18,9 @@
   color: white;
   min-width: 20.15rem;
   min-height: 8.463rem;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
 }
 
 .featured-content {

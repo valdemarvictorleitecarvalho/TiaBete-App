@@ -10,7 +10,7 @@
 }
 
 .profile-menu-item.with-divider {
-  border-bottom: 1px dashed #02A0DB;
+  border-bottom: 0.063rem dashed #02A0DB;
 }
 
 .profile-menu-left {

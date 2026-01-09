@@ -17,6 +17,7 @@ import { OnBoardingSensorPage } from "@features/onboarding/sensor/onboarding-sen
 import { ProfilePage } from "@features/profile/profile-page";
 import { RecipeDetailsPage } from "@features/recipe-details/recipe-details-page";
 import { RegisterInsulinPage } from "@features/register-insulin/register-insulin-page";
+import { SupportNetworkPage } from "@features/support-network/support-network-page";
 import { CommunityPage } from "@features/ćommunity/community-page";
 
 export const routes = [
@@ -78,6 +79,11 @@ export const routes = [
     {
         path: '/community',
         element: <CommunityPage />,
+        protected: true,
+    },
+    {
+        path: '/community/support-network',
+        element: <SupportNetworkPage />,
         protected: true,
     },
     {

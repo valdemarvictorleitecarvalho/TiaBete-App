@@ -8,9 +8,9 @@
 }
 
 .chat-bubble {
-  max-width: 280px;
+  max-width: 17.5rem;
   padding: 0.75rem;
-  border-radius: 10px;
+  border-radius: 0.625rem;
   font-size: 0.85rem;
   white-space: pre-wrap;       
   word-break: break-word;     
@@ -18,7 +18,7 @@
 }
 
 .chat-bubble p {
-  margin: 5px;
+  margin: 0.313rem;
   white-space: inherit;
   word-break: inherit;
   overflow-wrap: inherit;
@@ -34,6 +34,6 @@
 }
 
 .chat-bot-icon img {
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
 }

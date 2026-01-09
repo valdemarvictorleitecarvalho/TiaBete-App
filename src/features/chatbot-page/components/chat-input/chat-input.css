@@ -15,7 +15,7 @@
   gap: 0.5rem;
   width: 100%;
   background: white;
-  border: 2px solid #02a0db;
+  border: 0.125rem solid #02a0db;
   border-radius: 1.2rem;
   padding: 0.6rem 0.6rem 0.6rem 1rem;
 }
@@ -28,14 +28,14 @@
   font-size: 0.85rem;
   line-height: 1.4;
   background: transparent;
-  min-height: 90px;
-  max-height: 120px;
+  min-height: 5.625rem;
+  max-height: 0.625rem;
   overflow-y: auto;
 }
 
 .chat-input button {
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 0.8rem;
   border: none;
   background: #f1f1f1;

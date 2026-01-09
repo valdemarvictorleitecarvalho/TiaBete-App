@@ -15,8 +15,8 @@
 }
 
 .chat-empty-icon img {
-  width: 120px;
-  height: 120px;
+  width: 7.5rem;
+  height: 7.5rem;
 }
 
 .chat-empty p {
@@ -28,7 +28,7 @@
 }
 
 .chat-suggestions {
-  min-width: 185px;
+  min-width: 11.563rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem;
@@ -37,11 +37,11 @@
 
 .chat-suggestions button {
   padding: 0.7rem;
-  border-radius: 10px;
+  border-radius: 0.625rem;
   border: none;
   background: #EBEBEB;
   color: #2D3748;
   font-size: 0.85rem;
   font-weight: 600;
-  width: 220px;
+  width: 13.75rem;
 }
