@@ -41,7 +41,7 @@ export const mockAds = [
       title: "TioPharma",
       oldPrice: "126,54",
       price: "57,99",
-      phone: "(83) 9763-2020",
+      phone: "(83) 99763-2020",
       image: medicineAd,
       gradient: "linear-gradient(90deg, #02a0db, #0294c9)",
     },

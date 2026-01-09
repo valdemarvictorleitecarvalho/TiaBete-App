@@ -7,6 +7,7 @@ import { OnBoardingInsulinRatioPage } from "@features/onboarding/insulin-ratio/o
 import { OnBoardingPantryPage } from "@features/onboarding/pantry/onboarding-pantry-page";
 import { OnBoardingProfilePage } from "@features/onboarding/profile/onboarding-profile-page";
 import { OnBoardingSensorPage } from "@features/onboarding/sensor/onboarding-sensor-page";
+import { ProfilePage } from "@features/profile/profile-page";
 import { RecipeDetailsPage } from "@features/recipe-details/recipe-details-page";
 import { RegisterInsulinPage } from "@features/register-insulin/register-insulin-page";
 import { CommunityPage } from "@features/ćommunity/community-page";
@@ -70,6 +71,11 @@ export const routes = [
     {
         path: '/chat',
         element: <ChatbotPage />,
+        protected: true,
+    },
+    {
+        path: '/profile',
+        element: <ProfilePage />,
         protected: true,
     }
 ]

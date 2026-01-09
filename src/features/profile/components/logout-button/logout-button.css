@@ -1,0 +1,13 @@
+.profile-logout {
+  margin-top: 2rem;
+  width: 100%;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #DB0902;
+}

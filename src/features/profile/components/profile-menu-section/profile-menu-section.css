@@ -1,0 +1,14 @@
+.profile-menu {
+  display: flex;
+  flex-direction: column;
+  background: #F2F2F2;
+  border-radius: 20px;
+}
+
+.profile-section-title {
+  color: #02A0DB;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  margin-top: 0;
+}

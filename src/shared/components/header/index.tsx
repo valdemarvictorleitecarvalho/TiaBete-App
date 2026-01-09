@@ -7,6 +7,7 @@ export function Header({
   leftComponent,
   title,
   highlight,
+  showProfileButton = true,
 }: Readonly<HeaderProps>) {
   const navigate = useNavigate();
 
@@ -28,15 +29,17 @@ export function Header({
           )}
         </div>
 
-        <button
-          onClick={() => navigate("/profile")}
-          className="header-profile-button"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&crop=face"
-            alt="Avatar"
-          />
-        </button>
+        {showProfileButton && (
+          <button
+            onClick={() => navigate("/profile")}
+            className="header-profile-button"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&crop=face"
+              alt="Avatar"
+            />
+          </button>
+        )}
       </div>
     </header>
   );

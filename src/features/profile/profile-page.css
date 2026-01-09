@@ -1,0 +1,16 @@
+.profile-page {
+  min-height: 100dvh;
+  margin-top: 4rem;
+}
+
+.profile-upper {
+  padding: 1rem 1.5rem 2rem;
+}
+
+.profile-content {
+  padding: 0 1.5rem;
+}
+
+.profile-preferences {
+    margin-top: 1rem;
+}
