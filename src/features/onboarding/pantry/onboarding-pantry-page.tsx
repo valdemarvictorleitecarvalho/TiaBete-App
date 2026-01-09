@@ -1,6 +1,6 @@
 import { ConfirmButton } from "@shared/components/confirm-button";
 import { StepIndicator } from "@shared/components/step-indicator";
-import { OnBoardingPantryForm } from "./components/form";
+import { PantryGeneralForm } from "@shared/components/pantry-general-form";
 
 import './onboarding-pantry-page.css';
 
@@ -13,7 +13,7 @@ export const OnBoardingPantryPage = () => {
                 <h1 className="onboarding-pantry-title">Despensa Inteligente</h1>
                 <p className="onboarding-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
 
-                <OnBoardingPantryForm />
+                <PantryGeneralForm />
             </div>
     
             <div className="continue-button-pantry-onboarding">

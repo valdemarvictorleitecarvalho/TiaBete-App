@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { pantryItems } from "./@constants"
 
-import './onboarding-pantry-form.css';
+import './pantry-general-form.css';
 
-export const OnBoardingPantryForm = () => {
+export const PantryGeneralForm = () => {
     const [selected, setSelected] = useState<string[]>([]);
 
     const toggleItem = (id: string) => {

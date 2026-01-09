@@ -1,0 +1,74 @@
+.config-sensor-container {
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-sensor-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.2rem;
+  margin-bottom: 0rem;
+}
+
+.config-sensor-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3748;
+}
+
+.config-sensor-description {
+  color: #2D3748;       
+  text-align: center;   
+  font-size: 0.875rem;  
+  line-height: 1.25rem;
+  margin-top: 0rem;
+  margin-bottom: 1.7rem;
+  max-width: 20rem;    
+}
+
+.sensor-config-desc-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.65rem;
+  line-height: 1rem;
+  margin-top: 0.938rem;
+  margin-left: 0.625rem;
+  color: #2D3748; 
+}
+
+.sensor-config-desc-icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: #718096; 
+}
+
+.connect-button-sensor-config {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.error-config-toast-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 10rem;
+}
+
+.manual-config-sensor-wrapper {
+  margin-top: auto;
+}
+
+.manual-config-sensor-button {
+  width: 100%;               
+  color: #0497CE;            
+  font-size: 0.82rem;      
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+

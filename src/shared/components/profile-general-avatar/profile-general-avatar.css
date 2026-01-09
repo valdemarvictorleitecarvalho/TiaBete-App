@@ -1,9 +1,9 @@
-.avatar-wrapper {
+.profile-general-avatar-wrapper {
   position: relative;
   margin-bottom: 2rem;
 }
 
-.avatar {
+.profile-general-avatar {
   width: 6.75rem;
   height: 6.75rem;
   border-radius: 50%;
@@ -13,11 +13,11 @@
   justify-content: center;
 }
 
-.avatar-icon {
+.profile-general-avatar-icon {
   color: #02A0DB;
 }
 
-.avatar-button {
+.profile-general-avatar-button {
   position: absolute;
   bottom: 0;
   right: 0;

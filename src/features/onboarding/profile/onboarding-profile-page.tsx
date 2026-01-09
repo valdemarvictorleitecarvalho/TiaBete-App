@@ -1,6 +1,6 @@
 import { StepIndicator } from "@shared/components/step-indicator";
-import { OnBoardingProfileAvatar } from "./components/avatar";
-import { OnBoardingProfileForm } from "./components/form";
+import { ProfileGeneralAvatar } from "@shared/components/profile-general-avatar";
+import { ProfileGeneralForm } from "@shared/components/profile-general-form";
 import { ConfirmButton } from "@shared/components/confirm-button";
 
 import "./onboarding-profile-page.css";
@@ -13,9 +13,9 @@ export const OnBoardingProfilePage = () => {
 
       <div className="onboarding-profile-content">
         <h1 className="onboarding-profile-title">Quem é você?</h1>
-        <OnBoardingProfileAvatar />
+        <ProfileGeneralAvatar />
 
-        <OnBoardingProfileForm />
+        <ProfileGeneralForm />
       </div>
 
       <div className="continue-button-profile-onboarding">

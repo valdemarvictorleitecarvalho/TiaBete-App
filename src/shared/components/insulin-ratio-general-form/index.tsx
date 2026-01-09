@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { InsulinRatioMeals } from "./@constants";
 
-import "./onboarding-insulin-ratio-form.css";
+import "./insulin-ratio-general-form.css";
 
-export const OnBoardingInsulinRatioForm = () => {
+export const InsulinRatioGeneralForm = () => {
   const [customByTime, setCustomByTime] = useState(true);
 
   const [timeRatios, setTimeRatios] = useState(InsulinRatioMeals);

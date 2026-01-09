@@ -1,4 +1,10 @@
 import { ChatbotPage } from "@features/chatbot-page";
+import { ConfigGlucosePage } from "@features/config/glucose/config-glucose-page";
+import { ConfigGoalsPage } from "@features/config/goals/config-goals-page";
+import { ConfigInsulinRatioPage } from "@features/config/insulin-ratio/config-insulin-ratio-page";
+import { ConfigPantryPage } from "@features/config/pantry/config-pantry-page";
+import { ConfigProfilePage } from "@features/config/profile/config-profile-page";
+import { ConfigSensorPage } from "@features/config/sensor/config-sensor-page";
 import { HomePage } from "@features/home/home-page";
 import { LoginPage } from "@features/login/login-page";
 import { OnBoardingGlucosePage } from "@features/onboarding/glucose/onboarding-glucose-page";
@@ -77,5 +83,35 @@ export const routes = [
         path: '/profile',
         element: <ProfilePage />,
         protected: true,
-    }
+    },
+    {
+        path: "/config/sensor",
+        element: <ConfigSensorPage />,
+        protected: true,
+    }, 
+    {
+        path: "/config/glucose",
+        element: <ConfigGlucosePage />,
+        protected: true,
+    },
+    {
+        path: "/config/goals",
+        element: <ConfigGoalsPage />,
+        protected: true,
+    },
+    {
+        path: "/config/pantry",
+        element: <ConfigPantryPage />,
+        protected: true,
+    },
+    {
+        path: "/config/insulin-ratio",
+        element: <ConfigInsulinRatioPage />,
+        protected: true,
+    },
+    {
+        path: "/config/profile",
+        element: <ConfigProfilePage />,
+        protected: true,
+    },
 ]

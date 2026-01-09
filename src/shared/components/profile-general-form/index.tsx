@@ -3,9 +3,9 @@ import { InputArea } from "@shared/components/input-area";
 import { InputAreaType } from "@shared/components/input-area/@types";
 import { useState } from "react";
 
-import './onboarding-profile-form.css';
+import './profile-general-form.css';
 
-export const OnBoardingProfileForm = () => {
+export const ProfileGeneralForm = () => {
     const [formData, setFormData] = useState({
         name: "",
         birthDate: "",
@@ -14,7 +14,7 @@ export const OnBoardingProfileForm = () => {
       });
 
     return (
-        <div className="onboarding-profile-form">
+        <div className="profile-general-form">
             <InputArea
                 icon={<UserIcon size={28} />}
                 placeholder="Nome Completo"

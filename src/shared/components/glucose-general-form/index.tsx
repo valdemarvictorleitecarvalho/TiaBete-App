@@ -3,15 +3,15 @@ import { InputArea } from "@shared/components/input-area";
 import { InputAreaType } from "@shared/components/input-area/@types";
 import { useState } from "react";
 
-import './onboarding-glucose-form.css';
+import './glucose-general-form.css';
 
-export const OnBoardingGlucoseForm = () => {
+export const GlucoseGeneralForm = () => {
     const [formData, setFormData] = useState({
         currentGlucose: "",
     });
 
     return (
-        <div className="onboarding-glucose-form">
+        <div className="glucose-general-form">
             <InputArea
                 icon={<DropIcon size={28} />}
                 type={InputAreaType.NUMBER}

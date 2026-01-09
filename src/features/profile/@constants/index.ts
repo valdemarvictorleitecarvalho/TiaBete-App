@@ -1,11 +1,12 @@
-import { LinkIcon, TargetIcon, BasketIcon, UserCircleGearIcon } from "@phosphor-icons/react";
+import { LinkIcon, TargetIcon, BasketIcon, UserCircleGearIcon, TestTubeIcon } from "@phosphor-icons/react";
 
 export const menuMyHealthItems = [
-  { icon: LinkIcon, label: "Conexão do Sensor", path: "/onboarding/sensor" },
-  { icon: TargetIcon, label: "Metas de Glicemia", path: "/onboarding/goals" },
-  { icon: BasketIcon, label: "Despensa Inteligente", path: "/onboarding/pantry" },
+  { icon: LinkIcon, label: "Conexão do Sensor", path: "/config/sensor" },
+  { icon: TargetIcon, label: "Metas de Glicemia", path: "/config/goals" },
+  { icon: BasketIcon, label: "Despensa Inteligente", path: "/config/pantry" },
+  { icon: TestTubeIcon, label: "Insulina/Carboidratos", path: "/config/insulin-ratio"},
 ];
 
 export const menuPreferencesItems = [
-  { icon: UserCircleGearIcon, label: "Conta e Segurança", path: "/onboarding/profile" },
+  { icon: UserCircleGearIcon, label: "Conta e Segurança", path: "/config/profile" },
 ];

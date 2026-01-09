@@ -1,0 +1,27 @@
+.config-profile-container {
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-profile-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2.2rem;
+}
+
+.config-profile-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3748;
+  margin-bottom: 1.5rem;
+}
+
+.continue-button-profile-config {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}

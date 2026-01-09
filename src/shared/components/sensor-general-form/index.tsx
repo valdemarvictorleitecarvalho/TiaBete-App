@@ -4,9 +4,9 @@ import { InputAreaType } from "@shared/components/input-area/@types";
 import { useState } from "react";
 import type { SensorFormProps } from "./@types";
 
-import './onboarding-sensor-form.css';
+import './sensor-general-form.css';
 
-export const OnBoardingSensorForm = ({ onChange }: SensorFormProps) => {
+export const SensorGeneralForm = ({ onChange }: SensorFormProps) => {
     const [formData, setFormData] = useState({
         emailLibreLinkUp: "",
         passwordLibreLinkUp: "",
@@ -19,7 +19,7 @@ export const OnBoardingSensorForm = ({ onChange }: SensorFormProps) => {
     };
 
     return (
-        <div className="onboarding-sensor-form">
+        <div className="sensor-general-form">
             <InputArea
                 icon={<EnvelopeSimpleIcon size={28} />}
                 type={InputAreaType.EMAIL}

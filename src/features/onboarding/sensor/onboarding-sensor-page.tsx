@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ConfirmButton } from "@shared/components/confirm-button"
 import { StepIndicator } from "@shared/components/step-indicator"
-import { OnBoardingSensorForm } from "./components/form";
+import { SensorGeneralForm } from "../../../shared/components/sensor-general-form";
 import { LockLaminatedIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { ErrorToast } from "@shared/components/error-toast";
@@ -41,7 +41,7 @@ export const OnBoardingSensorPage = () => {
           Insira suas credenciais do LibreLinkUp para sincronização automática
         </p>
 
-        <OnBoardingSensorForm onChange={setFormData} />
+        <SensorGeneralForm onChange={setFormData} />
 
         <div className="sensor-desc-wrapper">
           <LockLaminatedIcon size={16} className="sensor-desc-icon" />
