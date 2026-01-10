@@ -21,12 +21,14 @@ export const SupportNetworkPage = () => {
       <Header leftComponent={<ReturnArrow />} />
 
       <main className="support-content">
-        <h2>Rede de Apoio</h2>
+        <h2 style={{ '--i': 0 } as React.CSSProperties}>Rede de Apoio</h2>
 
-        <SupportSearch
-          value={searchQuery}
-          onChange={handleSearch}
-        />
+        <div style={{ '--i': 1 } as React.CSSProperties}>
+          <SupportSearch
+            value={searchQuery}
+            onChange={handleSearch}
+          />
+        </div>
 
         {notFound && <ErrorToast message="Local Inexistente" />}
 

@@ -7,19 +7,21 @@ import './config-goals-page.css';
 
 export const ConfigGoalsPage = () => {
     return (
-        <div className="config-goals-container">
+        <>
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
-            <div className="config-goals-content">
-                <h1 className="config-goals-title">Definir Metas de Glicemia</h1>
-                <p className="config-goals-description">Insira seu intervalo alvo para personalizar alertas e relatórios</p>
+            <div className="config-goals-container">
+                <div className="config-goals-content">
+                    <h1 className="config-goals-title">Definir Metas de Glicemia</h1>
+                    <p className="config-goals-description">Insira seu intervalo alvo para personalizar alertas e relatórios</p>
 
-                <GoalsGeneralForm />
+                    <GoalsGeneralForm />
+                </div>
+        
+                <div className="continue-button-goals-config">
+                    <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+                </div>
             </div>
-    
-            <div className="continue-button-goals-config">
-                <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
-            </div>
-        </div>
+        </>
     );
 }

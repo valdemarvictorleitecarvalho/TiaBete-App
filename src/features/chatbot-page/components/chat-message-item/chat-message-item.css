@@ -1,10 +1,38 @@
 .chat-message {
   display: flex;
   gap: 0.5rem;
+  animation: messageIn 0.25s ease-out forwards;
 }
 
 .chat-message.user {
   justify-content: flex-end;
+  animation-name: messageInUser;
+}
+
+.chat-message.bot {
+  animation-name: messageInBot;
+}
+
+@keyframes messageInUser {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes messageInBot {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .chat-bubble {

@@ -17,6 +17,11 @@
   color: white;
   background: #02A0DB;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.circle-btn:active {
+  transform: scale(0.92);
 }
 
 .units-display {

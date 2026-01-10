@@ -4,6 +4,18 @@
   margin-top: 1.25rem;
   display: flex;
   flex-direction: column;
+  animation: slideUpFade 180ms ease-out;
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .config-goals-content {

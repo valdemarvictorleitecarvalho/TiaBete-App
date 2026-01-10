@@ -1,4 +1,3 @@
-
 import { statusConfig } from "../recipe-list/components/recipe-card/@constants";
 import type { GlucoseCardProps } from "./@types";
 

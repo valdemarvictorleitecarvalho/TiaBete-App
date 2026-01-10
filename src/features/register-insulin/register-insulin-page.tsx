@@ -42,9 +42,9 @@ export const RegisterInsulinPage = () => {
 
         <div className="insulin-page">
             <main className="insulin-main">
-                <h2>Registrar Insulina</h2>
+                <h2 style={{ '--i': 0 } as React.CSSProperties}>Registrar Insulina</h2>
 
-                <div className="register-insulin-selectors">
+                <div className="register-insulin-selectors" style={{ '--i': 1 } as React.CSSProperties}>
                     <DateLabel date={dateStr} />
 
                     <PillSection
@@ -55,13 +55,15 @@ export const RegisterInsulinPage = () => {
                     />
                 </div>
 
-                <UnitsCounter
+                <div style={{ '--i': 2 } as React.CSSProperties}>
+                  <UnitsCounter
                     value={units}
                     onIncrement={incrementUnits}
                     onDecrement={decrementUnits}
-                />
+                  />
+                </div>
 
-                <div className="register-insulin-selectors">
+                <div className="register-insulin-selectors" style={{ '--i': 3 } as React.CSSProperties}>
                     <PillSection
                         title="Motivo"
                         options={reasonOptions}
@@ -70,7 +72,7 @@ export const RegisterInsulinPage = () => {
                     />
                 </div>
 
-                <div className="register-insuline-confirm-button">
+                <div className="register-insuline-confirm-button" style={{ '--i': 4 } as React.CSSProperties}>
                     <ConfirmButton labelButton={"Confirmar Aplicação"} onClick={handleConfirm} />
                 </div>
 

@@ -17,7 +17,7 @@ export const NutritionCards = ({
         <span>{carbs} carbs</span>
       </div>
 
-      <div className="nutri-item">
+      <div className="nutri-item" style={{ '--i': 0 } as React.CSSProperties}>
         <div className="nutri-item-icon">
           <EggIcon size={30} />
         </div>

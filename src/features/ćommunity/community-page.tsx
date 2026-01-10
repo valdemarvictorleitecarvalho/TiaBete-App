@@ -18,8 +18,16 @@ export const CommunityPage = () => {
       />
 
       <main className="community-content">
-        <FeaturedAds ads={mockAds} />
-        <PostsList posts={posts} />
+        <div style={{ '--i': 0 } as React.CSSProperties}>
+
+        </div>
+        <div>
+          <FeaturedAds ads={mockAds} />
+        </div>
+
+        <div style={{ '--i': 1 } as React.CSSProperties}>
+          <PostsList posts={posts} />
+        </div>
       </main>
 
       <BottomNav />

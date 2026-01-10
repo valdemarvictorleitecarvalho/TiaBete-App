@@ -9,19 +9,21 @@ import "./config-profile-page.css";
 export const ConfigProfilePage = () => {
 
   return (
-    <div className="config-profile-container">
+    <>
       <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
-      <div className="config-profile-content">
-        <h1 className="config-profile-title">Quem é você?</h1>
-        <ProfileGeneralAvatar />
+      <div className="config-profile-container">
+        <div className="config-profile-content">
+          <h1 className="config-profile-title">Quem é você?</h1>
+          <ProfileGeneralAvatar />
 
-        <ProfileGeneralForm />
-      </div>
+          <ProfileGeneralForm />
+        </div>
 
-      <div className="continue-button-profile-config">
-        <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+        <div className="continue-button-profile-config">
+          <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+        </div>
       </div>
-    </div>
+    </>
   );
 };

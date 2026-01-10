@@ -31,40 +31,42 @@ export const ConfigSensorPage = () => {
     navigate("/profile");
   };
 
-  return (
-    <div className="config-sensor-container">
+  return ( 
+    <>
       <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
-      
-      <div className="config-sensor-content">
-        <h1 className="config-sensor-title">Conectar Sensor</h1>
 
-        <p className="config-sensor-description">
-          Insira suas credenciais do LibreLinkUp para sincronização automática
-        </p>
+      <div className="config-sensor-container">
+        <div className="config-sensor-content">
+          <h1 className="config-sensor-title">Conectar Sensor</h1>
 
-        <SensorGeneralForm onChange={setFormData} />
-
-        <div className="sensor-config-desc-wrapper">
-          <LockLaminatedIcon size={16} className="sensor-config-desc-icon" />
-          <p>
-            Seus dados são usados apenas para leitura segura da glicemia e não são compartilhados.
+          <p className="config-sensor-description">
+            Insira suas credenciais do LibreLinkUp para sincronização automática
           </p>
+
+          <SensorGeneralForm onChange={setFormData} />
+
+          <div className="sensor-config-desc-wrapper">
+            <LockLaminatedIcon size={16} className="sensor-config-desc-icon" />
+            <p>
+              Seus dados são usados apenas para leitura segura da glicemia e não são compartilhados.
+            </p>
+          </div>
+        </div>
+
+        <div className="connect-button-sensor-config">
+          <ConfirmButton labelButton="Conectar" onClick={handleConnect} />
+        </div>
+
+        <div className="error-config-toast-wrapper">
+          {error && <ErrorToast message="Credenciais Incorretas" />}
+        </div>
+
+        <div className="manual-config-sensor-wrapper">
+          <button className="manual-config-sensor-button" onClick={handleManualEntry}>
+            Não tem Libre? Adicione sua glicemia manualmente
+          </button>
         </div>
       </div>
-
-      <div className="connect-button-sensor-config">
-        <ConfirmButton labelButton="Conectar" onClick={handleConnect} />
-      </div>
-
-      <div className="error-config-toast-wrapper">
-        {error && <ErrorToast message="Credenciais Incorretas" />}
-      </div>
-
-      <div className="manual-config-sensor-wrapper">
-        <button className="manual-config-sensor-button" onClick={handleManualEntry}>
-          Não tem Libre? Adicione sua glicemia manualmente
-        </button>
-      </div>
-    </div>
+    </>
   );
 };

@@ -43,10 +43,7 @@ export const AddedFoodList = ({
             </div>
           ))}
 
-          {/* footer do card */}
           <div className="added-foods-footer">
-
-
             <div className="added-foods-total">
               <span>Total:</span>
               <span className="total-food-calories">{totalCalories} kcal</span>

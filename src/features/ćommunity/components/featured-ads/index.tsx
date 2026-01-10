@@ -31,7 +31,7 @@ export function FeaturedAds({ label = "Popular no momento", ads }: FeaturedAdsPr
           background: activeAd.gradient ?? "linear-gradient(90deg, #02a0db, #0294c9)",
         }}
       >
-        <div className="featured-content">
+        <div key={activeIndex} className="featured-content animated">
           <div className="featured-info">
             <p className="featured-title">{activeAd.title}</p>
 

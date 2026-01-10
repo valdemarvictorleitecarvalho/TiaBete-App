@@ -2,6 +2,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  animation: profileFadeIn 0.25s ease-out both;
+}
+
+@keyframes profileFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .profile-title {

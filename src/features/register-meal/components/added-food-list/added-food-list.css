@@ -51,35 +51,33 @@
 .quantity-pill {
   display: inline-flex;
   align-items: center;
-  overflow: hidden;
   height: 2.125rem;
+  width: fit-content;
   border-radius: 62.438rem;
   background: #0aa0dc;
-  width: fit-content;
+  overflow: hidden;
 }
 
 .quantity-pill button {
   width: 2.125rem;
   height: 2.125rem;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   border: none;
   background: transparent;
   color: #ffffff;
   cursor: pointer;
-
-  transition: background 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
-.quantity-pill button:hover {
-  background: rgba(255, 255, 255, 0.15);
+.quantity-pill button:active {
+  transform: scale(0.9);
 }
 
 .quantity-pill span {
-  padding: 0 0.9rem;
+  flex: 1;
+  text-align: center;
   font-size: 0.8rem;
   font-weight: 600;
   color: #ffffff;
@@ -116,5 +114,5 @@
 }
 
 .total-food-calories {
-    font-weight: 600;
+  font-weight: 600;
 }

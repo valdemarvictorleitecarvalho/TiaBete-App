@@ -61,3 +61,10 @@
   cursor: pointer;
 }
 
+.add-food-button {
+  transition: transform 0.12s ease;
+}
+
+.add-food-button:active {
+  transform: scale(0.95);
+}

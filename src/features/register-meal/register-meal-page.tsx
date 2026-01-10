@@ -25,28 +25,36 @@ export const RegisterMealPage = () => {
     <div className="register-meal-page">
       <Header leftComponent={<ReturnArrow />} />
 
-      <MealHeader />
+      <div style={{ '--i': 0 } as React.CSSProperties}>
+        <MealHeader />
+      </div>
 
-      <MealSearch
-        value={searchQuery}
-        onChange={setSearchQuery}
-      />
+      <div style={{ '--i': 1 } as React.CSSProperties}>
+        <MealSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
+      </div>
 
-      <AddedFoodList
-        foods={addedFoods}
-        totalCalories={totalCalories}
-        onUpdateQuantity={updateQuantity}
-      />
+      <div style={{ '--i': 2 } as React.CSSProperties}>
+        <AddedFoodList
+          foods={addedFoods}
+          totalCalories={totalCalories}
+          onUpdateQuantity={updateQuantity}
+        />
+      </div>
 
       {noResults && (
         <ErrorToast message="Alimento inexistente" />
       )}
 
       {!noResults && (
-        <AvailableFoodList
-          foods={filteredFoods}
-          onAddFood={addFood}
-        />
+        <div style={{ '--i': 3 } as React.CSSProperties}>
+          <AvailableFoodList
+            foods={filteredFoods}
+            onAddFood={addFood}
+          />
+        </div>
       )}
     </div>
   );

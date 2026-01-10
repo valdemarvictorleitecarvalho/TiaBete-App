@@ -1,5 +1,5 @@
 import type { SupportLocation } from "@features/support-network/@types";
 
-export interface SupportCardProps {
+export interface SupportCardProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   location: SupportLocation;
 }

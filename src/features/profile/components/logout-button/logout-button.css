@@ -11,3 +11,7 @@
   cursor: pointer;
   color: #DB0902;
 }
+
+.profile-logout:active {
+  opacity: 0.6;
+}

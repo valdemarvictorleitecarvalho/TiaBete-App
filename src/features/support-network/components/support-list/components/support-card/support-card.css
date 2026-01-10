@@ -7,6 +7,10 @@
   align-items: center;
 }
 
+.support-card:active {
+  transform: scale(0.98);
+}
+
 .support-card-icon {
   width: 2.5rem;
   height: 2.5rem;

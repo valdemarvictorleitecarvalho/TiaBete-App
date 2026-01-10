@@ -23,13 +23,13 @@ export const RecipeDetailsPage = () => {
       <Header leftComponent={<ReturnArrow />} />
 
       <main className="recipe-details-content">
-        <h2 className="recipe-details-title">{recipe!.title}</h2>
+        <h2 className="recipe-details-title" style={{ '--i': 0 } as React.CSSProperties}>{recipe!.title}</h2>
 
-        <div className="recipe-details-image">
+        <div className="recipe-details-image" style={{ '--i': 1 } as React.CSSProperties}>
           <img src={recipe!.image} alt={recipe!.title} />
         </div>
 
-        <p className="recipe-details-description">{recipe!.description}</p>
+        <p className="recipe-details-description " style={{ '--i': 2 } as React.CSSProperties}>{recipe!.description}</p>
 
         <NutritionCards
           carbs={recipe!.carbs}
@@ -42,7 +42,7 @@ export const RecipeDetailsPage = () => {
           onChange={setActiveTab}
         />
         
-        <div className="recipe-details-tab-content">
+        <div className="recipe-details-tab-content" key={activeTab}>
             <RecipeTabContent
               activeTab={activeTab}
               ingredients={recipe!.ingredients as Ingredients}

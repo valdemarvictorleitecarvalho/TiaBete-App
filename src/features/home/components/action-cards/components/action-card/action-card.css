@@ -11,6 +11,12 @@
   background: #F4F3F1;
   border: 0.063rem solid #02A0DB;
   cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  will-change: transform;
+}
+
+.action-card:active {
+  transform: scale(0.96);
 }
 
 .action-card-label {

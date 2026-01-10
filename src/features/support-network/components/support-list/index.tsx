@@ -6,8 +6,8 @@ import './support-list.css';
 export function SupportList({ locations }: Readonly<SupportListProps>) {
   return (
     <div className="support-list">
-      {locations.map((location) => (
-        <SupportCard key={location.id} location={location} />
+      {locations.map((location, index) => (
+        <SupportCard key={location.id} location={location} style={{ '--i': index } as React.CSSProperties} />
       ))}
     </div>
   );

@@ -17,6 +17,7 @@ export const ProfileMenuSection = ({
             key={item.label}
             {...item}
             hasDivider={index < items.length - 1}
+            style={{ '--i': index } as React.CSSProperties}
           />
         ))}
       </div>

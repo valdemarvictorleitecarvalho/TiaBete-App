@@ -3,3 +3,20 @@
   flex-direction: column;
   gap: 1rem;
 }
+
+.posts > * {
+  opacity: 0;
+  animation: postIn 0.28s ease-out forwards;
+  animation-delay: calc(var(--i, 0) * 0.06s);
+}
+
+@keyframes postIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

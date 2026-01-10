@@ -7,19 +7,21 @@ import './config-pantry-page.css';
 
 export const ConfigPantryPage = () => {
     return (
-        <div className="config-pantry-container">
+        <>
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
-            <div className="config-pantry-content">
-                <h1 className="config-pantry-title">Despensa Inteligente</h1>
-                <p className="config-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
+            <div className="config-pantry-container">
+                <div className="config-pantry-content">
+                    <h1 className="config-pantry-title">Despensa Inteligente</h1>
+                    <p className="config-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
 
-                <PantryGeneralForm />
+                    <PantryGeneralForm />
+                </div>
+        
+                <div className="continue-button-pantry-config">
+                    <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+                </div>
             </div>
-    
-            <div className="continue-button-pantry-config">
-                <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
-            </div>
-        </div>
+        </>
     );
 }

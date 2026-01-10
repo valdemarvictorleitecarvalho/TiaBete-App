@@ -35,32 +35,32 @@ export const routes = [
     {
         path: "/onboarding/profile",
         element: <OnBoardingProfilePage />,
-        protected: false,
+        protected: true,
     },
     {
         path: "/onboarding/sensor",
         element: <OnBoardingSensorPage />,
-        protected: false,
+        protected: true,
     }, 
     {
         path: "/onboarding/glucose",
         element: <OnBoardingGlucosePage />,
-        protected: false,
+        protected: true,
     },
     {
         path: "/onboarding/goals",
         element: <OnBoardingGoalsPage />,
-        protected: false,
+        protected: true,
     },
     {
         path: "/onboarding/pantry",
         element: <OnBoardingPantryPage />,
-        protected: false,
+        protected: true,
     },
     {
         path: "/onboarding/insulin-ratio",
         element: <OnBoardingInsulinRatioPage />,
-        protected: false,
+        protected: true,
     },
     {
         path: "/home",
