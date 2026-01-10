@@ -7,12 +7,8 @@ import { ConfirmButton } from "@shared/components/confirm-button";
 export const AddedFoodList = ({
   foods,
   onUpdateQuantity,
+  totalCalories,
 }: Readonly<AddedFoodListProps>) => {
-  const totalCalories = foods.reduce(
-    (sum, food) => sum + food.calories,
-    0
-  );
-
   return (
     <section className="added-foods">
       <h2 className="section-title">Alimentos adicionados</h2>

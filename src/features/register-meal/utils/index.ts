@@ -8,3 +8,6 @@ export const calculateCalories = (food: Food, quantity: number) => {
 
   return Math.round((quantity * food.caloriesPer100g) / 100);
 };
+
+export const getStepByUnit = (unit: string) =>
+  unit === "colheres de sopa" ? 1 : 50;
