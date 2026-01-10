@@ -1,0 +1,8 @@
+.register-meal-page {
+  min-height: 100dvh;
+  padding: 1rem 1.5rem;
+  margin-top: 5rem;
+  display: flex;
+  flex-direction: column;
+}
+

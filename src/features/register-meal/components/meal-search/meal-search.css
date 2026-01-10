@@ -1,0 +1,21 @@
+.meal-search {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.meal-search svg {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #00AEEF;
+}
+
+.meal-search input {
+  min-width: 18.75rem;
+  padding: 1rem 1.25rem 1rem 3rem;
+  border-radius: 1.25rem;
+  border: none;
+  background: #EBEBEB;
+  outline: none;
+}
