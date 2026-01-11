@@ -1,9 +1,11 @@
 import { Routes } from '@routes/index'
+import { AuthProvider } from '@shared/providers/auth-provider/auth-provider'
 
 function App() {
-
   return (
-    <Routes />
+    <AuthProvider>
+      <Routes />
+    </AuthProvider>
   )
 }
 

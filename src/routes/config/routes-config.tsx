@@ -35,7 +35,7 @@ export const routes = [
     {
         path: "/onboarding/profile",
         element: <OnBoardingProfilePage />,
-        protected: true,
+        protected: false,
     },
     {
         path: "/onboarding/sensor",

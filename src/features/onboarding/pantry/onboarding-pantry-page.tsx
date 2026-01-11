@@ -1,10 +1,20 @@
 import { ConfirmButton } from "@shared/components/confirm-button";
 import { StepIndicator } from "@shared/components/step-indicator";
 import { PantryGeneralForm } from "@shared/components/pantry-general-form";
+import { useOnboardingPantry } from "./hooks/use-onboarding-pantry";
+import { ErrorToast } from "@shared/components/error-toast";
 
 import './onboarding-pantry-page.css';
 
 export const OnBoardingPantryPage = () => {
+    const {
+        items,
+        toggleItem,
+        handleContinue,
+        loading,
+        error,
+    } = useOnboardingPantry();
+
     return (
         <div className="onboarding-pantry-container">
             <StepIndicator totalSteps={4} currentStep={3} />
@@ -13,12 +23,14 @@ export const OnBoardingPantryPage = () => {
                 <h1 className="onboarding-pantry-title">Despensa Inteligente</h1>
                 <p className="onboarding-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
 
-                <PantryGeneralForm />
+                <PantryGeneralForm value={items} onToggle={toggleItem} />
             </div>
     
             <div className="continue-button-pantry-onboarding">
-                <ConfirmButton urlToNavigate="/onboarding/insulin-ratio" labelButton="Continuar" />
+                <ConfirmButton onClick={handleContinue} labelButton="Continuar" disabled={loading} />
             </div>
+
+            {error && <ErrorToast message={error} />}
         </div>
     );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useConfigSensor } from "./hooks/use-config-sensor";
 import { ConfirmButton } from "@shared/components/confirm-button"
 import { SensorGeneralForm } from "../../../shared/components/sensor-general-form";
 import { LockLaminatedIcon } from "@phosphor-icons/react";
@@ -12,23 +12,17 @@ import './config-sensor-page.css';
 export const ConfigSensorPage = () => {
   const navigate = useNavigate();
 
-  const [error, setError] = useState(false);
-  const [formData, setFormData] = useState({
-    emailLibreLinkUp: "",
-    passwordLibreLinkUp: ""
-  });
+  const { 
+    value, 
+    setValue, 
+    save, 
+    saving, 
+    loading,
+    error
+  } = useConfigSensor();
 
   const handleManualEntry = () => {
     navigate("/config/glucose");
-  };
-
-  const handleConnect = () => {
-    if (!formData.emailLibreLinkUp || !formData.passwordLibreLinkUp) {
-      setError(true);
-      return;
-    }
-
-    navigate("/profile");
   };
 
   return ( 
@@ -43,7 +37,7 @@ export const ConfigSensorPage = () => {
             Insira suas credenciais do LibreLinkUp para sincronização automática
           </p>
 
-          <SensorGeneralForm onChange={setFormData} />
+          <SensorGeneralForm value={value} onChange={setValue} />
 
           <div className="sensor-config-desc-wrapper">
             <LockLaminatedIcon size={16} className="sensor-config-desc-icon" />
@@ -54,7 +48,7 @@ export const ConfigSensorPage = () => {
         </div>
 
         <div className="connect-button-sensor-config">
-          <ConfirmButton labelButton="Conectar" onClick={handleConnect} />
+          <ConfirmButton labelButton="Conectar" onClick={save} disabled={saving || loading} />
         </div>
 
         <div className="error-config-toast-wrapper">

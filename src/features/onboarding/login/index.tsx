@@ -1,34 +1,20 @@
 import { ErrorToast } from '@shared/components/error-toast';
 import { LockLaminatedIcon } from '@phosphor-icons/react';
 import { ConfirmButton } from '@shared/components/confirm-button';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { LoginGeneralForm } from '@shared/components/login-general-form';
+import { useOnboardingLogin } from './hooks/use-onboarding-login';
 
 import './onboarding-login-page.css';
 
 export const OnBoardingLoginPage = () => {
-    const navigate = useNavigate();
-
-    const [error, setError] = useState(false);
-    const [formData, setFormData] = useState({
-        email: "",
-        password: ""
-    });
-
-    const handleManualEntry = () => {
-        navigate("/onboarding/profile");
-    };
-
-
-    const handleConnect = () => {
-        if (!formData.email || !formData.password) {
-        setError(true);
-        return;
-        }
-
-        navigate("/home");
-    };
+    const {
+        formData,
+        setFormData,
+        error,
+        loading,
+        handleConnect,
+        handleManualEntry,
+    } = useOnboardingLogin();
 
     return (
         <div className="onboarding-login-container">
@@ -39,7 +25,7 @@ export const OnBoardingLoginPage = () => {
                     Insira suas credenciais para acessar a sua conta TiaBete.
                 </p>
 
-                <LoginGeneralForm onChange={setFormData} />
+                <LoginGeneralForm value={formData} onChange={setFormData} />
 
                 <div className="login-desc-wrapper">
                 <LockLaminatedIcon size={16} className="login-desc-icon" />
@@ -50,7 +36,11 @@ export const OnBoardingLoginPage = () => {
             </div>
 
             <div className="connect-button-login-onboarding">
-                <ConfirmButton labelButton="Entrar" onClick={handleConnect} />
+                <ConfirmButton 
+                  labelButton="Entrar" 
+                  onClick={handleConnect} 
+                  disabled={loading}
+                />
             </div>
 
             <div className="error-toast-wrapper">

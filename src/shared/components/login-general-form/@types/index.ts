@@ -1,8 +1,9 @@
 export type LoginFormProps = {
-  onChange: (data: LoginFormValues) => void;
+  value: LoginFormValues;
+  onChange: (value: { email: string; password: string }) => void;
 };
 
-type LoginFormValues = {
+export type LoginFormValues = {
   email: string;
   password: string;
 };

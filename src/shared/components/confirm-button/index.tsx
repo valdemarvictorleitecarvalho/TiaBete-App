@@ -3,7 +3,7 @@ import type { ConfirmButtonProps } from "./@types";
 
 import './confirm-button.css';
 
-export const ConfirmButton = ({ urlToNavigate, labelButton, onClick }: ConfirmButtonProps) => {
+export const ConfirmButton = ({ urlToNavigate, labelButton, onClick, disabled }: ConfirmButtonProps) => {
     const navigate = useNavigate();
 
     const handleContinue = () => {
@@ -18,7 +18,7 @@ export const ConfirmButton = ({ urlToNavigate, labelButton, onClick }: ConfirmBu
     };
 
     return (
-        <button className="confirm-button" onClick={handleContinue}>
+        <button className="confirm-button" onClick={handleContinue} disabled={disabled}>
         {labelButton}
         </button>
     );

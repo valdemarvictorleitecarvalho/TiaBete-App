@@ -2,10 +2,21 @@ import { ConfirmButton } from "@shared/components/confirm-button";
 import { PantryGeneralForm } from "@shared/components/pantry-general-form";
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
+import { useConfigPantry } from "./hooks/use-config-pantry";
+import { ErrorToast } from "@shared/components/error-toast";
 
 import './config-pantry-page.css';
 
 export const ConfigPantryPage = () => {
+    const { 
+        value, 
+        toggleItem, 
+        save, 
+        loading, 
+        saving, 
+        error 
+    } = useConfigPantry();
+
     return (
         <>
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
@@ -15,12 +26,14 @@ export const ConfigPantryPage = () => {
                     <h1 className="config-pantry-title">Despensa Inteligente</h1>
                     <p className="config-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
 
-                    <PantryGeneralForm />
+                    <PantryGeneralForm value={value} onToggle={toggleItem} />
                 </div>
         
                 <div className="continue-button-pantry-config">
-                    <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving || loading} />
                 </div>
+
+                {error && <ErrorToast message={error} />}
             </div>
         </>
     );

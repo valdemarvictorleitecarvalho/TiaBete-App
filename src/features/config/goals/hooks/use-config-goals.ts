@@ -1,0 +1,56 @@
+import type { GoalsFormData } from "@shared/components/goals-general-form/@types";
+import { getMyGoals, saveGoals } from "@shared/services/onboarding/goals/goals.service";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+export const useConfigGoals = () => {
+  const navigate = useNavigate();
+
+  const [value, setValue] = useState<GoalsFormData>({
+    min: 0,
+    max: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    async function load() {
+      const data = await getMyGoals();
+
+      if (data) {
+        setValue({
+          min: data.min_glucose,
+          max: data.max_glucose,
+        });
+      }
+
+      setLoading(false);
+    }
+
+    load();
+  }, []);
+
+  const save = async () => {
+    if (value.min == null || value.max == null) return;
+
+    try {
+      setSaving(true);
+      await saveGoals({
+        min: value.min,
+        max: value.max,
+      });
+    } finally {
+      setSaving(false);
+      navigate(-1);
+    }
+  };
+
+  return {
+    value,
+    setValue,
+    save,
+    loading,
+    saving,
+  };
+}

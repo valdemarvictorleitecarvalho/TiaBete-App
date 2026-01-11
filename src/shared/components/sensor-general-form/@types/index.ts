@@ -1,8 +1,9 @@
 export type SensorFormProps = {
+  value: SensorFormValues;
   onChange: (data: SensorFormValues) => void;
 };
 
-type SensorFormValues = {
+export type SensorFormValues = {
   emailLibreLinkUp: string;
   passwordLibreLinkUp: string;
 };

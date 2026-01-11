@@ -1,10 +1,13 @@
 import { GoogleLogoIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@shared/hooks/use-auth";
 
 import "./login-page.css";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+
+  const { signInWithGoogle, loading } = useAuth();
 
   return (
     <div className="login-container">
@@ -14,7 +17,11 @@ export const LoginPage = () => {
           </div>
 
       <div className="login-card">
-        <button className="login-button">
+        <button 
+          className="login-button" 
+          onClick={signInWithGoogle}
+          disabled={loading}
+        >
           <GoogleLogoIcon size={24} weight="bold" className="google-icon" />
           Login with Google
         </button>

@@ -1,49 +1,42 @@
 import { CalendarBlankIcon, EnvelopeSimpleIcon, LockKeyIcon, UserIcon } from "@phosphor-icons/react";
 import { InputArea } from "@shared/components/input-area";
 import { InputAreaType } from "@shared/components/input-area/@types";
-import { useState } from "react";
+import type { ProfileGeneralFormProps } from "./@types";
 
 import './profile-general-form.css';
 
-export const ProfileGeneralForm = () => {
-    const [formData, setFormData] = useState({
-        name: "",
-        birthDate: "",
-        email: "",
-        password: "",
-      });
-
+export const ProfileGeneralForm = ({ value, onChange }: ProfileGeneralFormProps) => {
     return (
         <div className="profile-general-form">
             <InputArea
                 icon={<UserIcon size={28} />}
                 placeholder="Nome Completo"
-                value={formData.name}
-                onChange={(value) => setFormData({ ...formData, name: value })}
+                value={value.name}
+                onChange={(v) => onChange({ ...value, name: v })}
             />
 
             <InputArea
                 icon={<CalendarBlankIcon size={28} />}
                 type={InputAreaType.DATE}
                 placeholder="Data de Nascimento"
-                value={formData.birthDate}
-                onChange={(value) => setFormData({ ...formData, birthDate: value })}
+                value={value.birthDate}
+                onChange={(v) => onChange({ ...value, birthDate: v })}
             />
 
             <InputArea
                 icon={<EnvelopeSimpleIcon size={28} />}
                 type={InputAreaType.EMAIL}
                 placeholder="Email"
-                value={formData.email}
-                onChange={(value) => setFormData({ ...formData, email: value })}
+                value={value.email}
+                onChange={(v) => onChange({ ...value, email: v })}
             />
 
             <InputArea
                 icon={<LockKeyIcon size={28} />}
                 type={InputAreaType.PASSWORD}
                 placeholder="Senha"
-                value={formData.password}
-                onChange={(value) => setFormData({ ...formData, password: value })}
+                value={value.password}
+                onChange={(v) => onChange({ ...value, password: v })}
             />
         </div>
     )

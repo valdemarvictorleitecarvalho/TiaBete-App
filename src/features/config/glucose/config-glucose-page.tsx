@@ -2,10 +2,18 @@ import { ConfirmButton } from '@shared/components/confirm-button';
 import { GlucoseGeneralForm } from '@shared/components/glucose-general-form';
 import { ReturnArrow } from '@shared/components/return-arrow';
 import { Header } from '@shared/components/header';
+import { useConfigGlucose } from './hooks/use-config-glucose';
 
 import './config-glucose-page.css';
 
 export const ConfigGlucosePage = () => {
+    const { 
+        value, 
+        setValue, 
+        save, 
+        saving 
+    } = useConfigGlucose();
+
     return (
         <>
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
@@ -15,11 +23,11 @@ export const ConfigGlucosePage = () => {
                     <h1 className="config-glucose-title">Glicemia</h1>
                     <p className="config-glucose-description">Insira manualmente a sua glicemia no momento</p>
 
-                    <GlucoseGeneralForm />
+                    <GlucoseGeneralForm value={value} onChange={setValue} />
                 </div>
         
                 <div className="continue-button-glucose-config">
-                    <ConfirmButton urlToNavigate="/profile" labelButton="Finalizar" />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving} />
                 </div>
             </div>
         </>

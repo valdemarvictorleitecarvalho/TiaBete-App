@@ -1,29 +1,23 @@
-import { useState } from "react";
-import { InsulinRatioMeals } from "./@constants";
+import type { InsulinRatioGeneralFormProps } from "./@types";
 
 import "./insulin-ratio-general-form.css";
 
-export const InsulinRatioGeneralForm = () => {
-  const [customByTime, setCustomByTime] = useState(true);
-
-  const [timeRatios, setTimeRatios] = useState(InsulinRatioMeals);
-
-  const [singleRatio, setSingleRatio] = useState("");
-
-  const updateTimeRatio = (index: number, value: string) => {
-    const updated = [...timeRatios];
-    updated[index].value = value;
-    setTimeRatios(updated);
-  };
-
+export const InsulinRatioGeneralForm = ({
+  customByTime,
+  onToggleCustom,
+  timeRatios,
+  onTimeRatioChange,
+  singleRatio,
+  onSingleRatioChange,
+}: InsulinRatioGeneralFormProps) => {
   return (
     <div className="ratio-container">
       <div className="ratio-toggle-row">
-        <input 
+        <input
           type="checkbox"
           className="ratio-switch"
           checked={customByTime}
-          onChange={() => setCustomByTime(!customByTime)}
+          onChange={onToggleCustom}
         />
 
         <div>
@@ -32,44 +26,45 @@ export const InsulinRatioGeneralForm = () => {
         </div>
       </div>
 
-      <div>
-        <h2 className="ratio-section-title">
-          1 unidade de insulina cobre:
-        </h2>
+      <h2 className="ratio-section-title">
+        1 unidade de insulina cobre:
+      </h2>
 
-        {customByTime ? (
-          <div className="ratio-time-list">
-            {timeRatios.map((slot, index) => (
-              <div key={slot.label} className="ratio-time-row">
-                <span className="ratio-time-label">{slot.label}</span>
+      {customByTime ? (
+        <div className="ratio-time-list">
+          {timeRatios.map((slot, index) => (
+            <div key={slot.label} className="ratio-time-row">
+              <span className="ratio-time-label">{slot.label}</span>
 
-                <div className="ratio-input-group">
-                  <input
-                    type="text"
-                    value={slot.value}
-                    onChange={(e) => updateTimeRatio(index, e.target.value)}
-                    className="ratio-input"
-                  />
-                  <span className="ratio-unit">g/UI</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="ratio-single-row">
-            <span className="ratio-unit-text">1 Unidade cobre</span>
-            <div className="ratio-input-group">
+              <div className="ratio-input-group">
                 <input
                   type="text"
-                  value={singleRatio}
-                  onChange={(e) => setSingleRatio(e.target.value)}
+                  value={slot.value}
+                  onChange={(e) =>
+                    onTimeRatioChange(index, e.target.value)
+                  }
                   className="ratio-input"
                 />
-                <span className="ratio-unit-text">g/UI</span>
+                <span className="ratio-unit">g/UI</span>
+              </div>
             </div>
+          ))}
+        </div>
+      ) : (
+        <div className="ratio-single-row">
+          <span className="ratio-unit-text">1 Unidade cobre</span>
+
+          <div className="ratio-input-group">
+            <input
+              type="text"
+              value={singleRatio}
+              onChange={(e) => onSingleRatioChange(e.target.value)}
+              className="ratio-input"
+            />
+            <span className="ratio-unit-text">g/UI</span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

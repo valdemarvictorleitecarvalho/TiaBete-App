@@ -1,33 +1,32 @@
 import { DropIcon } from "@phosphor-icons/react";
 import { InputArea } from "@shared/components/input-area";
 import { InputAreaType } from "@shared/components/input-area/@types";
-import { useState } from "react";
+import type { GlucoseGeneralFormProps } from "./@types";
 
 import './glucose-general-form.css';
 
-export const GlucoseGeneralForm = () => {
-    const [formData, setFormData] = useState({
-        currentGlucose: "",
-    });
+export const GlucoseGeneralForm = ({
+  value,
+  onChange,
+}: GlucoseGeneralFormProps) => {
+  return (
+    <div className="glucose-general-form">
+      <InputArea
+        icon={<DropIcon size={28} />}
+        type={InputAreaType.NUMBER}
+        placeholder="Glicemia atual em mg/dL"
+        value={value.value.toString()}
+        onChange={(v) => {
+          const numeric = Number(v);
+          if (numeric < 0) return;
 
-    return (
-        <div className="glucose-general-form">
-            <InputArea
-                icon={<DropIcon size={28} />}
-                type={InputAreaType.NUMBER}
-                placeholder="Glicemia atual em mg/dL"
-                value={formData.currentGlucose}
-                onChange={(value) => {
-                    const numeric = Number(value)
-
-                    if (numeric < 0) return
-
-                    setFormData({
-                        ...formData,
-                        currentGlucose: value
-                    })
-                }}
-            />
-        </div>
-    );
-}
+          onChange({
+            ...value,
+            value: numeric,
+            measuredAt: new Date().toISOString(),
+          });
+        }}
+      />
+    </div>
+  );
+};
