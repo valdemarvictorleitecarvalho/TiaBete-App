@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useAuth } from "./use-auth";
 
-export function useProfileAvatar() {
+export function useProfileAvatar(onFileSelect?: (file: File) => void) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { updateUserAvatar, user } = useAuth();
 
@@ -13,16 +13,20 @@ export function useProfileAvatar() {
     fileInputRef.current?.click();
   }
 
-  async function handleFileChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
 
     const localUrl = URL.createObjectURL(file);
     setPreviewUrl(localUrl);
 
-    await updateUserAvatar(file);
+    if (user) {
+        await updateUserAvatar(file);
+    } else {
+        if (onFileSelect) {
+            onFileSelect(file);
+        }
+    }
   }
 
   return {

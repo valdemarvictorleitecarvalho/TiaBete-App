@@ -5,7 +5,7 @@ import type { ProfileFormData } from "@features/onboarding/profile/hooks/use-onb
 
 export const useConfigProfile = () => {
   const navigate = useNavigate();
-  const { user, updateUserMetadata } = useAuth();
+  const { user, updateUserMetadata, updateUserAvatar } = useAuth();
 
   const [formData, setFormData] = useState<ProfileFormData>({
     name: "",
@@ -13,6 +13,8 @@ export const useConfigProfile = () => {
     email: "",
     password: "",
   });
+
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -36,14 +38,27 @@ export const useConfigProfile = () => {
       setSaving(true);
       setError(null);
 
-      await updateUserMetadata({
+      if (avatarFile) {
+        const uploadSuccess = await updateUserAvatar(avatarFile);
+        if (!uploadSuccess) {
+          throw new Error("Erro ao salvar a foto de perfil.");
+        }
+      }
+
+      const updateSuccess = await updateUserMetadata({
         name: formData.name,
         birthDate: formData.birthDate,
       });
 
-      navigate(-1);
-    } catch {
-      setError("Não foi possível salvar o perfil");
+      if (!updateSuccess) {
+         throw new Error("Erro ao salvar os dados do perfil.");
+      }
+
+      navigate(-1); 
+    } catch (error: unknown) {
+      console.error(error);
+      const errorMessage = error instanceof Error ? error.message : "Não foi possível salvar o perfil";
+      setError(errorMessage);
     } finally {
       setSaving(false);
     }
@@ -52,6 +67,8 @@ export const useConfigProfile = () => {
   return {
     formData,
     setFormData,
+    avatarFile,     
+    setAvatarFile,  
     save,
     loading,
     saving,

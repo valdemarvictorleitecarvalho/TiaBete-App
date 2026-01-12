@@ -10,7 +10,8 @@ export type AuthContextData = {
     email: string,
     password: string,
     name: string,
-    birthDate: string
+    birthDate: string,
+    avatarFile?: File,
   ) => Promise<boolean>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;

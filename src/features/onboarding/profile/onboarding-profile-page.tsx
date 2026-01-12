@@ -11,6 +11,7 @@ export const OnBoardingProfilePage = () => {
   const {
     formData,
     setFormData,
+    setAvatarFile,
     handleContinue,
     error,
     loading,
@@ -23,7 +24,7 @@ export const OnBoardingProfilePage = () => {
       <div className="onboarding-profile-content">
         <h1 className="onboarding-profile-title">Quem é você?</h1>
 
-        <ProfileGeneralAvatar />
+        <ProfileGeneralAvatar onFileSelect={setAvatarFile} />
 
         <ProfileGeneralForm
           value={formData}

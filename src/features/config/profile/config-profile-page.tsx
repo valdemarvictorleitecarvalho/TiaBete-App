@@ -11,7 +11,8 @@ import "./config-profile-page.css";
 export const ConfigProfilePage = () => {
   const { 
     formData, 
-    setFormData, 
+    setFormData,
+    setAvatarFile, 
     save, 
     loading, 
     saving, 
@@ -25,7 +26,7 @@ export const ConfigProfilePage = () => {
       <div className="config-profile-container">
         <div className="config-profile-content">
           <h1 className="config-profile-title">Quem é você?</h1>
-            <ProfileGeneralAvatar />
+            <ProfileGeneralAvatar onFileSelect={setAvatarFile} />
 
             <ProfileGeneralForm 
               value={formData}

@@ -5,9 +5,13 @@ import type { ProfileFormData } from "./@types";
 
 export function useOnBoardingProfile() {
   const navigate = useNavigate();
+
   const { signUpWithEmail, loading } = useAuth();
 
   const [error, setError] = useState<string | null>(null);
+  
+  const [avatarFile, setAvatarFile] = useState<File | undefined>(undefined);
+
   const [formData, setFormData] = useState<ProfileFormData>({
     name: "",
     birthDate: "",
@@ -27,7 +31,8 @@ export function useOnBoardingProfile() {
       email,
       password,
       name,
-      birthDate
+      birthDate,
+      avatarFile 
     );
 
     if (!success) {
@@ -41,6 +46,7 @@ export function useOnBoardingProfile() {
   return {
     formData,
     setFormData,
+    setAvatarFile,
     handleContinue,
     error,
     loading,

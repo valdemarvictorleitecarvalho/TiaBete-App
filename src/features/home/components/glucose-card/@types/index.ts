@@ -4,4 +4,4 @@ export interface GlucoseCardProps {
   className?: string;
 }
 
-type GlucoseStatus = "normal" | "low" | "high";
+export type GlucoseStatus = "normal" | "low" | "high";

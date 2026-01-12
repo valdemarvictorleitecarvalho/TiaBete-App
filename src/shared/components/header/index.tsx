@@ -1,5 +1,7 @@
 import type { HeaderProps } from "./@types";
 import { useNavigate } from "react-router-dom";
+import { UserIcon } from "@phosphor-icons/react";
+import { useAuth } from "@shared/hooks/use-auth";
 
 import "./header.css";
 
@@ -10,8 +12,10 @@ export function Header({
   showProfileButton = true,
 }: Readonly<HeaderProps>) {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const shouldRenderTitle = title || highlight;
+  const displayAvatar = user?.user_metadata?.avatar_url;
 
   return (
     <header className="header">
@@ -34,10 +38,19 @@ export function Header({
             onClick={() => navigate("/profile")}
             className="header-profile-button"
           >
-            <img
-              src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&crop=face"
-              alt="Avatar"
-            />
+            {displayAvatar ? (
+              <img
+                src={displayAvatar}
+                alt="Avatar"
+                className="header-avatar-image"
+              />
+            ) : (
+              <UserIcon
+                size={32}
+                weight="duotone"
+                className="header-avatar-icon"
+              />
+            )}
           </button>
         )}
       </div>

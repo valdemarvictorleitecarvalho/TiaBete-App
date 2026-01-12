@@ -50,3 +50,7 @@
   border-radius: 62.438rem;
   object-fit: cover;
 }
+
+.profile-header-avatar-icon {
+  color: #02A0DB;
+}

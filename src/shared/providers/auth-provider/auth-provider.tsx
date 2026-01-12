@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@shared/services/supabase';
 import { AuthContext } from './auth-context';
+import { uploadImageForUser } from './utils';
 
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, setUser] = useState<User | null>(null);
@@ -26,15 +27,50 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }, []);
 
   const signUpWithEmail = useCallback(
-    async (email: string, password: string, name: string, birthDate: string) => {
+    async (email: string, password: string, name: string, birthDate: string, avatarFile?: File) => {
       setLoading(true);
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { name, birthDate } },
-      });
-      setLoading(false);
-      return !error;
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { 
+            data: { 
+                name, 
+                birthDate,
+                avatar_url: null 
+            } 
+          },
+        });
+
+        if (error || !data.user) {
+            console.error("Erro ao criar conta:", error);
+            setLoading(false);
+            return false;
+        }
+
+        if (avatarFile && data.user) {
+            try {
+                const publicUrl = await uploadImageForUser(data.user.id, avatarFile);
+                
+                await supabase.auth.updateUser({
+                    data: { avatar_url: publicUrl }
+                });
+                
+                setUser(prev => prev ? { ...prev, user_metadata: { ...prev.user_metadata, avatar_url: publicUrl } } : null);
+                
+            } catch (uploadError) {
+                console.error("Conta criada, mas erro ao subir foto:", uploadError);
+            }
+        }
+
+        setLoading(false);
+        return true;
+
+      } catch (err) {
+        console.error("Erro inesperado no cadastro:", err);
+        setLoading(false);
+        return false;
+      }
     },
     []
   );

@@ -1,15 +1,16 @@
 import { CameraIcon, UserIcon } from "@phosphor-icons/react"
+import { useProfileAvatar } from "@shared/hooks/use-profile-avatar";
+import type { ProfileGeneralProps } from "./@types";
 
 import './profile-general-avatar.css';
-import { useProfileAvatar } from "@shared/hooks/use-profile-avatar";
 
-export const ProfileGeneralAvatar = () => {
+export const ProfileGeneralAvatar = ({ onFileSelect }: ProfileGeneralProps) => {
     const {
         avatarUrl,
         fileInputRef,
         openFilePicker,
         handleFileChange,
-    } = useProfileAvatar();
+    } = useProfileAvatar(onFileSelect);
 
     return (
         <div className="profile-general-avatar-wrapper">
