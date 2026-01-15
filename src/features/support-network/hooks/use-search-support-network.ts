@@ -1,35 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SupportLocation } from "../@types";
-import { mockLocations } from "../@constants";
+import { getSupportLocations } from "@shared/services/support-network/support-network.service";
 
 export function useSearchSupportNetwork() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [locations, setLocations] = useState<SupportLocation[]>(mockLocations);
-  const [notFound, setNotFound] = useState(false);
+  const [locations, setLocations] = useState<SupportLocation[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  const notFound = !loading && locations.length === 0;
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+  }
+  
+  useEffect(() => {
+    const timeoutId = setTimeout(async () => {
+      try {
+        setLoading(true);
+        const data = await getSupportLocations(searchQuery);
+        setLocations(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }, 500);
 
-    if (!query.trim()) {
-      setLocations(mockLocations);
-      setNotFound(false);
-      return;
-    }
-
-    const filtered = mockLocations.filter(
-      (loc) =>
-        loc.name.toLowerCase().includes(query.toLowerCase()) ||
-        loc.address.toLowerCase().includes(query.toLowerCase())
-    );
-
-    setLocations(filtered);
-    setNotFound(filtered.length === 0);
-  };
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
 
   return {
     searchQuery,
     locations,
     notFound,
+    loading, 
     handleSearch,
   };
 }

@@ -3,21 +3,24 @@ import type { SupportCardProps } from "./@types";
 
 import './support-card.css';
 
-export function SupportCard({ location }: Readonly<SupportCardProps>) {
+export function SupportCard({ location, style }: Readonly<SupportCardProps>) {
   return (
-    <div className="support-card">
+    <div className="support-card" style={style}>
       <div className="support-card-icon">
-        <MapPinAreaIcon size={36} />
+        <MapPinAreaIcon size={32} />
       </div>
 
       <div className="support-card-info">
         <div className="support-card-header">
           <h3>{location.name}</h3>
-          <span>{location.distance}</span>
+          <span className="distance-badge">{location.distance}</span>
         </div>
 
         <p className="support-card-address">{location.address}</p>
-        <p className="support-card-phone">{location.phone}</p>
+        
+        {location.phone && (
+            <p className="support-card-phone">{location.phone}</p>
+        )}
       </div>
     </div>
   );
