@@ -1,0 +1,64 @@
+import { registerInsulin } from "@shared/services/register-insulin/register-insuline.service";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+export function useRegisterInsulin() {
+  const navigate = useNavigate();
+  
+  const [units, setUnits] = useState(0);
+  const [insulinType, setInsulinType] = useState("rapida");
+  const [reason, setReason] = useState("refeicao");
+  
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const incrementUnits = () => setUnits((u) => u + 1);
+  const decrementUnits = () => setUnits((u) => Math.max(0, u - 1));
+
+  const register = async () => {
+    if (units === 0) {
+      setError("Adicione ao menos uma unidade de insulina");
+      return;
+    }
+    setError(null);
+
+    try {
+      setLoading(true);
+      
+      await registerInsulin({
+        units,
+        type: insulinType,
+        reason,
+        date: new Date(),
+      });
+
+      navigate("/records"); 
+      
+    } catch (err) {
+      console.error(err);
+      setError("Erro ao salvar. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const now = new Date();
+  const dateStr = `Hoje, ${now.getHours().toString().padStart(2, "0")}:${now
+    .getMinutes()
+    .toString()
+    .padStart(2, "0")}`;
+
+  return {
+    units,
+    insulinType,
+    reason,
+    dateStr,
+    loading,
+    error,
+    setInsulinType,
+    setReason,
+    incrementUnits,
+    decrementUnits,
+    register,
+  };
+}

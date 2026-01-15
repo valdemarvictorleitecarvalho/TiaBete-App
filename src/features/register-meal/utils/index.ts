@@ -1,13 +1,19 @@
-import type { Food } from "../@types";
+export function getStepByUnit(unit: string): number {
+  if (unit === "g" || unit === "ml") return 50;
+  return 1; 
+}
 
-export const calculateCalories = (food: Food, quantity: number) => {
-  if (food.unit === "colheres de sopa") {
-    // 1 colher ≈ 25g
-    return Math.round((quantity * 25 * food.caloriesPer100g) / 100);
+export function calculateMacro(baseValue: number, quantity: number, unit: string): number {
+  if (unit === "g" || unit === "ml") {
+    return (baseValue / 100) * quantity;
   }
+  return baseValue * quantity;
+}
 
-  return Math.round((quantity * food.caloriesPer100g) / 100);
-};
+export function fmt(num: number): number {
+    return Math.round(num * 10) / 10;
+}
 
-export const getStepByUnit = (unit: string) =>
-  unit === "colheres de sopa" ? 1 : 50;
+export function formatDisplay(qty: number, unit: string) {
+    return unit === "g" || unit === "ml" ? `${qty}g` : `${qty} ${unit}`;
+}

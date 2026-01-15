@@ -1,13 +1,15 @@
 import { PlusIcon, MinusIcon } from "@phosphor-icons/react";
+import { ConfirmButton } from "@shared/components/confirm-button";
 import type { AddedFoodListProps } from "./@types";
 
 import "./added-food-list.css";
-import { ConfirmButton } from "@shared/components/confirm-button";
 
 export const AddedFoodList = ({
   foods,
   onUpdateQuantity,
   totalCalories,
+  onRegister, 
+  loading,
 }: Readonly<AddedFoodListProps>) => {
   return (
     <section className="added-foods">
@@ -35,22 +37,40 @@ export const AddedFoodList = ({
                     <PlusIcon size={14} weight="bold" />
                   </button>
                 </div>
-
-                <span className="food-calories">
-                  {food.calories} kcal
-                </span>
               </div>
+
+              <div className="food-infos">
+                  <span className="food-calories">
+                    {food.totalCarbs}g carbs
+                  </span>
+                  <span className="food-calories">
+                    {food.totalProtein}g prot
+                  </span>
+                  <span className="food-calories">
+                    {food.totalFat}g gord
+                  </span>
+                  <span className="food-calories">
+                    {food.totalFiber}g fibra
+                  </span>
+                  <span className="food-calories highlight">
+                    {food.totalCalories} kcal
+                  </span>
+                </div>
             </div>
           ))}
 
           <div className="added-foods-footer">
             <div className="added-foods-total">
               <span>Total:</span>
-              <span className="total-food-calories">{totalCalories} kcal</span>
+              <span className="total-food-calories">{Math.round(totalCalories)} kcal</span>
             </div>
 
             <div className="register-meal-button">
-                <ConfirmButton labelButton="Registrar Refeição" urlToNavigate="/records" />
+                <ConfirmButton 
+                    labelButton="Registrar Refeição"
+                    onClick={onRegister}
+                    disabled={loading}
+                />
             </div>
           </div>
         </>
@@ -58,4 +78,3 @@ export const AddedFoodList = ({
     </section>
   );
 };
-

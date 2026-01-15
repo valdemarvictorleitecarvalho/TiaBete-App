@@ -8,9 +8,11 @@ import { AvailableFoodList } from "./components/available-food-list";
 import { useMealFoods } from "./hooks/use-meal-foods";
 
 import "./register-meal-page.css";
+import { CenteredLoader } from "@shared/components/centered-loader";
 
 export const RegisterMealPage = () => {
   const {
+    isPageLoading,
     searchQuery,
     setSearchQuery,
     addedFoods,
@@ -19,7 +21,18 @@ export const RegisterMealPage = () => {
     totalCalories,
     addFood,
     updateQuantity,
+    registerMeal, 
+    saving 
   } = useMealFoods();
+
+  if (isPageLoading) {
+    return (
+      <div className="register-meal-page">
+        <Header leftComponent={<ReturnArrow />} />
+        <CenteredLoader />
+      </div>
+    );
+  }
 
   return (
     <div className="register-meal-page">
@@ -41,6 +54,8 @@ export const RegisterMealPage = () => {
           foods={addedFoods}
           totalCalories={totalCalories}
           onUpdateQuantity={updateQuantity}
+          onRegister={registerMeal} 
+          loading={saving} 
         />
       </div>
 

@@ -3,11 +3,19 @@ export interface Food {
   name: string;
   image: string;
   unit: string;
-  caloriesPer100g: number;
+  caloriesPerUnit: number; 
+  carbsPerUnit: number;
+  proteinPerUnit: number;
+  fatPerUnit: number;
+  fiberPerUnit: number;
 }
 
 export interface AddedFood extends Food {
   quantity: number;
   displayQuantity: string;
-  calories: number;
+  totalCalories: number;
+  totalCarbs: number;
+  totalProtein: number;
+  totalFat: number;
+  totalFiber: number;
 }

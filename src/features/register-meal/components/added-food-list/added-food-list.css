@@ -84,8 +84,13 @@
   white-space: nowrap;
 }
 
+.food-infos {
+  display: flex;
+  flex-direction: column;
+}
+
 .food-calories {
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   font-weight: 500;
   color: #0aa0dc;
 }
