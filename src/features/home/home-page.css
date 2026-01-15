@@ -1,7 +1,15 @@
+.home-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6rem;
+}
+
 .home-main {
   margin-top: 6.3rem;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem; 
+  flex: 1;
 }

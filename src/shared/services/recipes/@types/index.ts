@@ -1,0 +1,17 @@
+export type SmartRecipeRow = {
+  id: string;
+  title: string;
+  image_url: string;
+  calories: number | string;
+  carbs: number | string;
+  protein: number | string;
+  fat: number | string;
+  fiber: number | string;
+  match_percentage: number;
+};
+
+export type RecipeIngredientRow = {
+  name: string;
+  quantity: string;
+  section: string | null;
+};

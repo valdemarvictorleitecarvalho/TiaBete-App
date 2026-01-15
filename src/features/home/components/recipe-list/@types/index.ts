@@ -1,5 +1,5 @@
-export interface Recipe {
-  id: string;
-  name: string;
-  image: string;
+import type { Recipe } from "@shared/@types";
+
+export interface RecipeListProps {
+  recipes?: Recipe[];
 }

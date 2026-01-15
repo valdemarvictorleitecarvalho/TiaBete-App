@@ -1,5 +1,7 @@
 export type NutritionCardsProps = {
-  carbs: string;
-  protein: string;
-  calories: string;
+  carbs: number;   
+  protein: number; 
+  calories: number; 
+  fat: number;      
+  fiber: number;    
 };

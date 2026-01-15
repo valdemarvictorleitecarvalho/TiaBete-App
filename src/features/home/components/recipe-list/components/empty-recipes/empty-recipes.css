@@ -1,0 +1,19 @@
+.empty-recipes-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.empty-recipes-icon {
+    color: #02A0DB;
+}
+
+.empty-recipes-text {
+    color: #2D3748;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    width: 21.875rem;
+}

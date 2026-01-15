@@ -1,5 +1,7 @@
 .recipe-details-page {
-    min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 .recipe-details-content {
