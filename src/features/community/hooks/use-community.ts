@@ -1,0 +1,160 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@shared/hooks/use-auth"; 
+import { CommunityService } from "@shared/services/community/community.service";
+import type { Post, Comment } from "../@types";
+
+export function useCommunity() {
+  const { user } = useAuth();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isCreatingPost, setIsCreatingPost] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const data = await CommunityService.getPosts();
+      setPosts(data);
+    } catch (error) {
+      console.error("Erro ao carregar feed:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const toggleLike = async (postId: string) => {
+    if (!user) return;
+    
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    
+    const previousState = post.isLiked;
+
+    setPosts(curr => curr.map(p => {
+      if (p.id === postId) {
+        const isLiked = !p.isLiked;
+        return { ...p, isLiked, likes: isLiked ? p.likes + 1 : p.likes - 1 };
+      }
+      return p;
+    }));
+
+    try {
+      await CommunityService.toggleLikePost(postId, user.id, previousState);
+    } catch (err) {
+      console.error(err);
+      fetchPosts(); 
+    }
+  };
+
+  const toggleCommentLike = async (postId: string, commentId: string) => {
+    if (!user) return;
+
+    let previousLikedState = false;
+
+    setPosts(curr => curr.map(post => {
+      if (post.id !== postId) return post;
+
+      const updatedComments = post.commentsList.map(comment => {
+        if (comment.id !== commentId) return comment;
+        previousLikedState = comment.isLiked;
+        const isLiked = !comment.isLiked;
+        return { ...comment, isLiked, likes: isLiked ? comment.likes + 1 : comment.likes - 1 };
+      });
+
+      return { ...post, commentsList: updatedComments };
+    }));
+
+    try {
+      await CommunityService.toggleLikeComment(commentId, user.id, previousLikedState);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const toggleShowComments = async (postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+
+    setPosts(curr => curr.map(p => p.id === postId ? { ...p, showComments: !p.showComments } : p));
+
+    if (!post.showComments && post.commentsList.length === 0) {
+      try {
+        const comments = await CommunityService.getComments(postId);
+        setPosts(curr => curr.map(p => p.id === postId ? { ...p, commentsList: comments } : p));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  const toggleReply = (postId: string) => {
+    setPosts(curr => curr.map(p => p.id === postId ? { ...p, isReplying: !p.isReplying } : p));
+  };
+
+  const addComment = async (postId: string, text: string) => {
+    if (!user) return;
+
+    const fullName = user.user_metadata?.full_name || "Você";
+    const firstName = fullName.split(' ')[0];
+
+    const tempComment: Comment = {
+      id: Math.random().toString(),
+      author: firstName, 
+      avatar: user.user_metadata?.avatar_url,
+      content: text,
+      time: "agora mesmo",
+      likes: 0,
+      isLiked: false
+    };
+
+    setPosts(curr => curr.map(p => {
+      if (p.id === postId) {
+        return {
+          ...p,
+          commentsList: [...p.commentsList, tempComment],
+          commentsCount: p.commentsCount + 1,
+          hasCommented: true,
+          showComments: true,
+          isReplying: false
+        };
+      }
+      return p;
+    }));
+
+    try {
+      await CommunityService.addComment(postId, text, user.id);
+      const realComments = await CommunityService.getComments(postId);
+      setPosts(curr => curr.map(p => p.id === postId ? { ...p, commentsList: realComments } : p));
+    } catch (err) {
+      console.error(err);
+      fetchPosts(); 
+    }
+  };
+
+  const createPost = async (content: string) => {
+    if (!user) return;
+    try {
+      await CommunityService.createPost(content, user.id);
+      setIsCreatingPost(false);
+      fetchPosts(); 
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return {
+    posts,
+    loading,
+    isCreatingPost,
+    setIsCreatingPost,
+    createPost,
+    toggleLike,
+    toggleCommentLike,
+    toggleShowComments,
+    toggleReply,
+    addComment
+  };
+}

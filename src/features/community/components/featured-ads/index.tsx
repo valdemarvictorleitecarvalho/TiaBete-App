@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { FeaturedAdsProps } from "./@types";
-
-import "./featured-ads.css";
 import { useNavigate } from "react-router-dom";
 import { useSwipeCarousel } from "./hooks/use-swipe-carousel";
 
-export function FeaturedAds({ label = "Popular no momento", ads }: FeaturedAdsProps) {
+import "./featured-ads.css";
+
+export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<FeaturedAdsProps>) {
   const navigate = useNavigate()
   const [activeIndex, setActiveIndex] = useState(0);
   const activeAd = ads[activeIndex];

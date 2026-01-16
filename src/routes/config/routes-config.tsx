@@ -19,7 +19,7 @@ import { RecipeDetailsPage } from "@features/recipe-details/recipe-details-page"
 import { RegisterInsulinPage } from "@features/register-insulin/register-insulin-page";
 import { RegisterMealPage } from "@features/register-meal/register-meal-page";
 import { SupportNetworkPage } from "@features/support-network/support-network-page";
-import { CommunityPage } from "@features/ćommunity/community-page";
+import { CommunityPage } from "@features/community/community-page";
 
 export const routes = [
     {
