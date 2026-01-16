@@ -1,39 +1,64 @@
-import { GoogleLogoIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@shared/hooks/use-auth";
+import { useState } from "react";
+
+import bgImage1 from "@assets/backgroundtiabete1.png";
+import bgImage2 from "@assets/backgroundtiabete2.png";
+import bgImage3 from "@assets/backgroundtiabete3.png";
+import logoImage from "@assets/logotiabetewhite.png";     
+import googleIcon from "@assets/ssogoogleicon.png";
 
 import "./login-page.css";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-
   const { signInWithGoogle, loading } = useAuth();
 
+  const backgrounds = [bgImage1, bgImage2, bgImage3];
+
+  const [selectedBackground] = useState(() => {
+    const randomIndex = Math.floor(Math.random() * backgrounds.length);
+    return backgrounds[randomIndex];
+  });
+
   return (
-    <div className="login-container">
-          <div>
-            <h1 className="login-title">TiaBete</h1>
-            <p className="login-subtitle">App</p>
-          </div>
+    <div 
+      className="login-container" 
+      style={{ backgroundImage: `url(${selectedBackground})` }}
+    >
+      <div className="login-overlay">
+        <div className="login-header">
+          <img src={logoImage} alt="TiaBete App" className="app-logo" />
+        </div>
 
-      <div className="login-card">
-        <button 
-          className="login-button" 
-          onClick={signInWithGoogle}
-          disabled={loading}
-        >
-          <GoogleLogoIcon size={24} weight="bold" className="google-icon" />
-          Login with Google
-        </button>
+        <div className="login-actions">
+          <button 
+            className="login-button google-btn" 
+            onClick={signInWithGoogle}
+            disabled={loading}
+          >
+            <div className="icon-wrapper">
+              <img
+                src={googleIcon}
+                alt="Google SSO"
+                className="google-icon"
+              />
+            </div>
+            <span>Entre com Google</span>
+          </button>
 
-        <button
-          onClick={() => navigate("/onboarding/login")}
-          className="login-button"
-        >
-          <EnvelopeSimpleIcon size={24} />
-          Login with E-mail
-        </button>
+          <button
+            onClick={() => navigate("/onboarding/login")}
+            className="login-button email-btn"
+          >
+            <div className="icon-wrapper">
+              <EnvelopeSimpleIcon size={31} weight="regular" />
+            </div>
+            <span>Entre com E-mail</span>
+          </button>
+        </div>
       </div>
     </div>
   );
-}
+};
