@@ -36,7 +36,7 @@ export const useConfigPantry = () => {
       setSaving(true);
       setError(null);
       await savePantry({ items: value });
-      navigate("/profile");
+      navigate(-1);
     } catch {
       setError("Não foi possível salvar a despensa");
     } finally {
