@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getMyInsulinRatio, saveInsulinRatio } from "@shared/services/onboarding/insulin-ratio/insulin-ratio.service";
 import type { InsulinRatioByTime, SaveInsulinRatioDTO } from "@shared/services/onboarding/insulin-ratio/@types";
 import { useNavigate } from "react-router-dom";
+import { InsulinRatioMeals } from "@shared/components/insulin-ratio-general-form/@constants";
 
 export const useConfigInsulinRatio = () => {
   const navigate = useNavigate();
@@ -20,19 +21,25 @@ export const useConfigInsulinRatio = () => {
 
         if (!data) {
           setSingleRatio("0");
-          setTimeRatios([]);
+          setTimeRatios(InsulinRatioMeals);
           setCustomByTime(false);
           return;
         }
 
-        setCustomByTime(data.customByTime ?? false);
+        const isCustom = data.custom_by_time ?? false; 
+        
+        setCustomByTime(isCustom);
 
-        if (data.customByTime) {
-          setTimeRatios(data.ratios as InsulinRatioByTime[]);
+        if (isCustom) {
+          setTimeRatios(data.ratios); 
+          setSingleRatio("0"); 
         } else {
-          setSingleRatio((data.ratios as { value: string })?.value ?? "0");
+          setSingleRatio(data.ratios?.value ?? "0");
+          
+          setTimeRatios(InsulinRatioMeals);
         }
-      } catch {
+      } catch (err) {
+        console.error(err);
         setError("Não foi possível carregar a razão insulina/carboidrato");
       } finally {
         setLoading(false);
@@ -42,10 +49,22 @@ export const useConfigInsulinRatio = () => {
     load();
   }, []);
 
-  const toggleCustom = () => setCustomByTime((prev) => !prev);
+  const toggleCustom = () => {
+    setCustomByTime((prev) => {
+        const newValue = !prev;
+        
+        if (newValue && timeRatios.length === 0) {
+            setTimeRatios(InsulinRatioMeals);
+        }
+        
+        return newValue;
+    });
+  };
 
   const handleTimeRatioChange = (index: number, value: string) => {
     setTimeRatios((prev) => {
+      if (!prev[index]) return prev; 
+      
       const copy = [...prev];
       copy[index] = { ...copy[index], value };
       return copy;

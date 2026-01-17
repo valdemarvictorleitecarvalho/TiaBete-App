@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@shared/services/supabase"; 
 import { getMySensor } from "@shared/services/onboarding/sensor/sensor.service";
 import { getMyGlucose } from "@shared/services/onboarding/glucose/glucose.service";
 import { getMyGoals } from "@shared/services/onboarding/goals/goals.service";
@@ -40,7 +41,6 @@ export function useHomeData() {
 
     const now = Date.now();
     const lastFetch = Number(localStorage.getItem(CACHE_KEY_LAST_FETCH) || 0);
-    
     const hasCachedData = !!localStorage.getItem(CACHE_KEY_GLUCOSE);
 
     if (!force && hasCachedData && (now - lastFetch < SENSOR_COOLDOWN)) {
@@ -61,16 +61,41 @@ export function useHomeData() {
 
         const sensor = await getMySensor();
 
+        // --- 2. TENTATIVA: BUSCAR DO SENSOR (EDGE FUNCTION) ---
         if (sensor?.email && sensor?.password) {
-          currentGlucoseValue = 120; 
-          currentSource = "sensor";
-        } else {
+            try {
+                const { data, error } = await supabase.functions.invoke('libre-reader', {
+                    body: { 
+                        email: sensor.email, 
+                        password: sensor.password,
+                        region: "ae" // "ae" costuma funcionar para contas BR
+                    }
+                });
+
+                if (error) throw error;
+
+                if (data?.value) {
+                    currentGlucoseValue = data.value;
+                    currentSource = "sensor";
+                    // Dica: data.trend também vem aqui se quiser usar a seta de tendência
+                }
+
+            } catch (err) {
+                console.error("Falha ao sincronizar LibreLinkUp:", err);
+                // Não damos throw aqui para permitir o fallback para manual abaixo
+            }
+        }
+
+        // --- 3. FALLBACK: SE O SENSOR FALHOU OU NÃO EXISTE, BUSCA MANUAL ---
+        if (currentGlucoseValue === null) {
           const manual = await getMyGlucose();
           if (manual.length > 0) {
             currentGlucoseValue = manual[0].value;
+            currentSource = "manual";
           }
         }
 
+        // Se conseguiu algum valor (seja do sensor ou manual)
         if (currentGlucoseValue !== null) {
           const newGlucose: HomeGlucose = {
             value: currentGlucoseValue,
@@ -86,7 +111,6 @@ export function useHomeData() {
 
           localStorage.setItem(CACHE_KEY_GLUCOSE, JSON.stringify(newGlucose));
           localStorage.setItem(CACHE_KEY_STATUS, newStatus);
-          
           localStorage.setItem(CACHE_KEY_LAST_FETCH, now.toString());
         }
       };

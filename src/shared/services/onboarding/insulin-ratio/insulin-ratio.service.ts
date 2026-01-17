@@ -13,11 +13,17 @@ export async function saveInsulinRatio(data: SaveInsulinRatioDTO) {
 
   const { error } = await supabase
     .from("user_insulin_ratio")
-    .upsert({
-      user_id: user.id,
-      custom_by_time: data.customByTime,
-      ratios: data.ratios,
-    });
+    .upsert(
+      {
+        user_id: user.id,
+        custom_by_time: data.customByTime,
+        ratios: data.ratios,
+        updated_at: new Date().toISOString(), 
+      },
+      { 
+        onConflict: 'user_id' 
+      }
+    );
 
   if (error) throw error;
 }
