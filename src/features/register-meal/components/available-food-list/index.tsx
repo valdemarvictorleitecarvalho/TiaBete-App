@@ -13,8 +13,12 @@ export function AvailableFoodList({
       {foods.length === 0 ? (
         <p className="empty-indicator">Nenhum alimento disponível</p>
       ) : (
-        foods.map((food) => (
-          <div key={food.id} className="food-row">
+        foods.map((food, index) => (
+          <div 
+            key={food.id} 
+            style={{ '--i': index } as React.CSSProperties}
+            className="food-row"
+          >
             <img src={food.image} alt={food.name} />
 
             <div className="food-content">

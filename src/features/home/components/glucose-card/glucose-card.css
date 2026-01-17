@@ -5,19 +5,7 @@
   padding-bottom: 1rem;
   color: white;
   display: flex;
-  align-items: center;
-  animation: fadeLift 200ms ease-out;
-}
-
-@keyframes fadeLift {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  align-items: center; 
 }
 
 .glucose-card-normal {

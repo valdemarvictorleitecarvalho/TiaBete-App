@@ -4,6 +4,7 @@
   gap: 2.375rem;
   margin-bottom: 2rem;
   margin-top: 2rem;
+  flex-wrap: wrap;
 }
 
 .nutri-info-row {
@@ -23,8 +24,8 @@
   color: #2D3748;
   opacity: 0;
   transform: translateX(-0.375rem);
-  animation: nutriIn 0.2s ease-out forwards;
-  animation-delay: calc(var(--i, 0) * 0.05s);
+  animation: nutriIn 0.3s ease-out forwards;
+  animation-delay: calc(var(--j, 0) * 0.05s + 0.3s);
 }
 
 @keyframes nutriIn {

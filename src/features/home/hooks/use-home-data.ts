@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getMySensor } from "@shared/services/onboarding/sensor/sensor.service";
 import { getMyGlucose } from "@shared/services/onboarding/glucose/glucose.service";
 import { getMyGoals } from "@shared/services/onboarding/goals/goals.service";
@@ -11,6 +11,9 @@ import type { Recipe } from "@shared/@types";
 const CACHE_KEY_GLUCOSE = "@tiabete:last_glucose";
 const CACHE_KEY_STATUS = "@tiabete:last_status";
 const CACHE_KEY_RECIPES = "@tiabete:smart_recipes"; 
+const CACHE_KEY_LAST_FETCH = "@tiabete:last_sensor_fetch_time"; 
+
+const SENSOR_COOLDOWN = 1000 * 60 * 5; 
 
 export function useHomeData() {
   const { user } = useAuth();
@@ -32,90 +35,94 @@ export function useHomeData() {
 
   const [loading, setLoading] = useState(!glucose || recipes.length === 0);
 
-  useEffect(() => {
-    async function load() {
-      if (!user) return;
+  const fetchData = useCallback(async (force = false) => {
+    if (!user) return;
 
-      if (!glucose && recipes.length === 0) setLoading(true);
+    const now = Date.now();
+    const lastFetch = Number(localStorage.getItem(CACHE_KEY_LAST_FETCH) || 0);
+    
+    const hasCachedData = !!localStorage.getItem(CACHE_KEY_GLUCOSE);
 
-      try {
-        // --- TAREFA A: Glicemia e Metas ---
-        const fetchGlucoseData = async () => {
-          const goalsData = await getMyGoals();
-          const minGoal = goalsData?.min_glucose ?? 70;
-          const maxGoal = goalsData?.max_glucose ?? 180;
-
-          let currentGlucoseValue: number | null = null;
-          let currentSource: "sensor" | "manual" = "manual";
-
-          const sensor = await getMySensor();
-
-          if (sensor?.email && sensor?.password) {
-            // Mock ou chamada de API futura
-            currentGlucoseValue = 120;
-            currentSource = "sensor";
-          } else {
-            const manual = await getMyGlucose();
-            if (manual.length > 0) {
-              currentGlucoseValue = manual[0].value;
-            }
-          }
-
-          if (currentGlucoseValue !== null) {
-            const newGlucose: HomeGlucose = {
-              value: currentGlucoseValue,
-              source: currentSource,
-            };
-
-            let newStatus: GlucoseStatus = "normal";
-            if (currentGlucoseValue < minGoal) newStatus = "low";
-            else if (currentGlucoseValue > maxGoal) newStatus = "high";
-
-            setGlucose(newGlucose);
-            setStatus(newStatus);
-
-            localStorage.setItem(CACHE_KEY_GLUCOSE, JSON.stringify(newGlucose));
-            localStorage.setItem(CACHE_KEY_STATUS, newStatus);
-          }
-        };
-
-        // --- TAREFA B: Receitas Inteligentes (NOVO) ---
-        const fetchRecipesData = async () => {
-          console.log("Iniciando busca de receitas...");
-          
-          const smartRecipes = await getSmartRecipes();
-          
-          console.log("Receitas retornadas do Supabase:", smartRecipes);
-          
-          if (smartRecipes) {
-            setRecipes(smartRecipes);
-            localStorage.setItem(CACHE_KEY_RECIPES, JSON.stringify(smartRecipes));
-          }
-        };
-
-        await Promise.allSettled([
-            fetchGlucoseData(), 
-            fetchRecipesData()
-        ]);
-
-      } catch (error) {
-        console.error("Erro ao carregar dados da home:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (!force && hasCachedData && (now - lastFetch < SENSOR_COOLDOWN)) {
+      setLoading(false);
+      return;
     }
 
-    load();
-  }, [user, glucose, recipes.length]); 
+    try {
+      if (!hasCachedData) setLoading(true);
+
+      const fetchGlucoseData = async () => {
+        const goalsData = await getMyGoals();
+        const minGoal = goalsData?.min_glucose ?? 70;
+        const maxGoal = goalsData?.max_glucose ?? 180;
+
+        let currentGlucoseValue: number | null = null;
+        let currentSource: "sensor" | "manual" = "manual";
+
+        const sensor = await getMySensor();
+
+        if (sensor?.email && sensor?.password) {
+          currentGlucoseValue = 120; 
+          currentSource = "sensor";
+        } else {
+          const manual = await getMyGlucose();
+          if (manual.length > 0) {
+            currentGlucoseValue = manual[0].value;
+          }
+        }
+
+        if (currentGlucoseValue !== null) {
+          const newGlucose: HomeGlucose = {
+            value: currentGlucoseValue,
+            source: currentSource,
+          };
+
+          let newStatus: GlucoseStatus = "normal";
+          if (currentGlucoseValue < minGoal) newStatus = "low";
+          else if (currentGlucoseValue > maxGoal) newStatus = "high";
+
+          setGlucose(newGlucose);
+          setStatus(newStatus);
+
+          localStorage.setItem(CACHE_KEY_GLUCOSE, JSON.stringify(newGlucose));
+          localStorage.setItem(CACHE_KEY_STATUS, newStatus);
+          
+          localStorage.setItem(CACHE_KEY_LAST_FETCH, now.toString());
+        }
+      };
+
+      const fetchRecipesData = async () => {
+        const smartRecipes = await getSmartRecipes();
+        if (smartRecipes) {
+          setRecipes(smartRecipes);
+          localStorage.setItem(CACHE_KEY_RECIPES, JSON.stringify(smartRecipes));
+        }
+      };
+
+      await Promise.allSettled([fetchGlucoseData(), fetchRecipesData()]);
+
+    } catch (error) {
+      console.error("Erro ao carregar dados da home:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchData(false);
+  }, [fetchData]); 
 
   const fullName = user?.user_metadata?.name ?? "";
   const firstName = fullName.trim().split(" ")[0];
+  const avatarUrl = user?.user_metadata?.avatar_url || null;
 
   return {
     loading,
     userName: firstName,
+    avatarUrl,
     glucose,
     status,
-    recipes, 
+    recipes,
+    refresh: () => fetchData(true) 
   };
 }
