@@ -5,18 +5,21 @@ from sentence_transformers import SentenceTransformer
 class DiabetesRAG:
     def __init__(self):
         self.embedder = SentenceTransformer(
-            "sentence-transformers/all-MiniLM-L6-v2"
+            "sentence-transformers/multi-qa-mpnet-base-dot-v1"
         )
-        self.index = faiss.IndexFlatL2(384)
+        self.index = faiss.IndexFlatL2(768)
         self.documents = []
 
-    def add_document(self, text: str):
+    def add_document(self, text: str, metadata: dict):
         embedding = self.embedder.encode([text])
-        self.index.add(np.array(embedding))
-        self.documents.append(text)
+        self.index.add(embedding)
+        self.documents.append({
+            "text": text,
+            "metadata": metadata
+        })
 
-    def search(self, query: str, k: int = 3) -> str:
+    def search(self, query: str, k: int = 5) -> str:
         query_emb = self.embedder.encode([query])
-        _, idxs = self.index.search(np.array(query_emb), k)
+        _, idxs = self.index.search(query_emb, k)
 
-        return "\n".join(self.documents[i] for i in idxs[0])
+        return "\n".join(self.documents[i]["text"] for i in idxs[0])
