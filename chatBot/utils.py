@@ -10,7 +10,7 @@ def extract_pdf_text(path: str) -> str:
     return text
 
 
-def chunk_text(text: str, chunk_size=400, overlap=100):
+def chunk_text(text: str, chunk_size=600, overlap=80):
     chunks = []
     start = 0
     while start < len(text):
