@@ -1,0 +1,58 @@
+.records-page {
+  min-height: 100dvh;
+  background-color: #FAFAFA;
+  display: flex;
+  flex-direction: column;
+}
+
+.records-content {
+  flex: 1;
+  margin-top: 5rem;
+  padding: 1rem;
+  padding-bottom: 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.animate-up {
+  opacity: 0;
+  animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 0.2s);
+  will-change: transform, opacity;
+}
+
+@keyframes fadeUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.chart-wrapper-full {
+  margin-bottom: 1rem;
+  width: 100%;
+  min-height: 200px;
+}
+
+.chart-wrapper-full:last-child {
+  margin-bottom: 0;
+}
+
+.secondary-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr; 
+  gap: 1rem;
+  margin-top: 0; 
+}
+
+@media (min-width: 600px) {
+  .secondary-charts-grid {
+    grid-template-columns: 1fr 1fr; 
+    align-items: start; 
+  }
+}

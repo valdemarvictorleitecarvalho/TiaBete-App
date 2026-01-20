@@ -1,0 +1,17 @@
+.tir-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  min-height: 280px; 
+}
+
+.tir-card h3 {
+  align-self: flex-start; 
+  margin-bottom: 0.5rem;
+}
+
+.recharts-legend-item-text {
+  color: #6B7280 !important;
+  font-size: 0.8rem;
+  font-weight: 500;
+}

@@ -1,0 +1,143 @@
+.records-table-container {
+  background: white;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.records-table-container h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #371B34;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; 
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 400px;
+}
+
+th {
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  color: #9CA3AF;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid #F3F4F6;
+}
+
+td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid #F9FAFB;
+  vertical-align: middle;
+  font-size: 0.85rem;
+  color: #371B34;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.time-cell {
+  font-variant-numeric: tabular-nums;
+  color: #6B7280;
+  font-size: 0.8rem;
+}
+
+.icon-cell {
+  text-align: center;
+}
+
+.icon-wrapper {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-wrapper.glucose { 
+  background: #E0F2FE; 
+  color: #02A0DB; 
+}
+
+.icon-wrapper.insulin { 
+  background: #F3E8FF; 
+  color: #8B5CF6; 
+}
+
+.icon-wrapper.meal { 
+  background: #FEF3C7; 
+  color: #D97706; 
+}
+
+.table-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.table-badge small {
+  font-size: 0.65rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.table-badge.glucose.normal { 
+  background: #ECFDF5; 
+  color: #10B981; 
+}
+
+.table-badge.glucose.high { 
+  background: #FEF2F2; 
+  color: #EF4444; 
+} 
+
+.table-badge.glucose.low { 
+  background: #FEF2F2; 
+  color: #DC2626; 
+  border: 1px solid #FECACA; 
+}
+
+.table-badge.insulin { 
+  background: #F5F3FF; 
+  color: #7C3AED; 
+}
+
+.table-badge.meal { 
+  background: #FFFBEB; 
+  color: #B45309; 
+}
+
+.detail-text {
+  font-size: 0.8rem;
+  color: #6B7280;
+}
+
+.detail-text.fw-bold {
+  font-weight: 600;
+  color: #4B5563;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #9CA3AF;
+  font-size: 0.9rem;
+}

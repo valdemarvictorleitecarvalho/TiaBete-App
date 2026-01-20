@@ -15,45 +15,42 @@ export const RegisterMealPage = () => {
     setSearchQuery,
     addedFoods,
     filteredFoods,
-    noResults,
+    showNoResultsToast,
     totalCalories,
     addFood,
     updateQuantity,
-    registerMeal, 
-    saving 
+    registerMeal,
+    saving,
   } = useMealFoods();
 
   return (
     <div className="register-meal-page">
       <Header leftComponent={<ReturnArrow />} />
 
-      <div style={{ '--i': 0 } as React.CSSProperties}>
+      <div style={{ "--i": 0 } as React.CSSProperties}>
         <MealHeader />
       </div>
 
-      <div style={{ '--i': 1 } as React.CSSProperties}>
-        <MealSearch
-          value={searchQuery}
-          onChange={setSearchQuery}
-        />
+      <div style={{ "--i": 1 } as React.CSSProperties}>
+        <MealSearch value={searchQuery} onChange={setSearchQuery} />
       </div>
 
-      <div style={{ '--i': 2 } as React.CSSProperties}>
+      <div style={{ "--i": 2 } as React.CSSProperties}>
         <AddedFoodList
           foods={addedFoods}
           totalCalories={totalCalories}
           onUpdateQuantity={updateQuantity}
-          onRegister={registerMeal} 
-          loading={saving} 
+          onRegister={registerMeal}
+          loading={saving}
         />
       </div>
 
-      {noResults && (
+      {showNoResultsToast && (
         <ErrorToast message="Alimento inexistente" />
       )}
 
-      {!noResults && (
-        <div style={{ '--i': 3 } as React.CSSProperties}>
+      {!showNoResultsToast && (
+        <div style={{ "--i": 3 } as React.CSSProperties}>
           <AvailableFoodList
             foods={filteredFoods}
             onAddFood={addFood}
@@ -62,4 +59,4 @@ export const RegisterMealPage = () => {
       )}
     </div>
   );
-}
+};

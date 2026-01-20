@@ -1,0 +1,153 @@
+.impact-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-subtitle {
+  display: block;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-weight: 400;
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+}
+
+.impact-tooltip {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  border: 1px solid #F3F4F6;
+  min-width: 220px;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  backdrop-filter: blur(4px);
+}
+
+.tooltip-header {
+  background: #F9FAFB;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #F3F4F6;
+  font-weight: 700;
+  color: #371B34;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.meal-tag {
+  background: #FEF3C7;
+  color: #D97706;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.tooltip-section {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+.tooltip-section:last-child { 
+  border-bottom: none; 
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.tooltip-row .dot { 
+  width: 8px; 
+  height: 8px; 
+  border-radius: 50%; 
+  margin-right: 8px; 
+}
+
+.tooltip-row strong { 
+  font-size: 0.9rem; 
+  color: #111827; 
+}
+
+.food-details { 
+  background: #FFFBEB; 
+}
+
+.food-header {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #B45309;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cals-badge {
+  background: #FFF;
+  border: 1px solid #FDE68A;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #B45309;
+  font-size: 0.65rem;
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.macro-item {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  padding: 4px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.macro-val { 
+  font-weight: 700; 
+  font-size: 0.85rem; 
+}
+
+.macro-lbl { 
+  font-size: 0.6rem; 
+  color: #9CA3AF; 
+  text-transform: uppercase; 
+  margin-top: 2px; 
+}
+
+.macro-val.carb { 
+  color: #F59E0B; 
+}    
+
+.macro-val.protein { 
+  color: #F97316; 
+} 
+
+.macro-val.fat { 
+  color: #EAB308; 
+}   
+
+.macro-val.fiber { 
+  color: #10B981; 
+}   
+
+.macro-val.cal { 
+  color: #4B5563; 
+}    
+
+.tooltip-footer {
+  background: #F5F3FF;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #5B21B6;
+  font-size: 0.8rem;
+}

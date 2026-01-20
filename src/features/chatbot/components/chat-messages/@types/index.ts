@@ -1,4 +1,4 @@
-import type { Message } from "@features/chatbot-page/@types";
+import type { Message } from "@features/chatbot/@types";
 import type { RefObject } from "react";
 
 export interface ChatMessagesProps {

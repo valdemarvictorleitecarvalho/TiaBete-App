@@ -1,4 +1,4 @@
-import { ChatbotPage } from "@features/chatbot-page";
+import { ChatbotPage } from "@features/chatbot/chatbot-page";
 import { ConfigGlucosePage } from "@features/config/glucose/config-glucose-page";
 import { ConfigGoalsPage } from "@features/config/goals/config-goals-page";
 import { ConfigInsulinRatioPage } from "@features/config/insulin-ratio/config-insulin-ratio-page";
@@ -20,6 +20,7 @@ import { RegisterInsulinPage } from "@features/register-insulin/register-insulin
 import { RegisterMealPage } from "@features/register-meal/register-meal-page";
 import { SupportNetworkPage } from "@features/support-network/support-network-page";
 import { CommunityPage } from "@features/community/community-page";
+import { RecordsPage } from "@features/records/records-page";
 
 export const routes = [
     {
@@ -80,6 +81,11 @@ export const routes = [
     {
         path: '/recipe/:id',
         element: <RecipeDetailsPage />,
+        protected: true,
+    },
+    {
+        path: '/records',
+        element: <RecordsPage />,
         protected: true,
     },
     {

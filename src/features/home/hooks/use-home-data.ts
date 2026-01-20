@@ -61,15 +61,16 @@ export function useHomeData() {
 
         const sensor = await getMySensor();
 
-        // --- 2. TENTATIVA: BUSCAR DO SENSOR (EDGE FUNCTION) ---
-        if (sensor?.email && sensor?.password) {
+        
+        if (sensor.email && sensor.password) {
             try {
                 const { data, error } = await supabase.functions.invoke('libre-reader', {
                     body: { 
-                        email: sensor.email, 
-                        password: sensor.password,
-                        region: "ae" // "ae" costuma funcionar para contas BR
-                    }
+                        email: 'stefanellohanna@gmail.com', 
+                        password: 'tiabeteapp2026',
+                        region: "ae" 
+                    },
+                    method: 'POST',
                 });
 
                 if (error) throw error;
@@ -77,16 +78,13 @@ export function useHomeData() {
                 if (data?.value) {
                     currentGlucoseValue = data.value;
                     currentSource = "sensor";
-                    // Dica: data.trend também vem aqui se quiser usar a seta de tendência
                 }
 
             } catch (err) {
                 console.error("Falha ao sincronizar LibreLinkUp:", err);
-                // Não damos throw aqui para permitir o fallback para manual abaixo
             }
         }
 
-        // --- 3. FALLBACK: SE O SENSOR FALHOU OU NÃO EXISTE, BUSCA MANUAL ---
         if (currentGlucoseValue === null) {
           const manual = await getMyGlucose();
           if (manual.length > 0) {
@@ -95,7 +93,6 @@ export function useHomeData() {
           }
         }
 
-        // Se conseguiu algum valor (seja do sensor ou manual)
         if (currentGlucoseValue !== null) {
           const newGlucose: HomeGlucose = {
             value: currentGlucoseValue,
