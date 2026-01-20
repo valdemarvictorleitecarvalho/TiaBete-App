@@ -25,4 +25,6 @@ if __name__ == "__main__":
             full_path = os.path.join(PDF_DIR, file)
             ingest_pdf(full_path, file)
 
+    rag.save()
+
     print("PDF ingestion completed.")
