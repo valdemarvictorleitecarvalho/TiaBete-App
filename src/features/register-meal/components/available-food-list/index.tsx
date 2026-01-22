@@ -19,7 +19,7 @@ export function AvailableFoodList({
             style={{ '--i': index } as React.CSSProperties}
             className="food-row"
           >
-            <img src={food.image} alt={food.name} />
+            <img src={food.image_url} alt={food.name} />
 
             <div className="food-content">
               <strong className="food-name">{food.name}</strong>

@@ -26,7 +26,7 @@ export const ConfigSensorPage = () => {
   };
 
   return ( 
-    <>
+    <div className="config-sensor-page">
       <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
       <div className="config-sensor-container">
@@ -61,6 +61,6 @@ export const ConfigSensorPage = () => {
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 };

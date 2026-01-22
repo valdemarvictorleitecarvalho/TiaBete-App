@@ -5,5 +5,6 @@ export interface AddedFoodListProps {
   onUpdateQuantity: (id: string, delta: number) => void;
   totalCalories: number;
   onRegister: () => void;
+  onCyclePortion: (id: string) => void;
   loading: boolean;   
 }

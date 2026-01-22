@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { format } from "date-fns";
-import { DropIcon, SyringeIcon, ForkKnifeIcon } from "@phosphor-icons/react";
+import { DropIcon, SyringeIcon, ForkKnifeIcon, CaretDownIcon } from "@phosphor-icons/react";
 import type { GlucoseEntry, InsulinEntry, MealEntry } from "@features/records/@types";
 import type { RecordsTableProps, UnifiedRow } from "./@types";
 import { useRecordsTable } from "./hooks/use-records-table"; 
@@ -8,6 +9,7 @@ import "./records-table.css";
 
 export const RecordsTable = (props: RecordsTableProps) => {
   const { unifiedData } = useRecordsTable(props);
+   const [isOpen, setIsOpen] = useState(false);
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -62,43 +64,58 @@ export const RecordsTable = (props: RecordsTableProps) => {
 
   return (
     <div className="records-table-container">
-      <h3>Timeline de Registros</h3>
-      <div className="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th style={{width: '90px'}}>Hora</th>
-              <th style={{width: '40px'}}>Tipo</th>
-              <th>Valor</th>
-              <th>Detalhes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {unifiedData.map((row) => (
-              <tr key={row.id} className={`row-${row.type}`}>
-                <td className="time-cell">
-                  {format(new Date(row.originalTimestamp), "dd/MM HH:mm")}
-                </td>
-                <td className="icon-cell">
-                  <div className={`icon-wrapper ${row.type}`}>
-                    {getIcon(row.type)}
-                  </div>
-                </td>
-                <td>
-                  {renderValue(row)}
-                </td>
-                <td>
-                  {renderDetails(row)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        
-        {unifiedData.length === 0 && (
-           <div className="empty-state">Sem registros neste período.</div>
-        )}
+      <div 
+        className="records-table-header"
+        onClick={() => setIsOpen((prev) => !prev)}
+        role="button"
+        aria-expanded={isOpen}
+      >
+        <h3>Timeline de Registros</h3>
+
+        <CaretDownIcon
+          size={20}
+          className={`chevron ${isOpen ? "open" : ""}`}
+        />
       </div>
+
+      {isOpen && (
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style={{width: '90px'}}>Hora</th>
+                <th style={{width: '40px'}}>Tipo</th>
+                <th>Valor</th>
+                <th>Detalhes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {unifiedData.map((row) => (
+                <tr key={row.id} className={`row-${row.type}`}>
+                  <td className="time-cell">
+                    {format(new Date(row.originalTimestamp), "dd/MM HH:mm")}
+                  </td>
+                  <td className="icon-cell">
+                    <div className={`icon-wrapper ${row.type}`}>
+                      {getIcon(row.type)}
+                    </div>
+                  </td>
+                  <td>
+                    {renderValue(row)}
+                  </td>
+                  <td>
+                    {renderDetails(row)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          
+          {unifiedData.length === 0 && (
+            <div className="empty-state">Sem registros neste período.</div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

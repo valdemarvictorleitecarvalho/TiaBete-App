@@ -3,12 +3,14 @@ import { ConfirmButton } from "@shared/components/confirm-button";
 import type { AddedFoodListProps } from "./@types";
 
 import "./added-food-list.css";
+import { pluralize } from "@features/register-meal/utils";
 
 export const AddedFoodList = ({
   foods,
   onUpdateQuantity,
   totalCalories,
   onRegister, 
+  onCyclePortion,
   loading,
 }: Readonly<AddedFoodListProps>) => {
   return (
@@ -21,7 +23,7 @@ export const AddedFoodList = ({
         <>
           {foods.map((food) => (
             <div key={food.id} className="food-row">
-              <img src={food.image} alt={food.name} />
+              <img src={food.image_url} alt={food.name} />
 
               <div className="food-content">
                 <strong className="food-name">{food.name}</strong>
@@ -31,7 +33,19 @@ export const AddedFoodList = ({
                     <MinusIcon size={14} weight="bold" />
                   </button>
 
-                  <span>{food.displayQuantity}</span>
+                  <span onClick={() => onCyclePortion(food.id)}>
+                    {(() => {
+                      const portion = food.portions[food.selectedPortionIndex];
+
+                      if (portion.kind === "GRAM") {
+                        return `${food.grams} g`;
+                      }
+
+                      const amount = Math.round(food.grams / portion.grams);
+
+                      return `${amount} ${pluralize(portion.label, amount)}`;
+                    })()}
+                  </span>
 
                   <button onClick={() => onUpdateQuantity(food.id, 1)}>
                     <PlusIcon size={14} weight="bold" />

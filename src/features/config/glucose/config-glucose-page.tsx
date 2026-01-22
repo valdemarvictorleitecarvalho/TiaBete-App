@@ -15,7 +15,7 @@ export const ConfigGlucosePage = () => {
     } = useConfigGlucose();
 
     return (
-        <>
+        <div className="config-glucose-page">
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
             <div className="config-glucose-container">   
@@ -30,6 +30,6 @@ export const ConfigGlucosePage = () => {
                     <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving} />
                 </div>
             </div>
-        </>
+        </div>
     );
 }

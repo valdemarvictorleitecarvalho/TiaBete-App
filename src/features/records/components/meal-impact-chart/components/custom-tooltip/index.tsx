@@ -71,8 +71,8 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
 
           <div className="macro-grid">
             <MacroItem value={carbs} label="Carbs" className="carb" />
-            <MacroItem value={protein} label="Prot" className="protein" />
-            <MacroItem value={fat} label="Gord" className="fat" />
+            <MacroItem value={protein} label="Proteina" className="protein" />
+            <MacroItem value={fat} label="Lipidios" className="fat" />
             <MacroItem value={fiber} label="Fibras" className="fiber" />
             <MacroItem value={calories} label="Kcal" className="cal" />
           </div>

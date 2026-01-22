@@ -1,10 +1,15 @@
-.config-sensor-container {
+.config-sensor-page {
   min-height: 100dvh;
+}
+
+.config-sensor-container {
+  height: 100dvh;
   padding: 2rem 1.5rem;
   margin-top: 1.25rem;
   display: flex;
   flex-direction: column;
   animation: slideUpFade 180ms ease-out;
+  box-sizing: border-box;
 }
 
 @keyframes slideUpFade {
@@ -82,5 +87,6 @@
   background: transparent;
   border: none;
   cursor: pointer;
+  padding-bottom: 1rem;
 }
 

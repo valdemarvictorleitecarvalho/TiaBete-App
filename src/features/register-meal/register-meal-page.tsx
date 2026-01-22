@@ -6,29 +6,41 @@ import { MealSearch } from "./components/meal-search";
 import { AddedFoodList } from "./components/added-food-list";
 import { AvailableFoodList } from "./components/available-food-list";
 import { useMealFoods } from "./hooks/use-meal-foods";
+import { FOOD_GUIDE_DATA } from "./@constants";
+import { HelpModal } from "@shared/components/help-modal";
+import { useState } from "react";
 
 import "./register-meal-page.css";
 
 export const RegisterMealPage = () => {
+  const [showHelp, setShowHelp] = useState(false);
+
   const {
+    dbFoods,
     searchQuery,
     setSearchQuery,
     addedFoods,
-    filteredFoods,
-    showNoResultsToast,
-    totalCalories,
     addFood,
-    updateQuantity,
+    updateGrams,
+    cyclePortion,
     registerMeal,
     saving,
+    totalCalories,
   } = useMealFoods();
+
+  const filteredFoods = dbFoods.filter(
+    (food) => !addedFoods.some((added) => added.id === food.id)
+  );
+
+  const showNoResultsToast =
+    searchQuery.trim() !== "" && filteredFoods.length === 0;
 
   return (
     <div className="register-meal-page">
       <Header leftComponent={<ReturnArrow />} />
 
       <div style={{ "--i": 0 } as React.CSSProperties}>
-        <MealHeader />
+        <MealHeader onOpenHelp={() => setShowHelp(true)} />
       </div>
 
       <div style={{ "--i": 1 } as React.CSSProperties}>
@@ -39,7 +51,8 @@ export const RegisterMealPage = () => {
         <AddedFoodList
           foods={addedFoods}
           totalCalories={totalCalories}
-          onUpdateQuantity={updateQuantity}
+          onUpdateQuantity={updateGrams}
+          onCyclePortion={cyclePortion}
           onRegister={registerMeal}
           loading={saving}
         />
@@ -57,6 +70,13 @@ export const RegisterMealPage = () => {
           />
         </div>
       )}
+
+      <HelpModal
+        isOpen={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="Guia de Refeição"
+        sections={FOOD_GUIDE_DATA}
+      />
     </div>
   );
 };

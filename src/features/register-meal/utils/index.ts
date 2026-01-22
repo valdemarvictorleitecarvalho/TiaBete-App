@@ -1,19 +1,37 @@
-export function getStepByUnit(unit: string): number {
-  if (unit === "g" || unit === "ml") return 50;
-  return 1; 
+import type { Food } from "../@types";
+
+export function calculateTotals(food: Food, grams: number) {
+  const factor = grams / 100;
+
+  return {
+    totalCalories: Math.round(food.calories * factor),
+    totalCarbs: +(food.carbs * factor).toFixed(1),
+    totalProtein: +(food.protein * factor).toFixed(1),
+    totalFat: +(food.fat * factor).toFixed(1),
+    totalFiber: +(food.fiber * factor).toFixed(1),
+  };
 }
 
-export function calculateMacro(baseValue: number, quantity: number, unit: string): number {
-  if (unit === "g" || unit === "ml") {
-    return (baseValue / 100) * quantity;
-  }
-  return baseValue * quantity;
+export function inferKind(label: string): "GRAM" | "UNIT" {
+  return label.includes("g") ? "GRAM" : "UNIT";
 }
 
-export function fmt(num: number): number {
-    return Math.round(num * 10) / 10;
+export function pluralize(label: string, amount: number) {
+  if (amount === 1) return label;
+
+  const parts = label.split(" ");
+  const head = parts[0];           
+  const tail = parts.slice(1);     
+
+  const pluralHead = pluralizeWord(head);
+
+  return [pluralHead, ...tail].join(" ");
 }
 
-export function formatDisplay(qty: number, unit: string) {
-    return unit === "g" || unit === "ml" ? `${qty}g` : `${qty} ${unit}`;
+function pluralizeWord(word: string) {
+  if (word.endsWith("ão")) return word.replace(/ão$/, "ões");
+  if (word.endsWith("m")) return word.replace(/m$/, "ns");
+  if (word.endsWith("r") || word.endsWith("z")) return `${word}es`;
+  if (word.endsWith("s")) return word; 
+  return `${word}s`;
 }
