@@ -6,8 +6,9 @@ export function useAutoResizeTextarea({
   value
 }: UseAutoResizeTextareaProps) {
   useEffect(() => {
-    if (!ref.current) return;
-    ref.current.style.height = "auto";
-    ref.current.style.height = ref.current.scrollHeight + "px";
+    const textarea = ref.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
   }, [value, ref]);
 }

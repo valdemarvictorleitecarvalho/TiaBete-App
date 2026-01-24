@@ -1,54 +1,79 @@
 .chat-input-wrapper {
   position: fixed;
-  bottom: 5rem; 
+  bottom: 0;
   left: 0;
   right: 0;
-  padding: 1rem 1.5rem;
-  display: flex;
-  gap: 0.5rem;
+  padding: 1rem 1.5rem 5.5rem 1.5rem; 
+  background: linear-gradient(to top, white 80%, transparent);
   z-index: 20;
+  display: flex;
+  justify-content: center;
   animation: chatInputIn 0.3s ease-out;
 }
 
 @keyframes chatInputIn {
-  from {
-    opacity: 0;
-    transform: translateY(1rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.chat-input {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
+.chat-input-container {
   width: 100%;
+  max-width: 800px;
   background: white;
-  border: 0.125rem solid #02a0db;
+  border: 0.125rem solid #02A0DB;
   border-radius: 1.2rem;
-  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column; 
+  gap: 0.5rem;
+  transition: box-shadow 0.2s;
 }
 
-.chat-input textarea {
-  flex: 1;
+.chat-input-container textarea {
   border: none;
   outline: none;
   resize: none;
-  font-size: 0.85rem;
-  line-height: 1.4;
   background: transparent;
-  min-height: 5.625rem;
-  max-height: 0.625rem;
+  font-family: inherit;
+  font-size: 0.85rem; 
+  line-height: 1.4;
+  color: #2D3748;
+  padding: 0.25rem 0.5rem; 
+  min-height: 1.5rem;
+  max-height: 9.375rem; 
   overflow-y: auto;
 }
 
-.chat-input button {
-  width: 2.25rem;
+.chat-input-container textarea::placeholder {
+  color: #8E8E8E;
+}
+
+.chat-input-container textarea::-webkit-scrollbar {
+  width: 0.25rem;
+}
+.chat-input-container textarea::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 0.125rem;
+}
+
+.chat-input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.25rem;
+}
+
+.input-actions-left,
+.input-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-input-footer button {
+  width: 2.25rem;  
   height: 2.25rem;
-  border-radius: 0.8rem;
+  border-radius: 0.8rem; 
   border: none;
   background: #f1f1f1;
   color: #444;
@@ -56,10 +81,19 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
+  transition: opacity 0.2s, background-color 0.2s;
 }
 
-.chat-input button:disabled {
+.chat-input-footer button:hover:not(:disabled) {
+  background: #e5e5e5;
+}
+
+.chat-input-footer button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.send-btn:not(:disabled) {
+  background: #02A0DB !important; 
+  color: white !important;
 }
