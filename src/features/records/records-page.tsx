@@ -8,10 +8,18 @@ import { TirChart } from "./components/tir-chart";
 import { RecordsTable } from "./components/records-table";
 import { HourlyHeatmap } from "./components/hourly-heatmap";
 import { MealImpactChart } from "./components/meal-impact-chart";
+import { HelpButton } from "@shared/components/help-button";
+import { useState } from "react";
+import { HelpModal } from "@shared/components/help-modal";
+import { RECORDS_GUIDE_DATA } from "./@constants";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { exportRecordCSV } from "./scripts/export-record-csv";
 
 import "./records-page.css";
 
 export const RecordsPage = () => {
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+
   const { 
     period, setPeriod, 
     specificDate, setSpecificDate,
@@ -26,6 +34,10 @@ export const RecordsPage = () => {
   const hasChartData = chartData && chartData.length > 0;
   const hasRawData = rawData && rawData.length > 0;
 
+  const handleExport = () => {
+    exportRecordCSV({ rawData, insulinData, mealData });
+  };
+
   return (
     <div className="records-page">
       <Header highlight="Prontuário Digital" />
@@ -38,26 +50,42 @@ export const RecordsPage = () => {
           />
         </div>
 
+        <div className="top-action-buttons animate-up" style={{ '--i': 1 } as React.CSSProperties}>
+          <HelpButton 
+            helpLabel="Guia do Prontuário Digital" 
+            onClick={() => setIsHelpOpen(true)} 
+          />
+          
+          <button 
+            className="export-btn"
+            onClick={handleExport}
+            title="Exportar dados do prontuário"
+          >
+            <DownloadSimpleIcon size={20} weight="bold" />
+            <span>Exportar</span>
+          </button>
+        </div>
+
         {stats && (
-          <div className="animate-up" style={{ '--i': 1 } as React.CSSProperties}>
+          <div className="animate-up" style={{ '--i': 2 } as React.CSSProperties}>
             <ClinicalMetrics stats={stats} />
           </div>
         )}
 
         {hasChartData && (
-          <div className="chart-wrapper-full animate-up" style={{ '--i': 2 } as React.CSSProperties}>
+          <div className="chart-wrapper-full animate-up" style={{ '--i': 3 } as React.CSSProperties}>
             <GlucoseHistoryChart data={chartData} period={period} />
           </div>
         )}
         
         {hasRawData && (
-          <div className="chart-wrapper-full animate-up" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="chart-wrapper-full animate-up" style={{ '--i': 4 } as React.CSSProperties}>
             <HourlyHeatmap data={rawData} period={period} />
           </div>
         )}
         
         {(stats || isDayView) && (
-          <div className="secondary-charts-grid animate-up" style={{ '--i': 4 } as React.CSSProperties}>
+          <div className="secondary-charts-grid animate-up" style={{ '--i': 5 } as React.CSSProperties}>
             {stats && <TirChart tir={stats.tir} />}
             
             {isDayView && (
@@ -71,7 +99,7 @@ export const RecordsPage = () => {
         )}
 
         {isDayView && hasRawData && (
-          <div className="animate-up" style={{ '--i': 5 } as React.CSSProperties}>
+          <div className="animate-up" style={{ '--i': 6 } as React.CSSProperties}>
             <RecordsTable 
                 glucoseData={rawData} 
                 insulinData={insulinData} 
@@ -82,6 +110,13 @@ export const RecordsPage = () => {
       </main>
 
       <BottomNav />
+
+      <HelpModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        title="Guia do Prontuário Digital"
+        sections={RECORDS_GUIDE_DATA}
+      />
     </div>
   );
 };

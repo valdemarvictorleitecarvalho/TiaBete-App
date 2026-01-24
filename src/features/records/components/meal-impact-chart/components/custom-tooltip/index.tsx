@@ -1,6 +1,12 @@
 import { format } from "date-fns";
-import type { CustomTooltipProps } from "./@types";
-import type { MacroItemProps } from "../../@types";
+import { 
+  OnigiriIcon, 
+  EggIcon, 
+  FireIcon, 
+  AvocadoIcon, 
+  DropIcon 
+} from "@phosphor-icons/react";
+import type { CustomTooltipProps, MacroItemProps } from "./@types";
 import { normalizeDate } from "./utils";
 
 export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
@@ -26,8 +32,8 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
   } = data;
 
   const ratio = insulin > 0 ? (carbs / insulin).toFixed(1) : "-";
-
   const dateLabel = normalizeDate(label);
+
   if (!dateLabel) return null;
 
   return (
@@ -40,8 +46,10 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
       {hasGlucose && (
         <div className="tooltip-section">
           <div className="tooltip-row glucose">
-            <span className="dot" style={{ background: "#02A0DB" }} />
-            <span>Glicose</span>
+            <div className="row-label">
+              <span className="dot" style={{ background: "#02A0DB" }} />
+              <span>Glicose</span>
+            </div>
             <strong>{data.glucose} mg/dL</strong>
           </div>
         </div>
@@ -50,11 +58,12 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
       {hasInsulin && (
         <div className="tooltip-section">
           <div className="tooltip-row insulin">
-            <span className="dot" style={{ background: "#8B5CF6" }} />
-            <span>
-              Insulina (
-              {data.insulinType === "correction" ? "Correção" : "Bolus"})
-            </span>
+            <div className="row-label">
+              <span className="dot" style={{ background: "#8B5CF6" }} />
+              <span>
+                Insulina ({data.insulinType === "correction" ? "Correção" : "Bolus"})
+              </span>
+            </div>
             <strong>{insulin} UI</strong>
           </div>
         </div>
@@ -64,17 +73,14 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
         <div className="tooltip-section food-details">
           <div className="food-header">
             <span>Macros & Energia</span>
-            {calories > 0 && (
-              <span className="cals-badge">{calories} kcal</span>
-            )}
           </div>
 
-          <div className="macro-grid">
-            <MacroItem value={carbs} label="Carbs" className="carb" />
-            <MacroItem value={protein} label="Proteina" className="protein" />
-            <MacroItem value={fat} label="Lipidios" className="fat" />
-            <MacroItem value={fiber} label="Fibras" className="fiber" />
-            <MacroItem value={calories} label="Kcal" className="cal" />
+          <div className="tooltip-macro-grid">
+            <MacroItem value={carbs} label="carbs" Icon={OnigiriIcon} />
+            <MacroItem value={protein} label="prot" Icon={EggIcon} />
+            <MacroItem value={fat} label="gord" Icon={DropIcon} />
+            <MacroItem value={fiber} label="fibras" Icon={AvocadoIcon} />
+            <MacroItem value={calories} label="kcal" Icon={FireIcon} noUnit />
           </div>
         </div>
       )}
@@ -89,12 +95,15 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
   );
 };
 
-const MacroItem = ({ value, label, className }: MacroItemProps) => (
-  <div className="macro-item">
-    <span className={`macro-val ${className}`}>
-      {value}
-      {label === "Kcal" ? "" : "g"}
+const MacroItem = ({ value, label, Icon, noUnit }: MacroItemProps) => (
+  <div className="tooltip-macro-item">
+    <span className="t-macro-lbl">{label}</span>
+    <div className="t-macro-icon">
+      <Icon size={18} weight="regular" />
+    </div>
+    <span className="t-macro-val">
+      {Math.round(value)}
+      {!noUnit && <small>g</small>}
     </span>
-    <span className="macro-lbl">{label}</span>
   </div>
 );

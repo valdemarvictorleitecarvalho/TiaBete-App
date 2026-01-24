@@ -17,7 +17,7 @@ export const MealImpactChart = (props: MealImpactChartProps) => {
   return (
     <div className="chart-card impact-chart">
       <div className="chart-header-row">
-        <h3>Interação Alimentar</h3>
+        <h3 className="chart-title">Interação Alimentar</h3>
         <span className="chart-subtitle">Insulina (UI) vs. Carboidratos (g)</span>
       </div>
 
@@ -25,7 +25,7 @@ export const MealImpactChart = (props: MealImpactChartProps) => {
         <ResponsiveContainer>
           <ComposedChart 
             data={chartData} 
-            margin={{ top: 40, right: 10, bottom: 0, left: 0 }}
+            margin={{ top: 40, right: -20, bottom: 0, left: -20 }}
           >
             <defs>
               <linearGradient id="glucoseGradient" x1="0" y1="0" x2="0" y2="1">
@@ -39,24 +39,31 @@ export const MealImpactChart = (props: MealImpactChartProps) => {
             <XAxis 
                 dataKey="timestamp" 
                 tickFormatter={(ts) => format(ts, "HH:mm")} 
-                tick={{fontSize: 10, fill: '#9CA3AF'}}
+                tick={{fontSize: 10, fill: '#9CA3AF', dy: 13 }}
+                interval="preserveStartEnd"
                 minTickGap={50}
                 axisLine={false}
                 tickLine={false}
             />
 
             <YAxis 
-                yAxisId="qty" 
-                orientation="left"
-                tick={{fontSize: 10, fill: '#6B7280'}}
+                yAxisId="gluco" 
+                orientation="right"
+                tick={{fontSize: 10, fill: '#9CA3AF'}}
                 axisLine={false}
                 tickLine={false}
-                label={{ value: 'g / UI', angle: -90, position: 'insideLeft', fontSize: 10, fill: '#6B7280' }}
+                tickFormatter={(value) => `${value} Ul`}
             />
 
-            <YAxis yAxisId="gluco" domain={[0, 350]} hide />
+            <YAxis 
+              yAxisId="qty" 
+              orientation="left" 
+              tick={{fontSize: 10, fill: '#6B7280'}}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(value) => `${value} g`}
+            />
 
-            {/* 2. Componente separado cuida do Tooltip */}
             <Tooltip content={<CustomTooltip />} cursor={{fill: 'transparent'}} />
             
             <Legend 

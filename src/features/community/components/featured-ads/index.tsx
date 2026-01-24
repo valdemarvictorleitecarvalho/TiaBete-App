@@ -51,7 +51,7 @@ export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<Feat
               {ads.map((_, index) => (
                 <button
                   key={index}
-                  className={`dot ${index === activeIndex ? "active" : ""}`}
+                  className={`featured-dot ${index === activeIndex ? "active" : ""}`}
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Anúncio ${index + 1}`}
                 />

@@ -1,8 +1,8 @@
 export type RecordPeriod = "1D" | "7D" | "30D";
 
 export type GlucoseSource = "sensor" | "manual";
-export type InsulinType = "basal" | "bolus";
-export type InsulinReason = "meal" | "correction";
+export type InsulinType = "basal" | "rapid" | "mixed";
+export type InsulinReason = "meal" | "correction" | "other";
 
 export interface GlucoseEntry {
   id: string;
@@ -19,6 +19,12 @@ export interface InsulinEntry {
   reason: InsulinReason;
 }
 
+export interface MealFoodItem {
+  food_name: string;
+  grams: number;
+  portion_label?: string;
+}
+
 export interface MealEntry {
   id: string;
   timestamp: string;
@@ -28,6 +34,10 @@ export interface MealEntry {
   fiber: number;
   calories: number;
   description?: string;
+  foods: MealFoodItem[];
+  food_name?: string; 
+  grams?: number;
+  portion_label?: string;
 }
 
 export interface ChartDataPoint {

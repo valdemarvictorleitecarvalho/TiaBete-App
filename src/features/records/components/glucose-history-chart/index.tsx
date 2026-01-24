@@ -27,7 +27,7 @@ export const GlucoseHistoryChart = ({ data, period }: GlucoseHistoryChartProps) 
       
       <div className="chart-wrapper">
         <ResponsiveContainer width="100%" height={250}>
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={data} margin={{ top: 10, right: 10, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id="colorGlucose" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#02A0DB" stopOpacity={0.3} />
@@ -39,7 +39,7 @@ export const GlucoseHistoryChart = ({ data, period }: GlucoseHistoryChartProps) 
             
             <XAxis 
               dataKey="timestamp" 
-              tick={{ fontSize: 11, fill: "#9CA3AF" }} 
+              tick={{ fontSize: 10, fill: "#9CA3AF", dy: 13 }} 
               tickLine={false}
               axisLine={false}
               interval="preserveStartEnd"
@@ -48,10 +48,11 @@ export const GlucoseHistoryChart = ({ data, period }: GlucoseHistoryChartProps) 
             />
             
             <YAxis 
-              tick={{ fontSize: 11, fill: "#9CA3AF" }} 
-              tickLine={false}
-              axisLine={false}
+              tick={{ fontSize: 10, fill: "#9CA3AF" }} 
+              tickLine={false}       
+              axisLine={{ stroke: "#9CA3AF" }} 
               domain={[40, 300]} 
+              tickFormatter={(value) => `${value} mg/dL`}
             />
             
             <Tooltip 

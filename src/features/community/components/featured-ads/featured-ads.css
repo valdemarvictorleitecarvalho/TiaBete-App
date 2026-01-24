@@ -88,14 +88,13 @@
   height: 12.5rem;
 }
 
-/* Dots */
 .featured-dots {
   display: flex;
   gap: 0.5rem;
   margin-bottom: auto;
 }
 
-.dot {
+.featured-dot {
   width: 0.438rem;
   height: 0.438rem;
   border-radius: 50%;
@@ -105,7 +104,7 @@
   padding: 0;
 }
 
-.dot.active {
+.featured-dot.active {
   background-color: #718096;
 }
 

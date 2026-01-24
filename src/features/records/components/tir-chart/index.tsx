@@ -13,7 +13,7 @@ export const TirChart = ({ tir }: { tir: ClinicalStats['tir'] }) => {
 
   return (
     <div className="chart-card tir-card">
-      <h3>Tempo no Alvo (TIR)</h3>
+      <h3 className="chart-title">Tempo no Alvo (TIR)</h3>
       <div style={{ height: 220, width: '100%' }}>
         <ResponsiveContainer>
           <PieChart>

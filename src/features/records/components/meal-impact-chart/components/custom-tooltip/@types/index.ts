@@ -22,3 +22,10 @@ export interface CustomTooltipProps {
   payload?: RechartsPayload[];
   label?: string | number | Date;
 }
+
+export interface MacroItemProps {
+  value: number;
+  label: string;
+  Icon: React.ElementType;
+  noUnit?: boolean;
+}

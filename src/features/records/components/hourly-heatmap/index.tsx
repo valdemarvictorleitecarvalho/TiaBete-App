@@ -17,11 +17,18 @@ export const HourlyHeatmap = ({ data, period }: HourlyHeatmapProps) => {
   return (
     <div className="chart-card heatmap-card">
       <div className="chart-header-row">
-        <h3>Padrões de Horários {period === '1D' ? '' : `(${period})`}</h3>
+        <h3 className="chart-title">Padrões de Horários {period === '1D' ? '' : `(${period})`}</h3>
+        
         <div className="heatmap-legend">
-          <span className="dot low"></span> Hipo
-          <span className="dot target"></span> Meta
-          <span className="dot high"></span> Hiper
+          <div className="legend-item">
+            <span className="dot low"></span> Hipo
+          </div>
+          <div className="legend-item">
+            <span className="dot target"></span> Meta
+          </div>
+          <div className="legend-item">
+            <span className="dot high"></span> Hiper
+          </div>
         </div>
       </div>
 

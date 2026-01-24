@@ -3,7 +3,7 @@
   border-radius: 1rem;
   padding: 1.25rem;
   overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.04);
 }
 
 .records-table-container h3 {
@@ -16,6 +16,7 @@
 
 .table-wrapper {
   overflow-x: auto;
+  margin-top: 1.5rem;
   -webkit-overflow-scrolling: touch;
   animation: expandFade 0.25s ease;
 }
@@ -23,7 +24,7 @@
 @keyframes expandFade {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-0.25rem);
   }
   to {
     opacity: 1;
@@ -35,7 +36,7 @@ table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  min-width: 400px;
+  min-width: 25rem;
 }
 
 th {
@@ -46,12 +47,12 @@ th {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 2px solid #F3F4F6;
+  border-bottom: 0.125rem solid #F3F4F6;
 }
 
 td {
   padding: 0.75rem 0.5rem;
-  border-bottom: 1px solid #F9FAFB;
+  border-bottom: 0.063rem solid #F9FAFB;
   vertical-align: middle;
   font-size: 0.85rem;
   color: #371B34;
@@ -72,9 +73,9 @@ tr:last-child td {
 }
 
 .icon-wrapper {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,9 +99,9 @@ tr:last-child td {
 .table-badge {
   display: inline-flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 0.125rem;
   padding: 0.25rem 0.6rem;
-  border-radius: 6px;
+  border-radius: 0.375rem;
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -124,7 +125,7 @@ tr:last-child td {
 .table-badge.glucose.low { 
   background: #FEF2F2; 
   color: #DC2626; 
-  border: 1px solid #FECACA; 
+  border: 0.063rem solid #FECACA; 
 }
 
 .table-badge.insulin { 
@@ -173,4 +174,154 @@ tr:last-child td {
 
 .chevron.open {
   transform: rotate(180deg);
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clickable-row:hover {
+  background-color: #F9FAFB;
+}
+
+.clickable-row.expanded {
+  background-color: #F9FAFB; 
+  border-bottom-color: transparent; 
+}
+
+.clickable-row.expanded td {
+  border-bottom-color: transparent; 
+  font-weight: 500; 
+}
+
+.meal-details-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.row-chevron {
+  color: #9CA3AF;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.row-chevron.open {
+  transform: rotate(180deg);
+  color: #371B34; 
+}
+
+.details-row td {
+  padding: 0 !important;
+  border-bottom: 0.063rem solid #F3F4F6;
+  background-color: #F9FAFB; 
+}
+
+.meal-expanded-content {
+  padding: 0.8rem 1.5rem 1.5rem 0.8rem; 
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meal-items-list {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.meal-items-list h6 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: #9CA3AF;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.meal-items-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 0.125rem solid #E5E7EB;
+  padding-left: 1rem;
+}
+
+.meal-items-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0;
+  border-bottom: none; 
+  font-size: 0.85rem;
+}
+
+.food-name {
+  color: #4B5563;
+  font-weight: 500;
+  font-size: 0.8rem
+}
+
+.food-qty {
+  color: #B45309;
+  font-size: 0.75rem;
+}
+
+.macro-grid-records {
+  display: flex;
+  justify-content: center; 
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  width: 100%; 
+}
+
+.macro-item-records {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  box-shadow: none !important;
+  min-width: 3.5rem;
+}
+
+.macro-item-records span {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #6B7280;
+  text-transform: lowercase;
+}
+
+.macro-icon-records {
+  background: #FFFBEB; 
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #371B34;
+  transition: transform 0.2s ease;
+}
+
+.macro-item-records strong {
+  font-size: 0.813rem;
+  font-weight: 700;
+  color: #B45309;
+}
+
+.macro-item-records:hover .macro-icon-records {
+  transform: translateY(-0.125rem);
 }
