@@ -29,6 +29,31 @@ export const CommunityService = {
     }));
   },
 
+  async getMyPosts(userId: string): Promise<Post[]> {
+    const { data, error } = await supabase
+      .from('posts_feed')
+      .select('*')
+      .eq('user_id', userId)
+      .overrideTypes<PostFeedDB[], { merge: false }>();
+
+    if (error) throw error;
+
+    return data.map((p) => ({
+      id: p.id,
+      author: getFirstName(p.author_name),
+      avatar: p.author_avatar || "",
+      time: formatTime(p.created_at),
+      content: p.content,
+      likes: p.likes_count || 0,
+      commentsCount: p.comments_count || 0,
+      isLiked: p.is_liked_by_user,
+      hasCommented: p.has_commented_by_user,
+      isReplying: false,
+      showComments: false,
+      commentsList: []
+    }));
+  },
+
   async getComments(postId: string): Promise<Comment[]> {
     const { data, error } = await supabase
       .from('comments_feed')
