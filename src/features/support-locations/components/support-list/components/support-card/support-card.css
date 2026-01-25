@@ -42,7 +42,7 @@
 
 .support-card-header span {
   font-size: 0.85rem;
-  color: #707070;
+  color: #2D3748;
   white-space: nowrap;
 }
 
@@ -58,4 +58,38 @@
   color: #2D3748;
   margin-top: 0.25rem;
   margin-bottom: 0;
+}
+
+.support-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.support-card-badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.5rem;
+  line-height: 1;
+  white-space: nowrap;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.badge-partner {
+  color: #02A0DB;
+  background-color: rgba(2, 160, 219, 0.1);
+}
+
+.badge-coupon {
+  color: #2F855A;
+  background-color: rgba(47, 133, 90, 0.12);
 }

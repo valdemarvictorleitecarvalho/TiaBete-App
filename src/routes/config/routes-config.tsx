@@ -18,7 +18,7 @@ import { ProfilePage } from "@features/profile/profile-page";
 import { RecipeDetailsPage } from "@features/recipe-details/recipe-details-page";
 import { RegisterInsulinPage } from "@features/register-insulin/register-insulin-page";
 import { RegisterMealPage } from "@features/register-meal/register-meal-page";
-import { SupportNetworkPage } from "@features/support-network/support-network-page";
+import { SupportLocationPage } from "@features/support-locations/support-location-page";
 import { CommunityPage } from "@features/community/community-page";
 import { RecordsPage } from "@features/records/records-page";
 
@@ -94,8 +94,8 @@ export const routes = [
         protected: true,
     },
     {
-        path: '/community/support-network',
-        element: <SupportNetworkPage />,
+        path: '/community/support-location',
+        element: <SupportLocationPage />,
         protected: true,
     },
     {

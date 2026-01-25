@@ -12,14 +12,29 @@ export function SupportCard({ location, style }: Readonly<SupportCardProps>) {
 
       <div className="support-card-info">
         <div className="support-card-header">
-          <h3>{location.name}</h3>
+          <div className="support-card-title">
+            <h3>{location.name}</h3>
+
+            <div className="support-card-badges">
+              {location.isPartner && (
+                <span className="badge badge-partner">Parceiro</span>
+              )}
+
+              {location.type === "PHARMACY" && location.coupon && (
+                <span className="badge badge-coupon">
+                  Cupom: {location.coupon}
+                </span>
+              )}
+            </div>
+          </div>
+
           <span className="distance-badge">{location.distance}</span>
         </div>
 
         <p className="support-card-address">{location.address}</p>
-        
+
         {location.phone && (
-            <p className="support-card-phone">{location.phone}</p>
+          <p className="support-card-phone">{location.phone}</p>
         )}
       </div>
     </div>

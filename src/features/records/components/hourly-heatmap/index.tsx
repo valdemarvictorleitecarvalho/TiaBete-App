@@ -21,13 +21,13 @@ export const HourlyHeatmap = ({ data, period }: HourlyHeatmapProps) => {
         
         <div className="heatmap-legend">
           <div className="legend-item">
-            <span className="dot low"></span> Hipo
+            <span className="dot low"></span> Hipoglicemia
           </div>
           <div className="legend-item">
-            <span className="dot target"></span> Meta
+            <span className="dot target"></span> Normal
           </div>
           <div className="legend-item">
-            <span className="dot high"></span> Hiper
+            <span className="dot high"></span> Hiperglicemia
           </div>
         </div>
       </div>

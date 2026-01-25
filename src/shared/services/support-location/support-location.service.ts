@@ -1,10 +1,15 @@
-import type { SupportLocation } from "@features/support-network/@types";
+import type { SupportLocation } from "@features/support-locations/@types";
 import { supabase } from "@shared/services/supabase";
+import { mapCategoryToType } from "./utils";
 
 export async function getSupportLocations(query: string = ""): Promise<SupportLocation[]> {
   let builder = supabase
-    .from("support_locations")
-    .select("*");
+    .from("support_locations_ranked")
+    .select("*")
+    .order("is_partner", { ascending: false })
+    .order("coupon_code", { ascending: true })
+    .order("distance_km", { ascending: true });
+
 
   if (query.trim()) {
     builder = builder.or(`name.ilike.%${query}%,address.ilike.%${query}%`);
@@ -23,5 +28,8 @@ export async function getSupportLocations(query: string = ""): Promise<SupportLo
     address: item.address,
     phone: item.phone ?? "Sem telefone",
     distance: item.display_distance ?? "--",
+    isPartner: item.is_partner ?? false,
+    coupon: item.coupon_code ?? undefined,
+    type: mapCategoryToType(item.category),
   }));
 }

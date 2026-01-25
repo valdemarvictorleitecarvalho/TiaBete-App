@@ -1,27 +1,26 @@
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
 import { ErrorToast } from "@shared/components/error-toast";
-
-import { useSearchSupportNetwork } from "./hooks/use-search-support-network";
+import { useSearchSupportLocation } from "./hooks/use-search-support-location";
 import { SupportSearch } from "./components/support-search";
 import { SupportList } from "./components/support-list";
 
-import "./support-network-page.css";
+import "./support-location-page.css";
 
-export const SupportNetworkPage = () => {
+export const SupportLocationPage = () => {
   const {
     searchQuery,
     locations,
     notFound,
     handleSearch,
-  } = useSearchSupportNetwork();
+  } = useSearchSupportLocation();
 
   return (
     <div className="support-page">
       <Header leftComponent={<ReturnArrow />} />
 
       <main className="support-content">
-        <h2 style={{ '--i': 0 } as React.CSSProperties}>Rede de Apoio</h2>
+        <h2 style={{ '--i': 0 } as React.CSSProperties}>Locais de Apoio</h2>
 
         <div style={{ '--i': 1 } as React.CSSProperties}>
           <SupportSearch

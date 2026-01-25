@@ -9,7 +9,7 @@ export function SupportSearch({ value, onChange }: Readonly<SupportSearchProps>)
       <MagnifyingGlassIcon size={20} />
       <input
         type="text"
-        placeholder="Buscar local de apoio..."
+        placeholder="Buscar local..."
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

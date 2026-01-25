@@ -6,9 +6,9 @@ import './tir-chart.css';
 
 export const TirChart = ({ tir }: { tir: ClinicalStats['tir'] }) => {
   const data = [
-    { name: "Baixo", value: tir.veryLow + tir.low, color: "#EF4444" },
-    { name: "No Alvo", value: tir.target, color: "#10B981" },
-    { name: "Alto", value: tir.high + tir.veryHigh, color: "#F59E0B" },
+    { name: "Abaixo", value: tir.veryLow + tir.low, color: "#EF4444" },
+    { name: "Meta", value: tir.target, color: "#10B981" },
+    { name: "Acima", value: tir.high + tir.veryHigh, color: "#F59E0B" },
   ].filter(d => d.value > 0);
 
   return (
