@@ -21,6 +21,7 @@ import { RegisterMealPage } from "@features/register-meal/register-meal-page";
 import { SupportLocationPage } from "@features/support-locations/support-location-page";
 import { CommunityPage } from "@features/community/community-page";
 import { RecordsPage } from "@features/records/records-page";
+import { ConfigSupportNetworkPage } from "@features/config/support-network/support-network-page";
 
 export const routes = [
     {
@@ -131,6 +132,11 @@ export const routes = [
     {
         path: "/config/insulin-ratio",
         element: <ConfigInsulinRatioPage />,
+        protected: true,
+    },
+    {
+        path: "/config/support-network",
+        element: <ConfigSupportNetworkPage />,
         protected: true,
     },
     {
