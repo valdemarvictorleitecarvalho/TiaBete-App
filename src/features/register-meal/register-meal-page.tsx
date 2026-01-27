@@ -28,9 +28,14 @@ export const RegisterMealPage = () => {
     totalCalories,
   } = useMealFoods();
 
-  const filteredFoods = dbFoods.filter(
-    (food) => !addedFoods.some((added) => added.id === food.id)
-  );
+  const filteredFoods = dbFoods.filter((food) => {
+    const isNotAdded = !addedFoods.some((added) => added.id === food.id);
+    const matchesSearch = food.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase().trim());
+
+    return isNotAdded && matchesSearch;
+  });
 
   const showNoResultsToast =
     searchQuery.trim() !== "" && filteredFoods.length === 0;
