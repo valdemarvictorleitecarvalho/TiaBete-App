@@ -8,6 +8,8 @@ import { ChatMessages } from "./components/chat-messages";
 import { ChatInput } from "./components/chat-input";
 import type { Message } from "./@types";
 import { quickSuggestions } from "./@constants";
+import { sendMessage } from "./services/chat-api";
+
 
 import "./chatbot-page.css";
 
@@ -22,7 +24,7 @@ export function ChatbotPage() {
   useAutoResizeTextarea({ ref: textareaRef, value: input });
   useAutoScroll({ ref: messagesEndRef, deps: [messages, isTyping] });
 
-  const handleSend = (text?: string) => {
+  const handleSend = async (text?: string) => {
     const messageText = text ?? input;
     if (!messageText.trim()) return;
 
@@ -34,19 +36,31 @@ export function ChatbotPage() {
     setInput("");
     setIsTyping(true);
 
-    setTimeout(() => {
+    try {
+      const answer = await sendMessage(messageText);
+
       setMessages((prev) => [
         ...prev,
         {
           id: prev.length + 1,
-          text:
-            "Monitore a glicemia, beba água, evite mais carboidratos e siga o plano orientado pelo seu médico.",
+          text: answer,
           isBot: true,
         },
       ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: prev.length + 1,
+          text: "Erro ao conectar com o assistente. Tente novamente.",
+          isBot: true,
+        },
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
+
 
   return (
     <div className="chat-page">
