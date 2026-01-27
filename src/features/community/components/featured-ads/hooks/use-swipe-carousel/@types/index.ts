@@ -3,4 +3,6 @@ export interface UseSwipeCarouselProps {
   onSwipeRight: () => void;
   onClick?: () => void;
   swipeThreshold?: number;
+  autoPlay?: boolean;
+  interval?: number;
 }

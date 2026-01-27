@@ -10,7 +10,7 @@ export const mockAds = [
       price: "57,99",
       phone: "(83) 99763-2020",
       image: medicineAd,
-      gradient: "linear-gradient(90deg, #02a0db, #0294c9)",
+      gradient: "linear-gradient(135deg, #093952 0%, #062335 100%)",
     },
     {
       id: "2",

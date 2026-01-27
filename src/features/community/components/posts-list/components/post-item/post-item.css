@@ -1,7 +1,8 @@
 .post {
   display: flex;
   gap: 0.75rem;
-  padding: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
   border-bottom: 0.063rem solid #F3F4F6;
 }
 

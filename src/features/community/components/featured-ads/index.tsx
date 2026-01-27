@@ -1,23 +1,45 @@
-import { useState } from "react";
-import type { FeaturedAdsProps } from "./@types";
+import { useState, useMemo } from "react";
+import type { AdSlide, CarouselItem, FeaturedAdsProps, MapSlide } from "./@types";
 import { useNavigate } from "react-router-dom";
 import { useSwipeCarousel } from "./hooks/use-swipe-carousel";
+import { MapTrifoldIcon } from "@phosphor-icons/react";
 
 import "./featured-ads.css";
 
-export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<FeaturedAdsProps>) {
-  const navigate = useNavigate()
+export function FeaturedAds({ label = "Popular no Momento", ads }: Readonly<FeaturedAdsProps>) {
+  const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeAd = ads[activeIndex];
+
+  const allSlides = useMemo<CarouselItem[]>(() => {
+    const mapCard: MapSlide = {
+      type: "map",
+      id: "support-map",
+      gradient: "linear-gradient(90deg, #02a0db, #0294c9)",
+    };
+
+    const adCards: AdSlide[] = ads.map(ad => ({ ...ad, type: "ad" }));
+
+    return [mapCard, ...adCards];
+  }, [ads]);
+
+  const activeItem = allSlides[activeIndex];
 
   const { bind } = useSwipeCarousel({
     onSwipeLeft: () =>
-      setActiveIndex((i) => Math.min(i + 1, ads.length - 1)),
+      setActiveIndex((prev) => (prev + 1) % allSlides.length),
+
     onSwipeRight: () =>
-      setActiveIndex((i) => Math.max(i - 1, 0)),
+      setActiveIndex((prev) => 
+        prev === 0 ? allSlides.length - 1 : prev - 1
+      ),
+
     onClick: () => {
-      navigate('/community/support-location');
+      if (activeItem.type === "map") {
+        navigate('/community/support-location');
+      }
     },
+    autoPlay: true, 
+    interval: 5000, 
   });
 
   return (
@@ -28,44 +50,64 @@ export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<Feat
         className="featured-card"
         {...bind}
         style={{
-          background: activeAd.gradient ?? "linear-gradient(90deg, #02a0db, #0294c9)",
+          background: activeItem.gradient,
         }}
       >
-        <div key={activeIndex} className="featured-content animated">
-          <div className="featured-info">
-            <p className="featured-title">{activeAd.title}</p>
-
-            {activeAd.oldPrice && (
-              <p className="featured-old-price">De: {activeAd.oldPrice}</p>
-            )}
-
-            <p className="featured-price">Por: {activeAd.price}</p>
-
-            {activeAd.phone && (
-              <p className="featured-phone">{activeAd.phone}</p>
-            )}
-          </div>
+        <div key={activeIndex} className="featured-content-wrapper animated">
           
-          <div className="featured-right">
-            <div className="featured-dots">
-              {ads.map((_, index) => (
-                <button
-                  key={index}
-                  className={`featured-dot ${index === activeIndex ? "active" : ""}`}
-                  onClick={() => setActiveIndex(index)}
-                  aria-label={`Anúncio ${index + 1}`}
-                />
-              ))}
+          {activeItem.type === "map" ? (
+            <div className="map-card-layout">
+              <div className="map-info">
+                <h3 className="map-title">Locais de Apoio</h3>
+                <p className="map-desc">
+                  Encontre farmácias parceiras, cupons e redes de ajuda próximas a você.
+                </p>
+              </div>
+              <div className="map-icon-circle">
+                <MapTrifoldIcon size={38} weight="duotone" color="#02a0db" />
+              </div>
             </div>
+          ) : (
+            <div className="ad-card-layout">
+              <div className="featured-info">
+                <p className="featured-title">{activeItem.title}</p>
+                
+                {activeItem.oldPrice && (
+                  <p className="featured-old-price">De: {activeItem.oldPrice}</p>
+                )}
+                
+                <p className="featured-price">Por: {activeItem.price}</p>
+                
+                {activeItem.phone && (
+                  <p className="featured-phone">{activeItem.phone}</p>
+                )}
+              </div>
+              
+              <div className="featured-right">
+                <div className="featured-image-wrapper">
+                  <img
+                    src={activeItem.image}
+                    alt={activeItem.title}
+                    className="featured-image"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
-            <div className="featured-image-wrapper">
-              <img
-                src={activeAd.image}
-                alt={activeAd.title}
-                className="featured-image"
-              />
-            </div>
-          </div>
+        </div> 
+        <div className="featured-dots-overlay">
+          {allSlides.map((_, index) => (
+            <button
+              key={index}
+              className={`featured-dot ${index === activeIndex ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex(index);
+              }}
+              aria-label={`Slide ${index + 1}`}
+            />
+          ))}
         </div>
       </div>
     </section>
