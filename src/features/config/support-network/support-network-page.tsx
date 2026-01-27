@@ -1,7 +1,7 @@
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
 import { ConfirmButton } from "@shared/components/confirm-button";
-import { WarningCircleIcon, PlusIcon } from "@phosphor-icons/react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { SupportNetworkCard } from "./components/support-network-card";
 import { AddContactForm } from "./components/add-contact-form";
 import { useSupportNetwork } from "./hooks/use-support-network";
@@ -27,7 +27,7 @@ export const ConfigSupportNetworkPage = () => {
         <Header 
           leftComponent={
             <button className="btn-back-clean" onClick={() => setIsAdding(false)}>
-              <ReturnArrow />
+              <ReturnArrow onClick={() => setIsAdding(false)} />
             </button>
           } 
           showProfileButton={false} 
@@ -37,7 +37,7 @@ export const ConfigSupportNetworkPage = () => {
           <div className="support-network-content">
             <h1 className="support-network-title">Novo Contato</h1>
             <p className="support-network-description">
-              Adicione alguém de confiança para receber alertas em caso de emergência.
+              Cadastre as informações de quem receberá sua localização e pedido de ajuda em caso de emergência
             </p>
 
             <AddContactForm 
@@ -50,7 +50,7 @@ export const ConfigSupportNetworkPage = () => {
           <div className="support-action-wrapper">
             <ConfirmButton 
               onClick={addContact} 
-              labelButton={loading ? "Salvando..." : "Adicionar Contato"} 
+              labelButton="Adicionar Contato"
               disabled={loading} 
             />
           </div>
@@ -67,7 +67,7 @@ export const ConfigSupportNetworkPage = () => {
         <div className="support-network-content header-mode">
           <h1 className="support-network-title">Rede de Apoio</h1>
           <p className="support-network-description">
-            Seus contatos de emergência e suporte.
+            Crie sua lista de confiança. Adicione pessoas próximas que podem te ajudar em caso de emergência
           </p>
 
           {contacts.length > 0 && (
@@ -98,10 +98,7 @@ export const ConfigSupportNetworkPage = () => {
         </div>
 
         <div className="support-action-wrapper">
-          <button className="add-contact-btn-outline" onClick={() => setIsAdding(true)}>
-            <PlusIcon size={20} weight="bold" />
-            <span>Adicionar Novo Contato</span>
-          </button>
+          <ConfirmButton onClick={() => setIsAdding(true)} labelButton="Novo Contato" />
         </div>
       </div>
     </div>

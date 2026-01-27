@@ -1,3 +1,6 @@
+import { MapPinIcon, UserIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
+import { InputArea } from "@shared/components/input-area";
+import { InputAreaType } from "@shared/components/input-area/@types";
 import type { AddContactFormProps } from './@types';
 
 import './add-contact-form.css';
@@ -9,35 +12,31 @@ export function AddContactForm({
 }: Readonly<AddContactFormProps>) {
   return (
     <div className="add-contact-form">
-      <div className="form-group">
-        <label>Nome do Contato</label>
-        <input 
-          type="text" 
-          placeholder="Ex: Mãe, Pai, Vizinho..." 
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
+      
+      <InputArea
+        icon={<UserIcon size={28} weight="duotone" />}
+        type={InputAreaType.TEXT}
+        placeholder="Nome do Contato"
+        value={name}
+        onChange={setName}
+      />
 
-      <div className="form-group">
-        <label>Telefone (WhatsApp)</label>
-        <input 
-          type="tel" 
-          placeholder="Ex: 11 99999-9999" 
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
+      <InputArea
+        icon={<WhatsappLogoIcon size={28} weight="regular" />}
+        type={InputAreaType.TEXT} 
+        placeholder="WhatsApp (Com DDD)"
+        value={phone}
+        onChange={setPhone}
+      />
 
-      <div className="form-group">
-        <label>Endereço (Opcional)</label>
-        <input 
-          type="text" 
-          placeholder="Rua, número..." 
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-        />
-      </div>
+      <InputArea
+        icon={<MapPinIcon size={28} weight="regular" />}
+        type={InputAreaType.TEXT}
+        placeholder="Endereço"
+        value={address}
+        onChange={setAddress}
+      />
+
     </div>
   );
 }

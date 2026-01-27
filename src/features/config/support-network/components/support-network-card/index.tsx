@@ -1,4 +1,4 @@
-import { UserCircleIcon, WhatsappLogoIcon, TrashIcon } from "@phosphor-icons/react";
+import { WhatsappLogoIcon, TrashIcon, UserCircleIcon } from "@phosphor-icons/react";
 import type { SupportNetworkCardProps } from "./@types";
 
 import './support-network-card.css';
@@ -7,7 +7,7 @@ export function SupportNetworkCard({ contact, onAlert, onDelete, style }: Readon
   return (
     <div className="support-network-card" style={style}>
       <div className="network-card-icon">
-        <UserCircleIcon size={32} weight="duotone" />
+        <UserCircleIcon size={32} />
       </div>
 
       <div className="network-card-info">
@@ -23,15 +23,15 @@ export function SupportNetworkCard({ contact, onAlert, onDelete, style }: Readon
 
       <div className="network-card-actions">
         <button 
-          className="btn-action alert" 
+          className="btn-action-support-network alert" 
           onClick={() => onAlert(contact)}
           title="Pedir ajuda no WhatsApp"
         >
-          <WhatsappLogoIcon size={20} weight="fill" />
+          <WhatsappLogoIcon size={20} />
         </button>
         
         <button 
-          className="btn-action delete" 
+          className="btn-action-support-network delete" 
           onClick={() => onDelete(contact.id)}
           title="Remover contato"
         >

@@ -20,7 +20,7 @@
   flex-direction: column;
   align-items: center;
   margin-top: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .support-network-content.header-mode {
@@ -39,7 +39,7 @@
   font-size: 0.875rem;  
   line-height: 1.25rem;
   margin-top: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 2rem;
   max-width: 20rem;    
 }
 
@@ -123,32 +123,11 @@
   justify-content: center;
 }
 
-.add-contact-btn-outline {
+.btn-back-clean {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: transparent;
-  border: 2px solid #02A0DB;
-  color: #02A0DB;
-  padding: 0.8rem 1.5rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s;
-  width: 100%;
-  justify-content: center;
-}
-
-.add-contact-btn-outline:active {
-  background: rgba(2, 160, 219, 0.05);
-}
-
-.btn-back-clean {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
 }

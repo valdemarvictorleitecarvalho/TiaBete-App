@@ -6,13 +6,13 @@ export function useSupportNetwork() {
     {
       id: "1",
       name: "Mãe",
-      phone: "5511999999999",
+      phone: "(11) 99999-9999",
       address: "Rua das Flores, 123",
     },
     {
       id: "2",
       name: "Dr. João (Endócrino)",
-      phone: "5511988888888",
+      phone: "(11) 98888-8888",
       address: "Av. Paulista, 1000 - Sala 4",
     },
   ]);
@@ -32,7 +32,7 @@ export function useSupportNetwork() {
       const newContact: SupportContact = {
         id: Math.random().toString(36).substr(2, 9),
         name: newName,
-        phone: newPhone.replaceAll(/\D/g, ""), 
+        phone: newPhone, 
         address: newAddress,
       };
 
@@ -46,9 +46,7 @@ export function useSupportNetwork() {
   };
 
   const removeContact = (id: string) => {
-    if (globalThis.confirm("Deseja remover este contato da rede de apoio?")) {
-      setContacts((prev) => prev.filter((c) => c.id !== id));
-    }
+    setContacts((prev) => prev.filter((c) => c.id !== id));
   };
 
   const sendEmergencyMessage = (contact: SupportContact) => {
@@ -61,7 +59,7 @@ export function useSupportNetwork() {
     if (contacts.length === 0) return;
     
     const names = contacts.map(c => c.name).join(", ");
-    alert(`🚨 MOCK: Mensagem de emergência enviada para: ${names}`);
+    console.log(`🚨 MOCK: Mensagem de emergência enviada para: ${names}`);
   };
 
   return {

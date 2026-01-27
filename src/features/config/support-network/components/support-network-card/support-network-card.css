@@ -16,8 +16,7 @@
 .network-card-icon {
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 50%;
-  background-color: #E0F2FE;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,35 +55,24 @@
 
 .network-card-actions {
   display: flex;
-  gap: 0.5rem;
 }
 
-.btn-action {
+.btn-action-support-network {
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.6rem;
   border: none;
+  background: transparent; 
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s;
+  padding: 0; 
 }
 
-.btn-action.alert {
-  background-color: #DCFCE7; 
+.btn-action-support-network.alert {
   color: #16A34A; 
 }
 
-.btn-action.alert:active {
-  background-color: #BBF7D0;
-}
-
-.btn-action.delete {
-  background-color: #FEF2F2; 
+.btn-action-support-network.delete {
   color: #EF4444;
-}
-
-.btn-action.delete:active {
-  background-color: #FEE2E2;
 }
