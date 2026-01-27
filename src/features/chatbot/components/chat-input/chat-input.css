@@ -1,0 +1,99 @@
+.chat-input-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.5rem 5.5rem 1.5rem; 
+  background: linear-gradient(to top, white 80%, transparent);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  animation: chatInputIn 0.3s ease-out;
+}
+
+@keyframes chatInputIn {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-input-container {
+  width: 100%;
+  max-width: 800px;
+  background: white;
+  border: 0.125rem solid #02A0DB;
+  border-radius: 1.2rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column; 
+  gap: 0.5rem;
+  transition: box-shadow 0.2s;
+}
+
+.chat-input-container textarea {
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem; 
+  line-height: 1.4;
+  color: #2D3748;
+  padding: 0.25rem 0.5rem; 
+  min-height: 1.5rem;
+  max-height: 9.375rem; 
+  overflow-y: auto;
+}
+
+.chat-input-container textarea::placeholder {
+  color: #8E8E8E;
+}
+
+.chat-input-container textarea::-webkit-scrollbar {
+  width: 0.25rem;
+}
+.chat-input-container textarea::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 0.125rem;
+}
+
+.chat-input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.25rem;
+}
+
+.input-actions-left,
+.input-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-input-footer button {
+  width: 2.25rem;  
+  height: 2.25rem;
+  border-radius: 0.8rem; 
+  border: none;
+  background: #f1f1f1;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.chat-input-footer button:hover:not(:disabled) {
+  background: #e5e5e5;
+}
+
+.chat-input-footer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.send-btn:not(:disabled) {
+  background: #02A0DB !important; 
+  color: white !important;
+}

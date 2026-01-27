@@ -9,7 +9,7 @@ export const ProfileGeneralForm = ({ value, onChange }: ProfileGeneralFormProps)
     return (
         <div className="profile-general-form">
             <InputArea
-                icon={<UserIcon size={28} />}
+                icon={<UserIcon size={28} weight="duotone" />}
                 placeholder="Nome Completo"
                 value={value.name}
                 onChange={(v) => onChange({ ...value, name: v })}

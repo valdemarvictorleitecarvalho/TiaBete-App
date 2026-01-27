@@ -6,60 +6,82 @@ import { MealSearch } from "./components/meal-search";
 import { AddedFoodList } from "./components/added-food-list";
 import { AvailableFoodList } from "./components/available-food-list";
 import { useMealFoods } from "./hooks/use-meal-foods";
+import { FOOD_GUIDE_DATA } from "./@constants";
+import { HelpModal } from "@shared/components/help-modal";
+import { useState } from "react";
 
 import "./register-meal-page.css";
 
 export const RegisterMealPage = () => {
+  const [showHelp, setShowHelp] = useState(false);
+
   const {
+    dbFoods,
     searchQuery,
     setSearchQuery,
     addedFoods,
-    filteredFoods,
-    noResults,
-    totalCalories,
     addFood,
-    updateQuantity,
-    registerMeal, 
-    saving 
+    updateGrams,
+    cyclePortion,
+    registerMeal,
+    saving,
+    totalCalories,
   } = useMealFoods();
+
+  const filteredFoods = dbFoods.filter((food) => {
+    const isNotAdded = !addedFoods.some((added) => added.id === food.id);
+    const matchesSearch = food.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase().trim());
+
+    return isNotAdded && matchesSearch;
+  });
+
+  const showNoResultsToast =
+    searchQuery.trim() !== "" && filteredFoods.length === 0;
 
   return (
     <div className="register-meal-page">
       <Header leftComponent={<ReturnArrow />} />
 
-      <div style={{ '--i': 0 } as React.CSSProperties}>
-        <MealHeader />
+      <div style={{ "--i": 0 } as React.CSSProperties}>
+        <MealHeader onOpenHelp={() => setShowHelp(true)} />
       </div>
 
-      <div style={{ '--i': 1 } as React.CSSProperties}>
-        <MealSearch
-          value={searchQuery}
-          onChange={setSearchQuery}
-        />
+      <div style={{ "--i": 1 } as React.CSSProperties}>
+        <MealSearch value={searchQuery} onChange={setSearchQuery} />
       </div>
 
-      <div style={{ '--i': 2 } as React.CSSProperties}>
+      <div style={{ "--i": 2 } as React.CSSProperties}>
         <AddedFoodList
           foods={addedFoods}
           totalCalories={totalCalories}
-          onUpdateQuantity={updateQuantity}
-          onRegister={registerMeal} 
-          loading={saving} 
+          onUpdateQuantity={updateGrams}
+          onCyclePortion={cyclePortion}
+          onRegister={registerMeal}
+          loading={saving}
         />
       </div>
 
-      {noResults && (
+      {showNoResultsToast && (
         <ErrorToast message="Alimento inexistente" />
       )}
 
-      {!noResults && (
-        <div style={{ '--i': 3 } as React.CSSProperties}>
+      {!showNoResultsToast && (
+        <div style={{ "--i": 3 } as React.CSSProperties}>
           <AvailableFoodList
             foods={filteredFoods}
             onAddFood={addFood}
           />
         </div>
       )}
+
+      <HelpModal
+        isOpen={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="Guia de Refeição"
+        sections={FOOD_GUIDE_DATA}
+      />
     </div>
   );
-}
+};

@@ -99,14 +99,16 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
       setLoading(true);
 
       const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}.${fileExt}`;
+      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
       const filePath = fileName;
+
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) {
+        console.error("ERRO NO UPLOAD:", uploadError);
         setLoading(false);
         return false;
       }
@@ -114,14 +116,22 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
       const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
       const avatarUrl = data.publicUrl;
 
-      const { data: result, error } = await supabase.auth.updateUser({
+      const { data: result, error: updateError } = await supabase.auth.updateUser({
         data: { avatar_url: avatarUrl },
       });
 
-      if (!error && result.user) setUser(result.user);
+      if (updateError) {
+        setLoading(false);
+        return false;
+      }
+
+      if (result.user) {
+        setUser(result.user);
+        await supabase.auth.refreshSession(); 
+      }
 
       setLoading(false);
-      return !error;
+      return true;
     },
     [user]
   );

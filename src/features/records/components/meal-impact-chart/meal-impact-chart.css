@@ -1,0 +1,219 @@
+.impact-chart {
+  background-color: #FFFFFF;
+  border-radius: 1rem;
+  padding: 1.2rem;
+  box-sizing: border-box;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chart-subtitle {
+  display: block;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-weight: 400;
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+}
+
+.impact-tooltip {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.625rem 1.563rem -0.313rem rgba(0, 0, 0, 0.1);
+  border: 0.063rem solid #F3F4F6;
+  min-width: 13.75rem;
+  overflow: hidden;
+  backdrop-filter: blur(0.25rem);
+}
+
+.tooltip-header {
+  background: #F9FAFB;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 0.063rem solid #F3F4F6;
+  font-weight: 700;
+  color: #371B34;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.meal-tag {
+  background: #FEF3C7;
+  color: #D97706;
+  font-size: 0.65rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  text-transform: uppercase;
+}
+
+.tooltip-section {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 0.063rem solid #F3F4F6;
+}
+.tooltip-section:last-child { 
+  border-bottom: none; 
+}
+
+.tooltip-row .dot { 
+  width: 0.5rem; 
+  height: 0.5rem; 
+  border-radius: 50%; 
+  margin-right: 0.5rem; 
+}
+
+.tooltip-row strong { 
+  font-size: 0.9rem; 
+  color: #111827; 
+}
+
+.cals-badge {
+  background: #FFF;
+  border: 0.063rem solid #FDE68A;
+  padding: 0.063rem 0.375rem;
+  border-radius: 0.25rem;
+  color: #B45309;
+  font-size: 0.65rem;
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.macro-item {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 0.063rem 0.125rem rgba(0,0,0,0.05);
+}
+
+.macro-val { 
+  font-weight: 700; 
+  font-size: 0.85rem; 
+}
+
+.macro-lbl { 
+  font-size: 0.6rem; 
+  color: #9CA3AF; 
+  text-transform: uppercase; 
+  margin-top: 0.125rem; 
+}
+
+.macro-val.carb { 
+  color: #F59E0B; 
+}    
+
+.macro-val.protein { 
+  color: #F97316; 
+} 
+
+.macro-val.fat { 
+  color: #EAB308; 
+}   
+
+.macro-val.fiber { 
+  color: #10B981; 
+}   
+
+.macro-val.cal { 
+  color: #4B5563; 
+}    
+
+.tooltip-footer {
+  background: #F5F3FF;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #5B21B6;
+  font-size: 0.8rem;
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.row-label {
+  display: flex;
+  align-items: center;
+}
+
+.food-details {
+  background: #FFFFFF; 
+  padding-bottom: 1rem;
+}
+
+.food-header {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #9CA3AF;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.tooltip-macro-grid {
+  display: flex;
+  justify-content: center; 
+  gap: 0.75rem;
+  flex-wrap: wrap; 
+}
+
+.tooltip-macro-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.5rem;
+}
+
+.t-macro-lbl {
+  font-size: 0.6rem;
+  color: #6B7280;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.t-macro-icon {
+  background: #FFFBEB; 
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #371B34;
+  transition: transform 0.2s;
+}
+
+.t-macro-val {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #B45309; 
+  line-height: 1;
+}
+
+.t-macro-val small {
+  font-size: 0.6rem;
+  font-weight: 500;
+  opacity: 0.8;
+  margin-left: 0.063rem;
+}
+
+.tooltip-macro-item:hover .t-macro-icon {
+  transform: translateY(-0.125rem);
+  background: #E5E7EB;
+}

@@ -8,11 +8,18 @@ export function useCommunity() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [onlyMine, setOnlyMine] = useState(false);
 
   const fetchPosts = async () => {
+    if (!user) return;
+
     try {
       setLoading(true);
-      const data = await CommunityService.getPosts();
+
+      const data = onlyMine
+        ? await CommunityService.getMyPosts(user.id)
+        : await CommunityService.getPosts();
+
       setPosts(data);
     } catch (error) {
       console.error("Erro ao carregar feed:", error);
@@ -23,7 +30,11 @@ export function useCommunity() {
 
   useEffect(() => {
     fetchPosts();
-  }, []);
+  }, [onlyMine]);
+
+  const toggleOnlyMyPosts = () => {
+    setOnlyMine(prev => !prev);
+  };
 
   const toggleLike = async (postId: string) => {
     if (!user) return;
@@ -151,6 +162,8 @@ export function useCommunity() {
     isCreatingPost,
     setIsCreatingPost,
     createPost,
+    toggleOnlyMyPosts,
+    onlyMine,
     toggleLike,
     toggleCommentLike,
     toggleShowComments,

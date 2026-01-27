@@ -1,52 +1,82 @@
 import type { Food } from "@features/register-meal/@types";
 import { supabase } from "@shared/services/supabase";
-import type { RegisterMealDTO } from "./@types";
+import type { FoodPortionRow, RegisterMealDTO } from "./@types";
+import { inferKind } from "@features/register-meal/utils";
 
 export async function searchFoods(query: string): Promise<Food[]> {
-  let builder = supabase.from("foods").select("*");
+  let builder = supabase
+    .from("foods")
+    .select(`
+      id,
+      name,
+      image_url,
+      calories,
+      carbs,
+      protein,
+      fat,
+      fiber,
+      food_portions (
+        id,
+        label,
+        grams
+      )
+    `);
 
   if (query.trim()) {
     builder = builder.ilike("name", `%${query}%`);
   }
 
   const { data, error } = await builder;
-  if (error) {
-    console.error("Erro ao buscar alimentos:", error);
+  if (error || !data) {
+    console.error(error);
     return [];
   }
 
-  return data.map((item) => ({
-    id: item.id,
-    name: item.name,
-    image: item.image_url,
-    unit: item.unit,
-    caloriesPerUnit: Number(item.calories),
-    carbsPerUnit: Number(item.carbs),
-    proteinPerUnit: Number(item.protein),
-    fatPerUnit: Number(item.fat),
-    fiberPerUnit: Number(item.fiber),
+  return data.map(food => ({
+    id: food.id,
+    name: food.name,
+    image_url: food.image_url,
+    calories: Number(food.calories),
+    carbs: Number(food.carbs),
+    protein: Number(food.protein),
+    fat: Number(food.fat),
+    fiber: Number(food.fiber),
+
+    portions: food.food_portions.map((p: FoodPortionRow) => ({
+      id: p.id,
+      label: p.label,
+      grams: Number(p.grams),
+      kind: inferKind(p.label), 
+    })),
   }));
 }
 
 export async function saveMeal(data: RegisterMealDTO) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) throw new Error("Usuário não autenticado");
 
-  if (data.items.length === 0) return;
+  const rows = data.items.map(item => {
+    const portion = item.portions[item.selectedPortionIndex];
 
-  const rows = data.items.map(item => ({
-    user_id: user.id,
-    food_name: item.name,
-    quantity: item.quantity,
-    unit: item.unit,
-    total_calories: item.totalCalories,
-    total_carbs: item.totalCarbs,
-    total_protein: item.totalProtein,
-    total_fat: item.totalFat,
-    total_fiber: item.totalFiber
-  }));
+    return {
+      user_id: user.id,
+      food_name: item.name,
+      grams: item.grams,                
+      portion_label: portion.label,     
+      total_calories: item.totalCalories,
+      total_carbs: item.totalCarbs,
+      total_protein: item.totalProtein,
+      total_fat: item.totalFat,
+      total_fiber: item.totalFiber,
+    };
+  });
 
-  const { error } = await supabase.from("meal_records").insert(rows);
+  const { error } = await supabase
+    .from("meal_records")
+    .insert(rows);
 
   if (error) throw error;
 }

@@ -16,7 +16,7 @@ export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<Feat
     onSwipeRight: () =>
       setActiveIndex((i) => Math.max(i - 1, 0)),
     onClick: () => {
-      navigate('/community/support-network');
+      navigate('/community/support-location');
     },
   });
 
@@ -51,7 +51,7 @@ export function FeaturedAds({ label = "Popular no momento", ads }: Readonly<Feat
               {ads.map((_, index) => (
                 <button
                   key={index}
-                  className={`dot ${index === activeIndex ? "active" : ""}`}
+                  className={`featured-dot ${index === activeIndex ? "active" : ""}`}
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Anúncio ${index + 1}`}
                 />

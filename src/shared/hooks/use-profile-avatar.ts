@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { useAuth } from "./use-auth";
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useRef, useState, useEffect } from "react";
+import { useAuth } from "./use-auth"; 
 
 export function useProfileAvatar(onFileSelect?: (file: File) => void) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -8,6 +9,13 @@ export function useProfileAvatar(onFileSelect?: (file: File) => void) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(
     user?.user_metadata?.avatar_url ?? null
   );
+
+  
+  useEffect(() => {
+    if (user?.user_metadata?.avatar_url && !previewUrl?.startsWith("blob:")) {
+      setPreviewUrl(user.user_metadata.avatar_url);
+    }
+  }, [user, previewUrl]);
 
   function openFilePicker() {
     fileInputRef.current?.click();
@@ -20,12 +28,10 @@ export function useProfileAvatar(onFileSelect?: (file: File) => void) {
     const localUrl = URL.createObjectURL(file);
     setPreviewUrl(localUrl);
 
-    if (user) {
+    if (onFileSelect) {
+        onFileSelect(file);
+    } else if (user) {
         await updateUserAvatar(file);
-    } else {
-        if (onFileSelect) {
-            onFileSelect(file);
-        }
     }
   }
 

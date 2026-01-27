@@ -1,0 +1,171 @@
+.help-trigger-btn {
+  background: transparent;
+  border: none;
+  color: #02A0DB;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.help-trigger-btn:active {
+  background-color: rgba(2, 160, 219, 0.1);
+}
+
+.insulin-help-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  animation: fadeInOverlay 0.2s ease-out;
+}
+
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.insulin-help-overlay.closing {
+  animation: fadeOutOverlay 0.2s ease-in forwards;
+}
+
+@keyframes fadeOutOverlay {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .insulin-help-overlay {
+    align-items: center;
+  }
+}
+
+.insulin-help-card {
+  width: 100%;
+  max-width: 500px;
+  max-height: 85dvh;
+  background: #ffffff;
+  border-radius: 1.5rem 1.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; 
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUpModal {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.insulin-help-card.closing {
+  animation: slideDownModal 0.25s ease-in forwards;
+}
+
+@keyframes slideDownModal {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .insulin-help-card {
+    border-radius: 1.5rem;
+    max-height: 80vh;
+  }
+}
+
+.insulin-help-header {
+  flex-shrink: 0;
+  background: #ffffff;
+  padding: 1.5rem 1.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.insulin-help-header h3 {
+  margin: 0;
+  color: #371B34;
+  font-size: 1.1rem;
+}
+
+.help-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  padding: 1.5rem;
+}
+
+.close-btn {
+  background: #F3F4F6;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6B7280;
+  cursor: pointer;
+}
+
+.help-section h4 {
+  color: #02A0DB;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.help-item {
+  margin-bottom: 1rem;
+}
+
+.help-label {
+  display: block;
+  font-weight: 700;
+  color: #371B34;
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+
+.help-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6B7280;
+  line-height: 1.4;
+}
+
+.help-divider {
+  height: 1px;
+  background-color: #F3F4F6;
+  margin: 1.5rem 0;
+}

@@ -1,0 +1,8 @@
+.add-contact-form {
+  margin-top: 0.94rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  gap: 1rem;
+}

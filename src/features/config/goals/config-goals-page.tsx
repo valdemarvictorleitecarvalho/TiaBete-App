@@ -16,7 +16,7 @@ export const ConfigGoalsPage = () => {
     } = useConfigGoals();
 
     return (
-        <>
+        <div className="config-goals-page">
             <Header leftComponent={<ReturnArrow />} showProfileButton={false} />
 
             <div className="config-goals-container">
@@ -31,6 +31,6 @@ export const ConfigGoalsPage = () => {
                     <ConfirmButton onClick={save} labelButton="Finalizar" disabled={loading || saving} />
                 </div>
             </div>
-        </>
+        </div>
     );
 }

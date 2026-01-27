@@ -1,0 +1,23 @@
+.help-link-btn {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #9CA3AF; 
+  font-size: 0.875rem; 
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  border-radius: 2rem;
+}
+
+.help-link-btn:hover {
+    color: #6B7280; 
+    background-color: #F9FAFB; 
+}
+
+.help-link-btn:active {
+    transform: scale(0.98);
+}

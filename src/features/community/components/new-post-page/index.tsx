@@ -14,7 +14,7 @@ export const NewPostPage = ({ onBack, onSubmit }: NewPostPageProps) => {
       <Header leftComponent={<ReturnArrow onClick={onBack} />}/>
 
       <header className="new-post-header">
-        <h2>Nova Publicação</h2>
+        <h2>Novo Tópico</h2>
       </header>
 
       <div className="new-post-body">

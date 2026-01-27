@@ -1,3 +1,7 @@
+.config-goals-page {
+  height: 100dvh;
+}
+
 .config-goals-container {
   min-height: 100dvh;
   padding: 2rem 1.5rem;

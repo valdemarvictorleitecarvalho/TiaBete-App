@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ErrorToast } from "@shared/components/error-toast";
 import { Header } from "@shared/components/header";
 import { ConfirmButton } from "@shared/components/confirm-button";
@@ -5,12 +6,16 @@ import { DateLabel } from "./components/data-label";
 import { PillSection } from "./components/pill-section";
 import { UnitsCounter } from "./components/units-counter";
 import { ReturnArrow } from "@shared/components/return-arrow";
-import { reasonOptions, typeOptions } from "./@constants";
+import { INSULIN_GUIDE_DATA, reasonOptions, typeOptions } from "./@constants";
 import { useRegisterInsulin } from "./hooks/use-register-insulin";
+import { HelpModal } from "@shared/components/help-modal";
+import { HelpButton } from "@shared/components/help-button";
 
 import "./register-insulin-page.css";
 
 export const RegisterInsulinPage = () => {
+  const [showHelp, setShowHelp] = useState(false);
+
   const {
     units,
     insulinType,
@@ -32,7 +37,11 @@ export const RegisterInsulinPage = () => {
             <main className="insulin-main">
                 <h2 style={{ '--i': 0 } as React.CSSProperties}>Registrar Insulina</h2>
 
-                <div className="register-insulin-selectors" style={{ '--i': 1 } as React.CSSProperties}>
+                    <div className="register-insulin-selectors" style={{ '--i': 1 } as React.CSSProperties}>
+                        <div className="register-insulin-help" style={{ '--i': 5 } as React.CSSProperties}>
+                            <HelpButton onClick={() => setShowHelp(true)} helpLabel="Guia de Insulina" />
+                        </div>
+
                     <DateLabel date={dateStr} />
 
                     <PillSection
@@ -69,6 +78,13 @@ export const RegisterInsulinPage = () => {
                 </div>
             </main>
         </div>
+
+        <HelpModal 
+          isOpen={showHelp} 
+          onClose={() => setShowHelp(false)} 
+          title="Guia de Insulina"
+          sections={INSULIN_GUIDE_DATA}
+       />
     </>
   );
 }

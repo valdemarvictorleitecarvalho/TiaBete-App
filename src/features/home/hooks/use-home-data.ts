@@ -21,7 +21,11 @@ export function useHomeData() {
 
   const [glucose, setGlucose] = useState<HomeGlucose | null>(() => {
     const cached = localStorage.getItem(CACHE_KEY_GLUCOSE);
-    return cached ? JSON.parse(cached) : null;
+    try {
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
   });
 
   const [status, setStatus] = useState<GlucoseStatus>(() => {
@@ -31,10 +35,14 @@ export function useHomeData() {
 
   const [recipes, setRecipes] = useState<Recipe[]>(() => {
     const cached = localStorage.getItem(CACHE_KEY_RECIPES);
-    return cached ? JSON.parse(cached) : [];
+    try {
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
   });
 
-  const [loading, setLoading] = useState(!glucose || recipes.length === 0);
+  const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async (force = false) => {
     if (!user) return;
@@ -49,7 +57,7 @@ export function useHomeData() {
     }
 
     try {
-      if (!hasCachedData) setLoading(true);
+      setLoading(true);
 
       const fetchGlucoseData = async () => {
         const goalsData = await getMyGoals();
@@ -59,44 +67,43 @@ export function useHomeData() {
         let currentGlucoseValue: number | null = null;
         let currentSource: "sensor" | "manual" = "manual";
 
-        const sensor = await getMySensor();
-
-        // --- 2. TENTATIVA: BUSCAR DO SENSOR (EDGE FUNCTION) ---
-        if (sensor?.email && sensor?.password) {
-            try {
+        try {
+            const sensor = await getMySensor();
+            
+            if (sensor?.email && sensor?.password) {
                 const { data, error } = await supabase.functions.invoke('libre-reader', {
                     body: { 
                         email: sensor.email, 
                         password: sensor.password,
-                        region: "ae" // "ae" costuma funcionar para contas BR
-                    }
+                        region: sensor.region || "ae" 
+                    },
+                    method: 'POST',
                 });
 
-                if (error) throw error;
-
-                if (data?.value) {
+                if (error) {
+                    console.error("Erro na Edge Function:", error);
+                } else if (data && typeof data.value === 'number') {
+                    console.log("Valor encontrado no Sensor:", data.value);
                     currentGlucoseValue = data.value;
                     currentSource = "sensor";
-                    // Dica: data.trend também vem aqui se quiser usar a seta de tendência
                 }
-
-            } catch (err) {
-                console.error("Falha ao sincronizar LibreLinkUp:", err);
-                // Não damos throw aqui para permitir o fallback para manual abaixo
             }
+        } catch (err) {
+            console.error("Erro ao processar sensor:", err);
         }
 
-        // --- 3. FALLBACK: SE O SENSOR FALHOU OU NÃO EXISTE, BUSCA MANUAL ---
         if (currentGlucoseValue === null) {
           const manual = await getMyGlucose();
-          if (manual.length > 0) {
+
+          if (manual && manual.length > 0) {
             currentGlucoseValue = manual[0].value;
             currentSource = "manual";
           }
         }
 
-        // Se conseguiu algum valor (seja do sensor ou manual)
-        if (currentGlucoseValue !== null) {
+        if (currentGlucoseValue === null) {
+           console.log("Nenhum dado de glicose encontrado (nem sensor, nem manual).");
+        } else {
           const newGlucose: HomeGlucose = {
             value: currentGlucoseValue,
             source: currentSource,
@@ -116,17 +123,21 @@ export function useHomeData() {
       };
 
       const fetchRecipesData = async () => {
-        const smartRecipes = await getSmartRecipes();
-        if (smartRecipes) {
-          setRecipes(smartRecipes);
-          localStorage.setItem(CACHE_KEY_RECIPES, JSON.stringify(smartRecipes));
+        try {
+            const smartRecipes = await getSmartRecipes();
+            if (smartRecipes) {
+              setRecipes(smartRecipes);
+              localStorage.setItem(CACHE_KEY_RECIPES, JSON.stringify(smartRecipes));
+            }
+        } catch (e) {
+            console.error("Erro ao buscar receitas", e);
         }
       };
 
       await Promise.allSettled([fetchGlucoseData(), fetchRecipesData()]);
 
     } catch (error) {
-      console.error("Erro ao carregar dados da home:", error);
+      console.error("Erro fatal ao carregar dados da home:", error);
     } finally {
       setLoading(false);
     }
@@ -144,7 +155,7 @@ export function useHomeData() {
     loading,
     userName: firstName,
     avatarUrl,
-    glucose,
+    glucose, 
     status,
     recipes,
     refresh: () => fetchData(true) 

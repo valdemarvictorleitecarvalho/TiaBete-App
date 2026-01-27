@@ -1,18 +1,26 @@
+export interface FoodPortion {
+  id: string;
+  label: string;
+  grams: number;
+  kind: "GRAM" | "UNIT";
+}
+
 export interface Food {
   id: string;
   name: string;
-  image: string;
-  unit: string;
-  caloriesPerUnit: number; 
-  carbsPerUnit: number;
-  proteinPerUnit: number;
-  fatPerUnit: number;
-  fiberPerUnit: number;
+  image_url: string;
+  calories: number; 
+  carbs: number;
+  protein: number;
+  fat: number;
+  fiber: number;
+  portions: FoodPortion[];
 }
 
 export interface AddedFood extends Food {
-  quantity: number;
-  displayQuantity: string;
+  grams: number;             
+  stepGrams: number;
+  selectedPortionIndex: number;
   totalCalories: number;
   totalCarbs: number;
   totalProtein: number;

@@ -1,0 +1,95 @@
+.support-card {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 0.063rem solid #02A0DB;
+  border-radius: 1rem;
+  align-items: center;
+}
+
+.support-card:active {
+  transform: scale(0.98);
+}
+
+.support-card-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #02A0DB;
+  flex-shrink: 0;
+}
+
+.support-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.support-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.support-card-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2D3748;
+  margin: 0;
+}
+
+.support-card-header span {
+  font-size: 0.85rem;
+  color: #2D3748;
+  white-space: nowrap;
+}
+
+.support-card-address {
+  font-size: 0.75rem;
+  color: #2D3748;
+  margin: 0;
+  margin-top: 0.125rem;
+}
+
+.support-card-phone {
+  font-size: 0.75rem;
+  color: #2D3748;
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+}
+
+.support-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.support-card-badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.5rem;
+  line-height: 1;
+  white-space: nowrap;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.badge-partner {
+  color: #02A0DB;
+  background-color: rgba(2, 160, 219, 0.1);
+}
+
+.badge-coupon {
+  color: #2F855A;
+  background-color: rgba(47, 133, 90, 0.12);
+}

@@ -40,6 +40,18 @@
     margin-top: 3rem;
 }
 
+.page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.register-insulin-help {
+  margin-top: 1rem;
+}
+
 .register-insuline-error {
     margin-top: 4.5rem;
+    width: 100%;
 }

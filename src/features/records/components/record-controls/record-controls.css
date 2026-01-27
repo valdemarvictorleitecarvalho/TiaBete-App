@@ -1,0 +1,143 @@
+.record-controls-container {
+  background-color: #FFFFFF;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.controls-header {
+  position: relative;
+  display: flex;
+  background: #ededed; 
+  border-radius: 0.938rem; 
+  padding: 0.25rem;
+}
+
+.controls-header-indicator {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: calc(50% - 0.25rem); 
+  background: #02A0DB;
+  border-radius: 0.75rem; 
+  transition: transform 0.25s ease;
+  z-index: 0;
+}
+
+.controls-header-indicator.left {
+  transform: translateX(0);
+}
+
+.controls-header-indicator.right {
+  transform: translateX(100%);
+}
+
+.mode-btn {
+  flex: 1;
+  position: relative;
+  z-index: 1; 
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0; 
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #2d3748; 
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mode-btn.active {
+  color: #FFFFFF; 
+  box-shadow: none; 
+  background-color: transparent; 
+}
+
+.controls-body {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.date-picker-wrapper {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
+}
+
+.date-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background-color: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.75rem;
+  color: #371B34;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.date-picker-wrapper:hover .date-display {
+  border-color: #02A0DB;
+  background-color: #FFFFFF;
+}
+
+.date-display span {
+  text-transform: capitalize;
+  flex: 1;
+  text-align: center;
+}
+
+.native-date-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.period-tabs {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.period-tab {
+  flex: 1;
+  border: 1px solid #E5E7EB;
+  background-color: transparent;
+  padding: 0.5rem 0;
+  border-radius: 0.625rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6B7280;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.period-tab:hover {
+  background-color: #F9FAFB;
+  border-color: #02A0DB;
+  color: #02A0DB;
+}
+
+.period-tab.active {
+  background-color: #02A0DB;
+  color: #FFFFFF;
+  border-color: #02A0DB;
+  box-shadow: 0 2px 4px rgba(2, 160, 219, 0.2);
+}

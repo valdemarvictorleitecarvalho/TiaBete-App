@@ -65,7 +65,6 @@ export const HomePage = () => {
                     <RecipeList recipes={recipes} />
                 </div>
             </main>
-
             <BottomNav />
         </div>
     );

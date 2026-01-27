@@ -48,3 +48,30 @@
 .fab-add-post:active {
   transform: scale(0.95);
 }
+
+.community-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  margin-top: -0.5rem;
+}
+
+.list-my-posts-btn {
+  color: #2D3748;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  transition:
+    transform 0.12s ease-out,
+    color 0.12s ease-out,
+    background-color 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.list-my-posts-btn:active {
+  transform: scale(0.9);
+}
+
+.list-my-posts-btn.active {
+  color: #02A0DB;
+}

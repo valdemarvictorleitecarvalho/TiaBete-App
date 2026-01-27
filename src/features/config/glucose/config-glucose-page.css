@@ -1,5 +1,8 @@
+.config-glucose-page {
+  height: 100dvh;
+}
+
 .config-glucose-container {
-  min-height: 100dvh;
   padding: 2rem 1.5rem;
   margin-top: 1.25rem;
   display: flex;

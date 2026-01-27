@@ -1,17 +1,24 @@
+import { useState } from "react";
 import { Header } from "@shared/components/header";
 import { BottomNav } from "@shared/components/bottom-nav"; 
-import { mockAds } from "./@constants";
+import { COMMUNITY_GUIDE_DATA, mockAds } from "./@constants";
 import { FeaturedAds } from "./components/featured-ads";
 import { PostsList } from "./components/posts-list";
 import { useCommunity } from "./hooks/use-community";
-import { PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon, UserListIcon } from "@phosphor-icons/react";
 import { NewPostPage } from "./components/new-post-page";
+import { HelpButton } from "@shared/components/help-button";
+import { HelpModal } from "@shared/components/help-modal";
 
 import "./community-page.css";
 
 export const CommunityPage = () => {
+  const [showHelp, setShowHelp] = useState(false);
+
   const { 
     posts, 
+    toggleOnlyMyPosts,
+    onlyMine,
     toggleLike,
     toggleShowComments, 
     toggleReply,       
@@ -44,7 +51,19 @@ export const CommunityPage = () => {
           <FeaturedAds ads={mockAds} />
         </div>
 
-        <div style={{ '--i': 1 } as React.CSSProperties}>
+        <div className="community-guide">
+          <HelpButton onClick={() => setShowHelp(true)} helpLabel="Guia da Comunidade" />
+          <UserListIcon
+            onClick={toggleOnlyMyPosts}
+            size={30}
+            className={`list-my-posts-btn ${onlyMine ? "active" : ""}`}
+          />
+        </div>
+
+        <div 
+          style={{ '--i': 1 } as React.CSSProperties}
+          key={onlyMine ? "only-mine" : "all-posts"}
+        >
           <PostsList 
             posts={posts} 
             onLike={toggleLike}
@@ -64,6 +83,13 @@ export const CommunityPage = () => {
       </button>
 
       <BottomNav />
+
+      <HelpModal 
+        isOpen={showHelp} 
+        onClose={() => setShowHelp(false)} 
+        title="Guia da Comunidade"
+        sections={COMMUNITY_GUIDE_DATA}
+      />
     </div>
   );
 };
