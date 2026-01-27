@@ -25,7 +25,7 @@ export const OnBoardingSensorPage = () => {
         <h1 className="onboarding-sensor-title">Conectar Sensor</h1>
 
         <p className="onboarding-sensor-description">
-          Insira suas credenciais do LibreLinkUp para sincronização automática
+          Entre com sua conta do LibreLinkUp para que o app receba sua glicemia automaticamente, sem precisar digitar
         </p>
 
         <SensorGeneralForm onChange={setFormData} value={formData} />

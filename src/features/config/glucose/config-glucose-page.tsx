@@ -21,7 +21,9 @@ export const ConfigGlucosePage = () => {
             <div className="config-glucose-container">   
                 <div className="config-glucose-content">
                     <h1 className="config-glucose-title">Glicemia</h1>
-                    <p className="config-glucose-description">Insira manualmente a sua glicemia no momento</p>
+                    <p className="config-glucose-description">
+                        Qual o valor da sua glicose agora? Digite o número que apareceu no seu aparelho
+                    </p>
 
                     <GlucoseGeneralForm value={value} onChange={setValue} />
                 </div>

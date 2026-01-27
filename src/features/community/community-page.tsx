@@ -17,6 +17,7 @@ export const CommunityPage = () => {
 
   const { 
     posts, 
+    loading,
     toggleOnlyMyPosts,
     onlyMine,
     toggleLike,
@@ -60,19 +61,30 @@ export const CommunityPage = () => {
           />
         </div>
 
-        <div 
-          style={{ '--i': 1 } as React.CSSProperties}
-          key={onlyMine ? "only-mine" : "all-posts"}
-        >
-          <PostsList 
-            posts={posts} 
-            onLike={toggleLike}
-            onShowCommentsToggle={toggleShowComments} 
-            onReplyToggle={toggleReply}              
-            onAddComment={addComment}  
-            onCommentLike={toggleCommentLike}               
-          />
-        </div>
+        {loading ? (
+           <div className="posts-loading-state"></div>
+        ) : (
+           <div 
+             style={{ '--i': 1 } as React.CSSProperties}
+             key={onlyMine ? "only-mine" : "all-posts"}
+             className="posts-list-wrapper"
+           >
+             {posts.length === 0 ? (
+               <div className="empty-state-message">
+                 Nenhum post encontrado.
+               </div>
+             ) : (
+                <PostsList
+                  posts={posts}
+                  onLike={toggleLike}
+                  onShowCommentsToggle={toggleShowComments}
+                  onReplyToggle={toggleReply}
+                  onAddComment={addComment}
+                  onCommentLike={toggleCommentLike}
+                /> 
+             )}
+           </div>
+        )}
       </main>
 
       <button 

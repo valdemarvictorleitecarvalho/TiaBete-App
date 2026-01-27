@@ -24,7 +24,9 @@ export const ConfigPantryPage = () => {
             <div className="config-pantry-container">
                 <div className="config-pantry-content">
                     <h1 className="config-pantry-title">Despensa Inteligente</h1>
-                    <p className="config-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
+                    <p className="config-pantry-description">
+                        Marque os alimentos que você costuma ter em casa. Vamos usar isso para sugerir receitas práticas para o seu dia a dia
+                    </p>
 
                     <PantryGeneralForm value={value} onToggle={toggleItem} />
                 </div>
