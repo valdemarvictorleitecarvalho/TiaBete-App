@@ -8,7 +8,7 @@ import { ChatMessages } from "./components/chat-messages";
 import { ChatInput } from "./components/chat-input";
 import type { Message } from "./@types";
 import { quickSuggestions } from "./@constants";
-import { sendMessage } from "./services/chat-api";
+import { sendMessage } from "../chatbot-page/services/chat-api";
 
 
 import "./chatbot-page.css";
