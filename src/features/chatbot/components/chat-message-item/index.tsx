@@ -1,3 +1,4 @@
+import { memo } from "react"; 
 import tiabeteLogo from "@assets/tiabetelogorender.png";
 import type { ChatMessageItemProps } from "./@types";
 import ReactMarkdown from "react-markdown";
@@ -5,7 +6,7 @@ import remarkGfm from "remark-gfm";
 
 import './chat-message-item.css';
 
-export const ChatMessageItem = ({ text, isBot }: Readonly<ChatMessageItemProps>) => {
+export const ChatMessageItem = memo(({ text, isBot }: Readonly<ChatMessageItemProps>) => {
   return (
     <div className={`chat-message ${isBot ? "bot" : "user"}`}>
       {isBot && (
@@ -15,7 +16,7 @@ export const ChatMessageItem = ({ text, isBot }: Readonly<ChatMessageItemProps>)
       )}
 
       <div className="chat-bubble-group">
-        <div className="chat-bubble">
+        <div className={`chat-bubble ${isBot ? "bot-bubble" : ""}`}>
           {isBot ? (
             <div className="chat-markdown">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -29,4 +30,6 @@ export const ChatMessageItem = ({ text, isBot }: Readonly<ChatMessageItemProps>)
       </div>
     </div>
   );
-};
+}, (prevProps, nextProps) => {
+  return prevProps.text === nextProps.text;
+});
