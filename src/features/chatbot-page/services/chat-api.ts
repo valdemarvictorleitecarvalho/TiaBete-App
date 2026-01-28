@@ -1,7 +1,7 @@
-const API_URL = "http://localhost:8000/chat";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export async function sendMessage(question: string) {
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -16,4 +16,3 @@ export async function sendMessage(question: string) {
   const data = await response.json();
   return data.answer as string;
 }
-
