@@ -7,26 +7,18 @@ import { supabase } from "@shared/services/supabase";
 export function useAchievements() {
   const { user } = useAuth();
   
-  // 1. CORREÇÃO: Inicializa o estado LIMPO (tudo false/locked)
-  // Isso evita que o mock "pisque" com dados falsos antes do fetch real.
-  const [achievements, setAchievements] = useState<Achievement[]>(() => {
-    return MOCK_ACHIEVEMENTS.map(a => ({
-      ...a,
-      isEquipped: false,
-      isUnlocked: false 
-    }));
-  });
-
+  const [achievements, setAchievements] = useState<Achievement[]>(MOCK_ACHIEVEMENTS);
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchFreshUserData = async () => {
-      if (!user) return;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
       try {
-        // Não setamos loading=true aqui de novo para evitar CLS (Layout Shift) se já estiver montado
-        // mas mantemos o estado inicial loading=true no useState
-        
         const { data: { user: freshUser }, error } = await supabase.auth.getUser();
         
         if (error || !freshUser) return;
@@ -35,7 +27,6 @@ export function useAchievements() {
         const unlockedIds: string[] = meta.unlocked_badges || [];
         const equippedIds: string[] = meta.equipped_badges || [];
 
-        // Agora sim atualizamos com os dados reais
         setAchievements(MOCK_ACHIEVEMENTS.map(ach => ({
           ...ach,
           isUnlocked: unlockedIds.includes(ach.id),
@@ -73,9 +64,7 @@ export function useAchievements() {
     if (targetAch.isEquipped) {
       newAchievements[targetIndex] = { ...targetAch, isEquipped: false };
     } else {
-      if (equippedCount >= 3) {
-        return;
-      }
+      if (equippedCount >= 3) return;
       newAchievements[targetIndex] = { ...targetAch, isEquipped: true };
     }
     setAchievements(newAchievements);

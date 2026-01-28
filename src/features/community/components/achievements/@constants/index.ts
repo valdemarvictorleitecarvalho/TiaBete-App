@@ -5,8 +5,8 @@ import {
   StarIcon, 
   CrownIcon, 
   ShieldCheckIcon,
-  StethoscopeIcon, // Novo ícone para médicos
-  CodeIcon         // Novo ícone para devs
+  StethoscopeIcon, 
+  CodeIcon        
 } from "@phosphor-icons/react";
 import type { Achievement } from "../@types";
 
@@ -82,29 +82,26 @@ export const MOCK_ACHIEVEMENTS: Achievement[] = [
     isEquipped: false,
     isUnlocked: false, 
   },
-  
-  // --- NOVAS CONQUISTAS ADICIONADAS ---
-  
   {
     id: "medical-partner",
     title: "Médico Parceiro",
     description: "Profissional de saúde verificado com CRM ativo.",
-    tier: "UNIQUE", // Cor Azul Especial
+    tier: "UNIQUE", 
     currentProgress: 1,
     maxProgress: 1,
     icon: StethoscopeIcon,
     isEquipped: false,
-    isUnlocked: true, // Mockado como desbloqueado para visualização
+    isUnlocked: true, 
   },
   {
     id: "app-developer",
     title: "Time TiaBete",
     description: "Desenvolvedor e contribuidor do código do aplicativo.",
-    tier: "UNIQUE", // Cor Azul Especial
+    tier: "UNIQUE", 
     currentProgress: 1,
     maxProgress: 1,
     icon: CodeIcon,
     isEquipped: false,
-    isUnlocked: true, // Mockado como desbloqueado para visualização
+    isUnlocked: true, 
   }
 ];

@@ -1,34 +1,74 @@
 .achievements-page {
   min-height: 100dvh;
-  background-color: #fff; /* Fundo branco para limpeza visual */
 }
 
 .achievements-content {
   padding: 1.5rem;
-  padding-top: 5rem;
+  margin-top: 4.5rem; 
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 2rem;
 }
 
-/* --- SEÇÃO DE EQUIPADOS (HEADER) --- */
-.equipped-section {
+.achievements-page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3748;
+  margin-bottom: 0;
+  align-self: center;
+  animation: sectionFadeIn 0.35s ease-out forwards;
+  animation-delay: calc(var(--i, 0) * 100ms); 
+}
+
+.achievements-section {
+  opacity: 0;
+  transform: translateY(0.375rem);
+  animation: sectionFadeIn 0.35s ease-out forwards;
+  animation-delay: calc(var(--i, 0) * 100ms); 
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6b7280;
+  padding-bottom: 0.5rem;
+  border-bottom: 0.063rem solid #e5e7eb;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.equipped-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #F7FAFC; /* Cinza muito suave para destacar do fundo branco */
+  background: #F7FAFC; 
   padding: 1.5rem;
-  border-radius: 1.25rem; /* Arredondamento padrão Tiabete */
-  border: 0.063rem solid #E2E8F0;
+  border-radius: 1.25rem; 
+  border: 0.063rem solid #02A0DB;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.section-subtitle {
+.equipped-subtitle {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #02A0DB; /* Azul Tiabete para títulos pequenos */
+  color: #02A0DB; 
   margin-bottom: 1.25rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  text-align: center;
 }
 
 .equipped-slots {
@@ -37,12 +77,10 @@
   margin-bottom: 0.5rem;
 }
 
-/* Badge Equipado (Slot Cheio) */
 .equipped-badge {
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 50%;
-  /* Borda mais fina e elegante */
   border: 0.125rem solid var(--tier-color);
   background: white;
   display: flex;
@@ -60,7 +98,6 @@
   transform: scale(0.95);
 }
 
-/* Nome do tier */
 .equipped-tier-label {
   font-size: 0.5rem;
   font-weight: 800;
@@ -69,12 +106,11 @@
   letter-spacing: 0.02em;
 }
 
-/* Slot Vazio */
 .empty-slot {
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 50%;
-  border: 0.125rem dashed #CBD5E0; /* Tracejado cinza padrão */
+  border: 0.125rem dashed #CBD5E0; 
   background: transparent;
   display: flex;
   align-items: center;
@@ -88,11 +124,11 @@
   text-align: center;
 }
 
-/* --- LISTA DE CONQUISTAS --- */
 .achievements-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem; /* Espaçamento igual ao SupportList */
+  gap: 0.75rem; 
+  width: 100%;
 }
 
 .achievement-card {
@@ -101,78 +137,87 @@
   gap: 1rem;
   background: white;
   padding: 1rem;
-  
-  /* Borda padrão inativa igual aos Inputs/Cards do app */
   border: 0.063rem solid #E2E8F0; 
   border-radius: 1rem;
-  
-  transition: all 0.2s ease-in-out;
   cursor: pointer;
-  
-  /* Animação de entrada */
-  opacity: 0;
-  animation: slideUpFade 0.3s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.05s);
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
+
+  transition: 
+    transform 0.1s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s ease, 
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+    
+  user-select: none; 
+  -webkit-tap-highlight-color: transparent;
 }
 
 .achievement-card:active {
   transform: scale(0.98);
 }
 
-/* Card Equipado (Estilo Tiabete Ativo) */
 .achievement-card.active {
   border-color: #02A0DB;
-  background-color: #F0F9FF; /* Azul bem clarinho no fundo */
+  background-color: #F0F9FF; 
+  box-shadow: 0 4px 12px rgba(2, 160, 219, 0.1);
 }
 
-/* Card Bloqueado */
 .achievement-card.locked {
-  background-color: #F7FAFC;
-  opacity: 0.7;
+  background-color: #FAFAFA; 
+  opacity: 1;
   border-style: dashed;
+  cursor: default; 
 }
 
-/* Ícone na lista */
+.achievement-card.locked:active {
+  transform: none;
+}
+
 .achievement-icon-wrapper {
   width: 3rem;
   height: 3rem;
-  border-radius: 50%; /* Circular como no SupportCard */
+  border-radius: 50%; 
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  /* Fundo sutil baseado na cor do tier */
   background: color-mix(in srgb, var(--tier-color) 10%, white); 
   color: var(--tier-color);
   flex-shrink: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .achievement-card.locked .achievement-icon-wrapper {
   background: #EDF2F7;
-  color: #A0AEC0;
+  color: #CBD5E0;
 }
 
-/* Informações */
 .achievement-info {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
+  justify-content: center;
 }
 
 .achievement-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.2rem;
   flex-wrap: wrap;
+  margin-bottom: 0.2rem;
 }
 
 .achievement-header h3 {
-  font-size: 0.938rem; /* Tamanho padrão de títulos de card */
+  font-size: 0.938rem; 
   font-weight: 700;
   color: #2D3748;
   margin: 0;
+}
+
+.achievement-card.locked h3 {
+  color: #718096;
 }
 
 .tier-badge {
@@ -193,15 +238,14 @@
   line-height: 1.3;
 }
 
-/* Barra de Progresso */
 .progress-bar-container {
   width: 100%;
-  height: 0.375rem; /* Mais fina e elegante */
+  height: 0.375rem; 
   background: #EDF2F7;
   border-radius: 1rem;
-  margin-top: 0.6rem;
+  margin-top: 1.5rem;
   position: relative;
-  overflow: visible; /* Permitir texto flutuando se necessário */
+  overflow: visible; 
 }
 
 .progress-bar-fill {
@@ -211,16 +255,19 @@
   transition: width 0.5s ease-out;
 }
 
+.achievement-card.locked .progress-bar-fill {
+  background: #CBD5E0; 
+}
+
 .progress-text {
   font-size: 0.65rem;
   color: #718096;
   font-weight: 600;
   position: absolute;
   right: 0;
-  top: -1.1rem; /* Posicionado acima da barra */
+  top: -1.1rem;
 }
 
-/* Ícone de Check (Visual clean do Tiabete) */
 .equip-check {
   color: #02A0DB;
   animation: popIn 0.2s;
@@ -233,13 +280,11 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-@keyframes slideUpFade {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.fade-in {
+  animation: fadeInBadge 0.3s ease-out forwards;
+}
+
+@keyframes fadeInBadge {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
 }

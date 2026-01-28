@@ -11,8 +11,12 @@ export const AchievementsPage = () => {
     toggleEquip, 
     getTierColor, 
     getTierLabel,
-    equippedCount
+    equippedCount,
+    loading 
   } = useAchievements();
+
+  const unlockedAchievements = achievements.filter(a => a.isUnlocked);
+  const lockedAchievements = achievements.filter(a => !a.isUnlocked);
 
   return (
     <div className="achievements-page">
@@ -23,42 +27,69 @@ export const AchievementsPage = () => {
       />
 
       <div className="achievements-content">
-        <section className="equipped-section">
-          <p className="section-subtitle">Exibidos no Perfil ({equippedCount}/3)</p>
-          <div className="equipped-slots">
-            {achievements.filter(a => a.isEquipped).map(ach => (
-              <div 
-                key={ach.id} 
-                className="equipped-badge"
-                style={{ '--tier-color': getTierColor(ach.tier) } as React.CSSProperties}
-                onClick={() => toggleEquip(ach.id)}
-              >
-                <ach.icon size={24} weight="fill" />
-                <span className="equipped-tier-label">{getTierLabel(ach.tier)}</span>
-              </div>
-            ))}
+        <h1 className="achievements-page-title" style={{ '--i': 0 } as React.CSSProperties}>Minhas Conquistas</h1>
+        
+        <section className="achievements-section" style={{ '--i': 1 } as React.CSSProperties}>
+          <div className="equipped-panel">
+            <p className="equipped-subtitle">Exibidos no Perfil ({equippedCount}/3)</p>
             
-            {[...Array(3 - equippedCount)].map((_, i) => (
-              <div key={i} className="empty-slot" />
-            ))}
+            <div className="equipped-slots">
+              {!loading && achievements.filter(a => a.isEquipped).map(ach => (
+                <div 
+                  key={ach.id} 
+                  className="equipped-badge"
+                  style={{ '--tier-color': getTierColor(ach.tier) } as React.CSSProperties}
+                  onClick={() => toggleEquip(ach.id)}
+                >
+                  <ach.icon size={24} weight="fill" />
+                  <span className="equipped-tier-label">{getTierLabel(ach.tier)}</span>
+                </div>
+              ))}
+              
+              {[...Array(3 - (loading ? 0 : equippedCount))].map((_, i) => (
+                <div key={i} className="empty-slot" />
+              ))}
+            </div>
+            <p className="instruction-text">Toque em uma conquista desbloqueada para exibir</p>
           </div>
-          <p className="instruction-text">Toque em uma conquista abaixo para exibir.</p>
         </section>
 
-        <section className="achievements-list">
-          {achievements.map((ach, index) => (
-            <AchievementCard 
-              key={ach.id} 
-              achievement={ach} 
-              onToggle={() => ach.isUnlocked && toggleEquip(ach.id)}
-              color={getTierColor(ach.tier)}
-              tierLabel={getTierLabel(ach.tier)}
-              index={index}
-            />
-          ))}
-        </section>
+        {!loading && unlockedAchievements.length > 0 && (
+          <section className="achievements-section" style={{ '--i': 1 } as React.CSSProperties}>
+            <h2 className="section-title">Minhas Conquistas</h2>
+            <div className="achievements-list">
+              {unlockedAchievements.map((ach, index) => (
+                <AchievementCard 
+                  key={ach.id} 
+                  achievement={ach} 
+                  onToggle={() => toggleEquip(ach.id)}
+                  color={getTierColor(ach.tier)}
+                  tierLabel={getTierLabel(ach.tier)}
+                  index={index}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!loading && lockedAchievements.length > 0 && (
+          <section className="achievements-section" style={{ '--i': 2 } as React.CSSProperties}>
+            <h2 className="section-title">Conquistas Disponíveis</h2>
+            <div className="achievements-list">
+              {lockedAchievements.map((ach, index) => (
+                <AchievementCard 
+                  key={ach.id} 
+                  achievement={ach} 
+                  onToggle={() => {}} 
+                  color={getTierColor(ach.tier)}
+                  tierLabel={getTierLabel(ach.tier)}
+                  index={index}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-
     </div>
   );
 };
