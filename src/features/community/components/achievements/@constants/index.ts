@@ -6,12 +6,17 @@ import {
   CrownIcon, 
   ShieldCheckIcon,
   StethoscopeIcon, 
-  CodeIcon        
+  CodeIcon,
+  ForkKnifeIcon, 
+  SyringeIcon,   
+  TargetIcon,    
+  CalculatorIcon,
+  FirstAidIcon,  
+  ChartLineUpIcon
 } from "@phosphor-icons/react";
 import type { Achievement } from "../@types";
 
 export const MOCK_ACHIEVEMENTS: Achievement[] = [
-  // --- Habit Achievements (Evolutionary) ---
   {
     id: "streak-master",
     title: "Disciplina de Ferro",
@@ -34,19 +39,89 @@ export const MOCK_ACHIEVEMENTS: Achievement[] = [
     isEquipped: false,
     isUnlocked: true,
   },
+  
+  // NUTRITION & MEALS ---
   {
-    id: "community-helper",
-    title: "Coração da Comunidade",
-    description: "Curtidas recebidas em comentários de ajuda.",
+    id: "meal-master",
+    title: "Prato Cheio",
+    description: "Registrou refeições por 7 dias seguidos.",
+    tier: "BRONZE",
+    currentProgress: 5,
+    maxProgress: 7,
+    icon: ForkKnifeIcon,
+    isEquipped: false,
+    isUnlocked: false,
+  },
+  {
+    id: "carb-counter",
+    title: "Calculadora Humana",
+    description: "Registrou refeições 100 vezes.",
     tier: "PLATINUM",
-    currentProgress: 450,
-    maxProgress: 500,
-    icon: HeartIcon,
-    isEquipped: true,
+    currentProgress: 88,
+    maxProgress: 100,
+    icon: CalculatorIcon,
+    isEquipped: false,
     isUnlocked: true,
   },
-  
-  // --- Status Achievements (Top %) ---
+
+  // --- INSULIN & MEDICATION ---
+  {
+    id: "insulin-tracker",
+    title: "Dose Precisa",
+    description: "Registrou doses de insulina todos os dias num mês.",
+    tier: "GOLD",
+    currentProgress: 28,
+    maxProgress: 30,
+    icon: SyringeIcon,
+    isEquipped: false,
+    isUnlocked: true,
+  },
+
+  // --- STATISTICS & GOALS ---
+  {
+    id: "time-in-range",
+    title: "Na Meta (70%+)",
+    description: "Manteve a glicemia dentro do alvo por 2 semanas seguidas.",
+    tier: "DIAMOND",
+    currentProgress: 10,
+    maxProgress: 14,
+    icon: TargetIcon,
+    isEquipped: true, 
+    isUnlocked: true,
+  },
+  {
+    id: "data-analyst",
+    title: "Analista de Dados",
+    description: "Visualizou o prontuário digital 4 vezes no mês.",
+    tier: "SILVER",
+    currentProgress: 2,
+    maxProgress: 4,
+    icon: ChartLineUpIcon,
+    isEquipped: false,
+    isUnlocked: false,
+  },
+{
+  id: "safety-first",
+  title: "Segurança Primeiro",
+  description: "Registrou uma correção de hipoglicemia corretamente.",
+  tier: "BRONZE",
+  currentProgress: 0,
+  maxProgress: 1,
+  icon: FirstAidIcon,
+  isEquipped: false,
+  isUnlocked: true,
+},
+{
+  id: "community-helper",
+  title: "Coração da Comunidade",
+  description: "Curtidas recebidas em comentários de ajuda.",
+  tier: "PLATINUM",
+  currentProgress: 450,
+  maxProgress: 500,
+  icon: HeartIcon,
+  isEquipped: true,
+  isUnlocked: true,
+},
   {
     id: "top-contributor",
     title: "Top 1% Colaborador",
@@ -55,11 +130,11 @@ export const MOCK_ACHIEVEMENTS: Achievement[] = [
     currentProgress: 1,
     maxProgress: 1,
     icon: CrownIcon,
-    isEquipped: true,
+    isEquipped: false, 
     isUnlocked: true,
   },
 
-  // --- Unique Achievements (Legacy/Elder/Professional) ---
+  // --- EXISTING UNIQUE ROLES ---
   {
     id: "beta-tester",
     title: "Pioneiro (Elder)",

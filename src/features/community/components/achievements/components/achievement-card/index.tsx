@@ -1,5 +1,5 @@
 import { CheckCircleIcon, LockKeyIcon } from "@phosphor-icons/react";
-import type { Achievement } from "../../@types";
+import type { AchievementCardProps } from "./@types";
 
 export const AchievementCard = ({ 
   achievement, 
@@ -7,20 +7,18 @@ export const AchievementCard = ({
   color, 
   tierLabel,
   index 
-}: { 
-  achievement: Achievement; 
-  onToggle: () => void; 
-  color: string; 
-  tierLabel: string;
-  index: number;
-}) => {
+}: AchievementCardProps) => {
+  
   const percent = Math.min(100, (achievement.currentProgress / achievement.maxProgress) * 100);
 
   return (
     <div 
       className={`achievement-card ${!achievement.isUnlocked ? "locked" : ""} ${achievement.isEquipped ? "active" : ""}`}
       onClick={onToggle}
-      style={{ '--i': index, '--tier-color': color } as React.CSSProperties}
+      style={{ 
+        '--tier-color': color,
+        '--i': index 
+      } as React.CSSProperties} 
     >
         
       <div className="achievement-icon-wrapper">

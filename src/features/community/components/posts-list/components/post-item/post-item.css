@@ -62,6 +62,7 @@
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-bottom: 0.25rem;
+  width: 100%;
 }
 
 .post-author-badges {
@@ -308,4 +309,29 @@
 
 .comment-like-btn.liked svg {
   fill: #00AEEF;
+}
+
+.more-badges-indicator {
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-weight: 600;
+  margin-left: 0.1rem;
+} 
+
+.post-report-btn {
+  margin-left: auto; 
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem; 
+  color: #aab5cc; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.post-report-btn:hover {
+  color: #EF4444; 
+  scale: calc(0.95);
 }

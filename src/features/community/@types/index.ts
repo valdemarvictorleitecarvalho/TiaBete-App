@@ -4,6 +4,7 @@ export interface Badge {
   icon: React.ComponentType<IconProps>;
   color: string;
   title: string;
+  description: string;
 }
 
 export interface Post {

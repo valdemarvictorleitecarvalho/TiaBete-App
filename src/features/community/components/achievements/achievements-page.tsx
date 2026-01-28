@@ -34,11 +34,14 @@ export const AchievementsPage = () => {
             <p className="equipped-subtitle">Exibidos no Perfil ({equippedCount}/3)</p>
             
             <div className="equipped-slots">
-              {!loading && achievements.filter(a => a.isEquipped).map(ach => (
+              {!loading && achievements.filter(a => a.isEquipped).map((ach, index) => (
                 <div 
                   key={ach.id} 
                   className="equipped-badge"
-                  style={{ '--tier-color': getTierColor(ach.tier) } as React.CSSProperties}
+                  style={{ 
+                    '--tier-color': getTierColor(ach.tier),
+                    '--i': index 
+                  } as React.CSSProperties}
                   onClick={() => toggleEquip(ach.id)}
                 >
                   <ach.icon size={24} weight="fill" />
@@ -55,7 +58,7 @@ export const AchievementsPage = () => {
         </section>
 
         {!loading && unlockedAchievements.length > 0 && (
-          <section className="achievements-section" style={{ '--i': 1 } as React.CSSProperties}>
+          <section className="achievements-section" style={{ '--i': 2 } as React.CSSProperties}>
             <h2 className="section-title">Minhas Conquistas</h2>
             <div className="achievements-list">
               {unlockedAchievements.map((ach, index) => (
@@ -65,7 +68,7 @@ export const AchievementsPage = () => {
                   onToggle={() => toggleEquip(ach.id)}
                   color={getTierColor(ach.tier)}
                   tierLabel={getTierLabel(ach.tier)}
-                  index={index}
+                  index={index} 
                 />
               ))}
             </div>
@@ -73,7 +76,7 @@ export const AchievementsPage = () => {
         )}
 
         {!loading && lockedAchievements.length > 0 && (
-          <section className="achievements-section" style={{ '--i': 2 } as React.CSSProperties}>
+          <section className="achievements-section" style={{ '--i': 3 } as React.CSSProperties}>
             <h2 className="section-title">Conquistas Disponíveis</h2>
             <div className="achievements-list">
               {lockedAchievements.map((ach, index) => (
@@ -83,7 +86,7 @@ export const AchievementsPage = () => {
                   onToggle={() => {}} 
                   color={getTierColor(ach.tier)}
                   tierLabel={getTierLabel(ach.tier)}
-                  index={index}
+                  index={index} 
                 />
               ))}
             </div>

@@ -4,25 +4,28 @@ import {
   HeartIcon, 
   NewspaperIcon, 
   PaperPlaneRightIcon,
-  UserIcon 
+  UserIcon,
+  FlagIcon 
 } from "@phosphor-icons/react";
 import type { PostItemProps } from "./@types";
+import { BadgeWithTooltip } from "../badge-with-tooltip";
 
 import "./post-item.css";
 
-export function PostItem({ 
+export const PostItem = ({ 
   post, 
   onLike, 
   onReplyToggle, 
   onShowCommentsToggle, 
   onAddComment,
   onCommentLike 
-}: Readonly<PostItemProps>) {
+}: Readonly<PostItemProps>) => {
   
   const [commentText, setCommentText] = useState("");
+  const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
+  
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Hook para auto-resize e reset do input (da nossa conversa anterior)
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -40,9 +43,24 @@ export function PostItem({
     setCommentText(""); 
   };
 
+  const toggleTooltip = (id: string) => {
+    if (activeTooltipId === id) {
+      setActiveTooltipId(null); 
+    } else {
+      setActiveTooltipId(id); 
+    }
+  };
+
+  const handleReport = () => {
+    console.log("Denunciar post:", post.id);
+  };
+
+  const handleReportComment = (commentId: string) => {
+    console.log("Denunciar comentário:", commentId);
+  };
+
   return (
     <article className="post">
-      {/* Avatar do Usuário */}
       {post.avatar ? (
         <img src={post.avatar} alt={post.author} className="post-avatar" />
       ) : (
@@ -53,34 +71,45 @@ export function PostItem({
 
       <div className="post-body">
         
-        {/* HEADER DO POST COM BADGES */}
         <div className="post-header">
           <span className="post-author">{post.author}</span>
 
-          {/* Renderização das Badges (Máximo 3) */}
           {post.badges && post.badges.length > 0 && (
             <div className="post-author-badges">
-              {post.badges.map((badge, index) => (
-                <div 
-                  key={index} 
-                  className="mini-badge"
-                  style={{ '--badge-color': badge.color } as React.CSSProperties}
-                  title={badge.title} // Tooltip nativo ao passar o mouse
-                >
-                  {/* Assumindo que badge.icon é um componente Phosphor */}
-                  <badge.icon weight="fill" className="mini-badge-icon" />
-                </div>
-              ))}
+              {post.badges.slice(0, 3).map((badge, index) => {
+                const uniqueId = `post-header-${index}`;
+                return (
+                  <BadgeWithTooltip 
+                    key={uniqueId} 
+                    badge={badge}
+                    isOpen={activeTooltipId === uniqueId}
+                    onToggle={() => toggleTooltip(uniqueId)}
+                    onClose={() => setActiveTooltipId(null)}
+                  />
+                );
+              })}
+              
+              {post.badges.length > 3 && (
+                 <span className="more-badges-indicator">+{post.badges.length - 3}</span>
+              )}
             </div>
           )}
 
           <span className="post-dot">•</span>
           <span className="post-time">{post.time}</span>
+
+          <button 
+            type="button" 
+            className="post-report-btn" 
+            title="Denunciar publicação"
+            onClick={handleReport}
+          >
+            <FlagIcon size={16} weight="regular" />
+          </button>
         </div>
 
         <p className="post-content">{post.content}</p>
 
-        {/* AÇÕES DO POST */}
         <div className="post-actions">
           <div className="post-actions-left">
             <button 
@@ -110,7 +139,6 @@ export function PostItem({
           </button>
         </div>
 
-        {/* LISTA DE COMENTÁRIOS */}
         {post.showComments && post.commentsList.length > 0 && (
           <div className="comments-list-container">
             {post.commentsList.map((comment) => (
@@ -128,23 +156,35 @@ export function PostItem({
                   <div className="comment-header">
                     <span className="comment-author">{comment.author}</span>
                     
-                    {/* Badges nos Comentários também (Opcional, mas recomendado) */}
                     {comment.badges && comment.badges.length > 0 && (
                       <div className="post-author-badges">
-                        {comment.badges.map((badge, index) => (
-                          <div 
-                            key={index} 
-                            className="mini-badge"
-                            style={{ '--badge-color': badge.color } as React.CSSProperties}
-                          >
-                            <badge.icon weight="fill" className="mini-badge-icon" />
-                          </div>
-                        ))}
+                        {comment.badges.slice(0, 3).map((badge, index) => {
+                          const uniqueId = `comment-${comment.id}-badge-${index}`;
+                          return (
+                            <BadgeWithTooltip 
+                              key={uniqueId} 
+                              badge={badge}
+                              isOpen={activeTooltipId === uniqueId}
+                              onToggle={() => toggleTooltip(uniqueId)}
+                              onClose={() => setActiveTooltipId(null)}
+                            />
+                          );
+                        })}
                       </div>
                     )}
 
                     <span className="post-dot">•</span>
                     <span className="comment-time">{comment.time}</span>
+
+                    <button 
+                      type="button" 
+                      className="post-report-btn" 
+                      title="Denunciar comentário"
+                      onClick={() => handleReportComment(comment.id)}
+                    >
+                      <FlagIcon size={14} weight="regular" />
+                    </button>
+
                   </div>
                   
                   <p className="comment-text">{comment.content}</p>
@@ -166,7 +206,6 @@ export function PostItem({
           </div>
         )}
 
-        {/* INPUT DE RESPOSTA */}
         {post.isReplying && (
           <div className="comment-section">
              <div className="comment-input-wrapper">

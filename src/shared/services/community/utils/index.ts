@@ -42,7 +42,8 @@ export const mapBadges = (badgeIds: string[] | null): Badge[] => {
       return {
         icon: achievement.icon,
         color: getBadgeColor(achievement.tier),
-        title: achievement.title
+        title: achievement.title,
+        description: achievement.description
       };
     })
     .filter((b): b is Badge => b !== null);
