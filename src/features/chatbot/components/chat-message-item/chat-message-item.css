@@ -40,7 +40,6 @@
   padding: 0.75rem;
   border-radius: 0.625rem;
   font-size: 0.85rem;
-  white-space: pre-wrap;       
   word-break: break-word;     
   overflow-wrap: break-word;
 }
@@ -64,4 +63,28 @@
 .chat-bot-icon img {
   width: 2.25rem;
   height: 2.25rem;
+}
+
+.chat-markdown {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.chat-markdown p {
+  margin: 0 0 0.5rem 0;
+  line-height: 1.5;
+}
+
+.chat-markdown ul {
+  padding-left: 1.125rem;
+  margin: 0.5rem 0;
+}
+
+.chat-markdown li {
+  margin-bottom: 0.375rem;
+}
+
+.chat-markdown strong {
+  font-weight: 600;
 }

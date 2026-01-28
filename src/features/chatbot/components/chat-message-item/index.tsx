@@ -1,5 +1,7 @@
 import tiabeteLogo from "@assets/tiabetelogorender.png";
 import type { ChatMessageItemProps } from "./@types";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import './chat-message-item.css';
 
@@ -14,9 +16,17 @@ export const ChatMessageItem = ({ text, isBot }: Readonly<ChatMessageItemProps>)
 
       <div className="chat-bubble-group">
         <div className="chat-bubble">
-          <p>{text}</p>
+          {isBot ? (
+            <div className="chat-markdown">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {text}
+              </ReactMarkdown>
+            </div>
+          ) : (
+            <p>{text}</p>
+          )}
         </div>
       </div>
     </div>
   );
-}
+};
