@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ArrowBendUpRightIcon, HeartIcon, NewspaperIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { 
+  ArrowBendUpRightIcon, 
+  HeartIcon, 
+  NewspaperIcon, 
+  PaperPlaneRightIcon,
+  UserIcon 
+} from "@phosphor-icons/react";
 import type { PostItemProps } from "./@types";
 
 import "./post-item.css";
@@ -29,7 +35,13 @@ export function PostItem({
 
   return (
     <article className="post">
-      <img src={post.avatar} alt={post.author} className="post-avatar" />
+      {post.avatar ? (
+        <img src={post.avatar} alt={post.author} className="post-avatar" />
+      ) : (
+        <div className="post-avatar-fallback">
+          <UserIcon size={24} weight="duotone" className="avatar-fallback-icon" />
+        </div>
+      )}
 
       <div className="post-body">
         <div className="post-header">
@@ -73,7 +85,14 @@ export function PostItem({
           <div className="comments-list-container">
             {post.commentsList.map((comment) => (
               <div key={comment.id} className="comment-item">
-                <img src={comment.avatar} alt={comment.author} className="comment-avatar"/>
+                
+                {comment.avatar ? (
+                  <img src={comment.avatar} alt={comment.author} className="comment-avatar"/>
+                ) : (
+                  <div className="comment-avatar-fallback">
+                    <UserIcon size={20} weight="duotone" className="avatar-fallback-icon" />
+                  </div>
+                )}
                 
                 <div className="comment-body">
                   <div className="comment-header">

@@ -22,7 +22,11 @@ export const ProfileGeneralAvatar = ({ onFileSelect }: ProfileGeneralProps) => {
                         className="profile-general-avatar-image"
                     />
                     ) : (
-                    <UserIcon size={56} weight="duotone" className="profile-general-avatar-icon" />
+                    <UserIcon 
+                        size={86} 
+                        weight="duotone" 
+                        className="profile-general-avatar-icon" 
+                    />
                 )}
             </div>
 
@@ -31,7 +35,7 @@ export const ProfileGeneralAvatar = ({ onFileSelect }: ProfileGeneralProps) => {
                 className="profile-general-avatar-button"
                 onClick={openFilePicker}
             >
-                <CameraIcon size={16} weight="bold" />
+                <CameraIcon size={18} weight="bold" />
             </button>
 
             <input
