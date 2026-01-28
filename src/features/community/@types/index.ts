@@ -1,3 +1,11 @@
+import type { IconProps } from "@phosphor-icons/react";
+
+export interface Badge {
+  icon: React.ComponentType<IconProps>;
+  color: string;
+  title: string;
+}
+
 export interface Post {
   id: string;
   author: string;
@@ -11,6 +19,7 @@ export interface Post {
   isReplying: boolean;
   showComments: boolean; 
   commentsList: Comment[];
+  badges?: Badge[];
 }
 
 export interface Comment {
@@ -21,4 +30,5 @@ export interface Comment {
   time: string;
   likes: number;
   isLiked: boolean;
+  badges?: Badge[];
 }

@@ -59,8 +59,34 @@
 .post-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.375rem;
   margin-bottom: 0.25rem;
+}
+
+.post-author-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.125rem;
+}
+
+.mini-badge {
+  width: 1.125rem; 
+  height: 1.125rem;
+  border-radius: 50%;
+  background-color: white;
+  border: 1.5px solid var(--badge-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--badge-color);
+  flex-shrink: 0;
+}
+
+.mini-badge-icon {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 .post-author {
@@ -72,6 +98,7 @@
 .post-dot {
   color: #9CA3AF;
   font-size: 0.75rem;
+  margin-left: 0.125rem;
 }
 
 .post-time {

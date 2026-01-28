@@ -22,6 +22,7 @@ import { SupportLocationPage } from "@features/support-locations/support-locatio
 import { CommunityPage } from "@features/community/community-page";
 import { RecordsPage } from "@features/records/records-page";
 import { ConfigSupportNetworkPage } from "@features/config/support-network/support-network-page";
+import { AchievementsPage } from "@features/community/components/achievements/achievements-page";
 
 export const routes = [
     {
@@ -107,6 +108,11 @@ export const routes = [
     {
         path: '/profile',
         element: <ProfilePage />,
+        protected: true,
+    },
+    {
+        path: '/profile/achievements',
+        element: <AchievementsPage />,
         protected: true,
     },
     {

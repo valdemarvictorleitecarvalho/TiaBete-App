@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { 
   ArrowBendUpRightIcon, 
   HeartIcon, 
@@ -20,12 +20,19 @@ export function PostItem({
 }: Readonly<PostItemProps>) {
   
   const [commentText, setCommentText] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleAutoResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const target = e.target;
-    target.style.height = 'auto';
-    target.style.height = `${target.scrollHeight}px`;
-  };
+  // Hook para auto-resize e reset do input (da nossa conversa anterior)
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    if (commentText.trim() === "") {
+      textarea.style.height = "1.563rem";
+    } else {
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [commentText]);
 
   const handleSend = () => {
     if (!commentText.trim()) return;
@@ -35,6 +42,7 @@ export function PostItem({
 
   return (
     <article className="post">
+      {/* Avatar do Usuário */}
       {post.avatar ? (
         <img src={post.avatar} alt={post.author} className="post-avatar" />
       ) : (
@@ -44,14 +52,35 @@ export function PostItem({
       )}
 
       <div className="post-body">
+        
+        {/* HEADER DO POST COM BADGES */}
         <div className="post-header">
           <span className="post-author">{post.author}</span>
+
+          {/* Renderização das Badges (Máximo 3) */}
+          {post.badges && post.badges.length > 0 && (
+            <div className="post-author-badges">
+              {post.badges.map((badge, index) => (
+                <div 
+                  key={index} 
+                  className="mini-badge"
+                  style={{ '--badge-color': badge.color } as React.CSSProperties}
+                  title={badge.title} // Tooltip nativo ao passar o mouse
+                >
+                  {/* Assumindo que badge.icon é um componente Phosphor */}
+                  <badge.icon weight="fill" className="mini-badge-icon" />
+                </div>
+              ))}
+            </div>
+          )}
+
           <span className="post-dot">•</span>
           <span className="post-time">{post.time}</span>
         </div>
 
         <p className="post-content">{post.content}</p>
 
+        {/* AÇÕES DO POST */}
         <div className="post-actions">
           <div className="post-actions-left">
             <button 
@@ -81,6 +110,7 @@ export function PostItem({
           </button>
         </div>
 
+        {/* LISTA DE COMENTÁRIOS */}
         {post.showComments && post.commentsList.length > 0 && (
           <div className="comments-list-container">
             {post.commentsList.map((comment) => (
@@ -97,6 +127,22 @@ export function PostItem({
                 <div className="comment-body">
                   <div className="comment-header">
                     <span className="comment-author">{comment.author}</span>
+                    
+                    {/* Badges nos Comentários também (Opcional, mas recomendado) */}
+                    {comment.badges && comment.badges.length > 0 && (
+                      <div className="post-author-badges">
+                        {comment.badges.map((badge, index) => (
+                          <div 
+                            key={index} 
+                            className="mini-badge"
+                            style={{ '--badge-color': badge.color } as React.CSSProperties}
+                          >
+                            <badge.icon weight="fill" className="mini-badge-icon" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <span className="post-dot">•</span>
                     <span className="comment-time">{comment.time}</span>
                   </div>
@@ -120,16 +166,17 @@ export function PostItem({
           </div>
         )}
 
+        {/* INPUT DE RESPOSTA */}
         {post.isReplying && (
           <div className="comment-section">
              <div className="comment-input-wrapper">
                 <textarea 
+                  ref={textareaRef}
                   placeholder="Escreva sua resposta..." 
                   autoFocus
                   rows={1} 
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  onInput={handleAutoResize}
                 />
                 
                 <button 

@@ -1,4 +1,8 @@
-import { LinkIcon, TargetIcon, BasketIcon, UserCircleGearIcon, TestTubeIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import { LinkIcon, TargetIcon, BasketIcon, UserCircleGearIcon, TestTubeIcon, ShareNetworkIcon, TrophyIcon } from "@phosphor-icons/react";
+
+export const menuCommunityItems = [
+  { label: "Minhas Conquistas", path: "/profile/achievements", icon: TrophyIcon }, 
+];
 
 export const menuMyHealthItems = [
   { icon: LinkIcon, label: "Conexão do Sensor", path: "/config/sensor" },
