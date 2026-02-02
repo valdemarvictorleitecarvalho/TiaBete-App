@@ -1,0 +1,20 @@
+export const postPrompts = [
+  "Qual foi sua glicemia ao acordar hoje?",
+  "O que você comeu no almoço?",
+  "Alguma dica para lidar com hipo?",
+  "Uma conquista da semana...",
+  "Como você lida com doces?",
+  "Alguém acordou na madrugada hoje?",
+  "Dica de receita low-carb rápida?",
+  "Como foi seu exercício hoje?",
+  "Qual sua meta para amanhã?",
+  "O que te motivou hoje?",
+  "Dúvida sobre contagem de carboidratos...",
+  "Um desabafo do dia...",
+  "Como explicar diabetes para amigos?",
+  "Sua fruta preferida com baixo índice glicêmico?",
+  "Como está seu humor hoje?",
+  "Dica para medir glicemia sem dor?",
+  "Hoje eu venci a preguiça e...",
+  "Meu lanche da tarde foi..."
+];

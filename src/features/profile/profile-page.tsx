@@ -1,4 +1,4 @@
-import { menuMyHealthItems, menuPreferencesItems } from "./@constants";
+import { menuCommunityItems, menuMyHealthItems, menuPreferencesItems } from "./@constants";
 import { LogoutButton } from "./components/logout-button";
 import { ProfileUser } from "./components/profile-user";
 import { ProfileMenuSection } from "./components/profile-menu-section";
@@ -16,6 +16,13 @@ export const ProfilePage = () => {
       </div>
 
       <main className="profile-content">
+        <div className="profile-community">
+          <ProfileMenuSection
+            title="Comunidade"
+            items={menuCommunityItems}
+          />
+        </div>
+
         <ProfileMenuSection
           title="Minha Saúde"
           items={menuMyHealthItems}

@@ -29,7 +29,7 @@ export const ConfigInsulinRatioPage = () => {
                 <div className="config-insulin-ratio-content">
                     <h1 className="config-insulin-ratio-title">Relação Insulina/Carboidrato</h1>
                     <p className="config-insulin-ratio-description">
-                        Insira sua Razão I:C prescrita pelo médico. Ela define quantos gramas de carboidrato são cobertos por 1 unidade de insulina
+                        Configure o valor que seu médico passou: quantos gramas de carboidrato <strong>1 unidade</strong> de insulina consegue cobrir?
                     </p>
 
                     <InsulinRatioGeneralForm

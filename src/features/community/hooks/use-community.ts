@@ -13,6 +13,8 @@ export function useCommunity() {
   const fetchPosts = async () => {
     if (!user) return;
 
+    setPosts([]);
+
     try {
       setLoading(true);
 

@@ -34,7 +34,7 @@ export const ConfigSensorPage = () => {
           <h1 className="config-sensor-title">Conectar Sensor</h1>
 
           <p className="config-sensor-description">
-            Insira suas credenciais do LibreLinkUp para sincronização automática
+            Entre com sua conta do LibreLinkUp para que o app receba sua glicemia automaticamente, sem precisar digitar
           </p>
 
           <SensorGeneralForm value={value} onChange={setValue} />

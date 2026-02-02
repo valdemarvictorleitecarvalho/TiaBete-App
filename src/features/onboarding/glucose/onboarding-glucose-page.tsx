@@ -21,7 +21,9 @@ export const OnBoardingGlucosePage = () => {
     
             <div className="onboarding-glucose-content">
                 <h1 className="onboarding-glucose-title">Glicemia</h1>
-                <p className="onboarding-glucose-description">Insira manualmente a sua glicemia no momento</p>
+                <p className="onboarding-glucose-description">
+                    Qual o valor da sua glicose agora? Digite o número que apareceu no seu aparelho
+                </p>
 
                 <GlucoseGeneralForm value={formData} onChange={setFormData} />
             </div>

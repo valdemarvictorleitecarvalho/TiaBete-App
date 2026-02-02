@@ -21,7 +21,9 @@ export const OnBoardingGoalsPage = () => {
     
             <div className="onboarding-goals-content">
                 <h1 className="onboarding-goals-title">Definir Metas de Glicemia</h1>
-                <p className="onboarding-goals-description">Insira seu intervalo alvo para personalizar alertas e relatórios</p>
+                <p className="onboarding-goals-description">
+                    Defina os valores mínimo e máximo ideais para sua glicose. Assim, saberemos avisar se ela estiver alta ou baixa demais
+                </p>
 
                 <GoalsGeneralForm value={formData} onChange={setFormData} />
             </div>

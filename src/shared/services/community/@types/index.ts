@@ -8,6 +8,7 @@ export interface PostFeedDB {
   comments_count: number;
   is_liked_by_user: boolean;
   has_commented_by_user: boolean;
+  author_badges: string[] | null;
 }
 
 export interface CommentFeedDB {
@@ -18,4 +19,5 @@ export interface CommentFeedDB {
   created_at: string;
   likes_count: number;
   is_liked_by_user: boolean;
+  author_badges: string[] | null;
 }

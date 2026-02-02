@@ -1,25 +1,41 @@
-import { useState } from "react";
-import { ArrowBendUpRightIcon, HeartIcon, NewspaperIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { useState, useRef, useEffect } from "react";
+import { 
+  ArrowBendUpRightIcon, 
+  HeartIcon, 
+  NewspaperIcon, 
+  PaperPlaneRightIcon,
+  UserIcon,
+  FlagIcon 
+} from "@phosphor-icons/react";
 import type { PostItemProps } from "./@types";
+import { BadgeWithTooltip } from "../badge-with-tooltip";
 
 import "./post-item.css";
 
-export function PostItem({ 
+export const PostItem = ({ 
   post, 
   onLike, 
   onReplyToggle, 
   onShowCommentsToggle, 
   onAddComment,
   onCommentLike 
-}: Readonly<PostItemProps>) {
+}: Readonly<PostItemProps>) => {
   
   const [commentText, setCommentText] = useState("");
+  const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
+  
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleAutoResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const target = e.target;
-    target.style.height = 'auto';
-    target.style.height = `${target.scrollHeight}px`;
-  };
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    if (commentText.trim() === "") {
+      textarea.style.height = "1.563rem";
+    } else {
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [commentText]);
 
   const handleSend = () => {
     if (!commentText.trim()) return;
@@ -27,15 +43,69 @@ export function PostItem({
     setCommentText(""); 
   };
 
+  const toggleTooltip = (id: string) => {
+    if (activeTooltipId === id) {
+      setActiveTooltipId(null); 
+    } else {
+      setActiveTooltipId(id); 
+    }
+  };
+
+  const handleReport = () => {
+    console.log("Denunciar post:", post.id);
+  };
+
+  const handleReportComment = (commentId: string) => {
+    console.log("Denunciar comentário:", commentId);
+  };
+
   return (
     <article className="post">
-      <img src={post.avatar} alt={post.author} className="post-avatar" />
+      {post.avatar ? (
+        <img src={post.avatar} alt={post.author} className="post-avatar" />
+      ) : (
+        <div className="post-avatar-fallback">
+          <UserIcon size={24} weight="duotone" className="avatar-fallback-icon" />
+        </div>
+      )}
 
       <div className="post-body">
+        
         <div className="post-header">
           <span className="post-author">{post.author}</span>
+
+          {post.badges && post.badges.length > 0 && (
+            <div className="post-author-badges">
+              {post.badges.slice(0, 3).map((badge, index) => {
+                const uniqueId = `post-header-${index}`;
+                return (
+                  <BadgeWithTooltip 
+                    key={uniqueId} 
+                    badge={badge}
+                    isOpen={activeTooltipId === uniqueId}
+                    onToggle={() => toggleTooltip(uniqueId)}
+                    onClose={() => setActiveTooltipId(null)}
+                  />
+                );
+              })}
+              
+              {post.badges.length > 3 && (
+                 <span className="more-badges-indicator">+{post.badges.length - 3}</span>
+              )}
+            </div>
+          )}
+
           <span className="post-dot">•</span>
           <span className="post-time">{post.time}</span>
+
+          <button 
+            type="button" 
+            className="post-report-btn" 
+            title="Denunciar publicação"
+            onClick={handleReport}
+          >
+            <FlagIcon size={16} weight="regular" />
+          </button>
         </div>
 
         <p className="post-content">{post.content}</p>
@@ -73,13 +143,48 @@ export function PostItem({
           <div className="comments-list-container">
             {post.commentsList.map((comment) => (
               <div key={comment.id} className="comment-item">
-                <img src={comment.avatar} alt={comment.author} className="comment-avatar"/>
+                
+                {comment.avatar ? (
+                  <img src={comment.avatar} alt={comment.author} className="comment-avatar"/>
+                ) : (
+                  <div className="comment-avatar-fallback">
+                    <UserIcon size={20} weight="duotone" className="avatar-fallback-icon" />
+                  </div>
+                )}
                 
                 <div className="comment-body">
                   <div className="comment-header">
                     <span className="comment-author">{comment.author}</span>
+                    
+                    {comment.badges && comment.badges.length > 0 && (
+                      <div className="post-author-badges">
+                        {comment.badges.slice(0, 3).map((badge, index) => {
+                          const uniqueId = `comment-${comment.id}-badge-${index}`;
+                          return (
+                            <BadgeWithTooltip 
+                              key={uniqueId} 
+                              badge={badge}
+                              isOpen={activeTooltipId === uniqueId}
+                              onToggle={() => toggleTooltip(uniqueId)}
+                              onClose={() => setActiveTooltipId(null)}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+
                     <span className="post-dot">•</span>
                     <span className="comment-time">{comment.time}</span>
+
+                    <button 
+                      type="button" 
+                      className="post-report-btn" 
+                      title="Denunciar comentário"
+                      onClick={() => handleReportComment(comment.id)}
+                    >
+                      <FlagIcon size={14} weight="regular" />
+                    </button>
+
                   </div>
                   
                   <p className="comment-text">{comment.content}</p>
@@ -105,12 +210,12 @@ export function PostItem({
           <div className="comment-section">
              <div className="comment-input-wrapper">
                 <textarea 
+                  ref={textareaRef}
                   placeholder="Escreva sua resposta..." 
                   autoFocus
                   rows={1} 
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  onInput={handleAutoResize}
                 />
                 
                 <button 

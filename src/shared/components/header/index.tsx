@@ -42,11 +42,10 @@ export function Header({
               <img
                 src={displayAvatar}
                 alt="Avatar"
-                className="header-avatar-image"
               />
             ) : (
               <UserIcon
-                size={32}
+                size={32} 
                 weight="duotone"
                 className="header-avatar-icon"
               />

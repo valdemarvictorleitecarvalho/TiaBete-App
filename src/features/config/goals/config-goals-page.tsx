@@ -22,7 +22,9 @@ export const ConfigGoalsPage = () => {
             <div className="config-goals-container">
                 <div className="config-goals-content">
                     <h1 className="config-goals-title">Definir Metas de Glicemia</h1>
-                    <p className="config-goals-description">Insira seu intervalo alvo para personalizar alertas e relatórios</p>
+                    <p className="config-goals-description">
+                        Defina os valores mínimo e máximo ideais para sua glicose. Assim, saberemos avisar se ela estiver alta ou baixa demais
+                    </p>
 
                     <GoalsGeneralForm value={value} onChange={setValue} />
                 </div>

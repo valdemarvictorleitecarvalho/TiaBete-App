@@ -1,7 +1,7 @@
 
 import type { Post, Comment } from "@features/community/@types";
 import { supabase } from "../supabase";
-import { formatTime, getFirstName } from "./utils";
+import { formatTime, getFirstName, mapBadges } from "./utils";
 import type { CommentFeedDB, PostFeedDB } from "./@types";
 
 export const CommunityService = {
@@ -25,7 +25,8 @@ export const CommunityService = {
       hasCommented: p.has_commented_by_user, 
       isReplying: false,
       showComments: false,
-      commentsList: [] 
+      commentsList: [],
+      badges: mapBadges(p.author_badges)
     }));
   },
 
@@ -50,7 +51,8 @@ export const CommunityService = {
       hasCommented: p.has_commented_by_user,
       isReplying: false,
       showComments: false,
-      commentsList: []
+      commentsList: [],
+      badges: mapBadges(p.author_badges)
     }));
   },
 
@@ -70,7 +72,8 @@ export const CommunityService = {
       content: c.content,
       time: formatTime(c.created_at),
       likes: c.likes_count || 0,
-      isLiked: c.is_liked_by_user
+      isLiked: c.is_liked_by_user,
+      badges: mapBadges(c.author_badges)
     }));
   },
 

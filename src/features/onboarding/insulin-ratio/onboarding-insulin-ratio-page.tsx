@@ -37,7 +37,7 @@ export const OnBoardingInsulinRatioPage = () => {
         </h1>
 
         <p className="onboarding-insulin-ratio-description">
-          Insira sua Razão I:C prescrita pelo médico
+          Configure o valor que seu médico passou: quantos gramas de carboidrato <strong>1 unidade</strong> de insulina consegue cobrir?
         </p>
 
         <InsulinRatioGeneralForm

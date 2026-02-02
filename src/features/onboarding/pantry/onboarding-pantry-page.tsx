@@ -21,7 +21,9 @@ export const OnBoardingPantryPage = () => {
 
             <div className="onboarding-pantry-content">
                 <h1 className="onboarding-pantry-title">Despensa Inteligente</h1>
-                <p className="onboarding-pantry-description">Marque os itens que você costumar ter em casa para receber sugestões de receitas</p>
+                <p className="onboarding-pantry-description">
+                    Marque os alimentos que você costuma ter em casa. Vamos usar isso para sugerir receitas práticas para o seu dia a dia
+                </p>
 
                 <PantryGeneralForm value={items} onToggle={toggleItem} />
             </div>

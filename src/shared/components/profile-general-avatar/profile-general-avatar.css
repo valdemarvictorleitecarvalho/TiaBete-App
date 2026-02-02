@@ -1,13 +1,15 @@
 .profile-general-avatar-wrapper {
   position: relative;
   margin-bottom: 2rem;
+  display: inline-block; 
 }
 
 .profile-general-avatar {
   width: 6.75rem;
   height: 6.75rem;
   border-radius: 50%;
-  background: #eee;
+  background: #FFFFFF;           
+  border: 0.25rem solid #00AEEF; 
   display: flex;
   align-items: center;
   justify-content: center;
@@ -27,10 +29,10 @@
 .profile-general-avatar-button {
   position: absolute;
   bottom: 0;
-  right: 0;
+  right: 0; 
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 62.4375rem;
+  border-radius: 50%;
   border: none;
   background: #02A0DB;
   color: white;
@@ -38,4 +40,5 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  z-index: 2; 
 }

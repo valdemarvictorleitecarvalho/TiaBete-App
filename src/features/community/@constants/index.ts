@@ -10,7 +10,7 @@ export const mockAds = [
       price: "57,99",
       phone: "(83) 99763-2020",
       image: medicineAd,
-      gradient: "linear-gradient(90deg, #02a0db, #0294c9)",
+      gradient: "linear-gradient(135deg, #093952 0%, #062335 100%)",
     },
     {
       id: "2",
@@ -25,80 +25,67 @@ export const mockAds = [
 
 export const COMMUNITY_GUIDE_DATA: HelpSection[] = [
   {
-    title: "O que é o Espaço Comunitário?",
+    title: "Bem-vindo à Comunidade",
     items: [
       {
-        label: "Comunidade",
-        desc: "Este espaço permite que você compartilhe experiências, faça perguntas e interaja com outros membros da comunidade de forma segura e acolhedora."
+        label: "O que é este espaço?",
+        desc: "Um lugar seguro para você não se sentir sozinho. Aqui trocamos experiências, tiramos dúvidas e damos força uns aos outros."
       },
       {
-        label: "Objetivo",
-        desc: "Promover troca de apoio, aprendizado coletivo e engajamento entre os usuários, fortalecendo o cuidado em conjunto."
+        label: "Respeito e Apoio",
+        desc: "Este é um ambiente de acolhimento. Lembre-se sempre de ser gentil e respeitar a jornada de cada um."
       }
     ]
   },
   {
-    title: "Publicações",
+    title: "Destaques e Locais de Apoio", 
     items: [
       {
-        label: "Criar novo tópico",
-        desc: "Use o botão '+' no canto da tela para criar um novo tópico. Você pode compartilhar uma mensagem, experiência ou dúvida com a comunidade."
+        label: "Card 'Locais de Apoio'",
+        desc: "No topo da tela, o primeiro card azul serve para encontrar ajuda. Toque nele para ver o mapa com farmácias e redes de apoio próximas a você."
       },
       {
-        label: "Feed de tópicos",
-        desc: "Os tópicos são exibidos em ordem do mais recente para o mais antigo. Ao abrir a tela, você visualiza todos os tópicos da comunidade."
+        label: "Navegar nos Destaques",
+        desc: "O carrossel muda automaticamente, mas você pode deslizar o dedo para o lado para ver ofertas de parceiros e novidades."
       }
     ]
   },
   {
-    title: "Interações",
+    title: "Como interagir",
     items: [
       {
-        label: "Curtir tópico",
-        desc: "Ao tocar no coração de curtida, você demonstra apoio ao autor do tópico. A curtida é registrada imediatamente."
+        label: "Curtir (Coração)",
+        desc: "Viu algo legal ou quer mandar apoio? Toque no coração. É um jeito rápido de dizer 'estou com você'."
       },
       {
-        label: "Visualizar comentários",
-        desc: "Toque no ícone de jornal para expandir a conversa daquele tópico e visualizar as respostas de outros membros."
+        label: "Ler Comentários (Jornal)",
+        desc: "Toque no ícone de jornalzinho para abrir a conversa e ver o que as outras pessoas responderam sobre aquele assunto."
       },
       {
-        label: "Responder tópico ou comentário",
-        desc: "Ao responder, clicando na seta virada para a direita, sua mensagem aparece logo abaixo do tópico, contribuindo para a discussão e interação."
+        label: "Responder (Seta)",
+        desc: "Quer participar da conversa? Toque na seta para escrever sua resposta ou opinião sobre a postagem."
       }
     ]
   },
   {
-    title: "Filtro de Conteúdo",
+    title: "Suas Publicações",
     items: [
       {
-        label: "Botão 'Meus posts'",
-        desc: "Ao clicar no ícone de lista de usuários, ao lado do botão de guia, o feed passa a mostrar apenas os tópicos criados por você."
+        label: "Criar Postagem (+)",
+        desc: "Use o botão azul com um '+' no canto inferior para contar como foi seu dia, pedir uma dica ou desabafar."
       },
       {
-        label: "Alternar visualização",
-        desc: "Ao clicar novamente no botão de filtro, o feed retorna para a visualização com todos os tópicos da comunidade."
+        label: "Ver apenas meus posts",
+        desc: "Quer achar algo que você escreveu? Toque no ícone de lista no topo da tela. O feed mostrará apenas as suas publicações."
       }
     ]
   },
   {
-    title: "Anúncios em Destaque",
+    title: "Dicas de Segurança",
     items: [
       {
-        label: "Anúncios Parceiros",
-        desc: "Os anúncios exibidos no topo são parceiros da plataforma. Ao clicar em um anúncio, você será direcionado para a página de locais de apoio próximos, incluindo o do parceiro."
-      },
-    ]
-  },
-  {
-    title: "Dicas de Uso",
-    items: [
-      {
-        label: "Participe ativamente",
-        desc: "Curtir, comentar e criar tópicos ajuda a fortalecer a comunidade e torna o espaço mais rico para todos."
-      },
-      {
-        label: "Use o guia sempre que precisar",
-        desc: "O botão '?' está disponível nesta tela para explicar rapidamente cada funcionalidade do espaço comunitário."
+        label: "Dados Pessoais",
+        desc: "Evite compartilhar seu endereço exato ou telefone nas postagens públicas. Se precisar de ajuda médica urgente, procure um profissional."
       }
     ]
   }
