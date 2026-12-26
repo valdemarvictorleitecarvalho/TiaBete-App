@@ -21,7 +21,7 @@ All slices are delegated.
 - [ ] F6: support network: `contactsRepository` (in memory) and `notifyContact`
 - [ ] F7: onboarding: `requireUser` in the services, one hook for the save/load state
 - [ ] F8: libre-reader: split login, terms and reading into `libre-client.ts`
-- [ ] F9: chatbot: `ask_llm` and `stream_llm` share `build_messages(question, context=None)`, same prompts as today
+- [x] F9: chatbot: `ask_llm` and `stream_llm` share `build_messages(question, context=None)`, same prompts as today
 
 F1 and F2 run in this order. F3 to F9 touch different folders and can run in parallel.
 
