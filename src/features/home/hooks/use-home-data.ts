@@ -8,6 +8,10 @@ import { fetchCurrentGlucose } from "../services/fetch-current-glucose";
 import { homeCache } from "../services/home-cache";
 import type { Recipe } from "@shared/@types";
 
+/**
+ * Data of the Home screen. Shows the cache first; while the cached reading is fresh nothing
+ * is fetched, recipes included. `refresh` skips that cooldown.
+ */
 export function useHomeData() {
   const { user } = useAuth();
   // Runs before the states below read the cache.

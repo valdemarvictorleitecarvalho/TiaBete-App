@@ -2,6 +2,10 @@ import type { SupportLocation } from "@features/support-locations/@types";
 import { supabase } from "@shared/services/supabase";
 import { mapCategoryToType } from "./utils";
 
+/**
+ * Partners first, searching `name` and `address`. A query error is logged and returns an empty list,
+ * so the caller cannot tell it from no results.
+ */
 export async function getSupportLocations(query: string = ""): Promise<SupportLocation[]> {
   let builder = supabase
     .from("support_locations_ranked")

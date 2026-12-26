@@ -18,6 +18,7 @@ export function useOnboardingInsulinRatio() {
     });
   };
 
+  /** Returns false, with `error` set, instead of throwing. */
   const submit = async () => {
     setError(null);
 

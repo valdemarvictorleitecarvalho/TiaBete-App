@@ -2,6 +2,10 @@ import { useState, useEffect } from "react";
 import { savePantry, getMyPantry } from "@shared/services/onboarding/pantry/pantry.service";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Edits the pantry; saving replaces the whole stored list. If loading fails, saving is blocked so
+ * the empty form cannot erase it.
+ */
 export const useConfigPantry = () => {
   const navigate = useNavigate();
 

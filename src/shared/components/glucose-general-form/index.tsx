@@ -5,6 +5,7 @@ import type { GlucoseGeneralFormProps } from "./@types";
 
 import './glucose-general-form.css';
 
+/** Glucose input in mg/dL. Negative values are ignored; each change stamps `measuredAt` with now. */
 export const GlucoseGeneralForm = ({
   value,
   onChange,

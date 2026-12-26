@@ -2,6 +2,11 @@ import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveSensorDTO } from "./@types";
 
+/**
+ * Stores the LibreLinkUp credentials through the `libre-reader` Edge Function.
+ *
+ * @throws when unauthenticated or when the function fails.
+ */
 export async function saveSensor(data: SaveSensorDTO) {
   await requireUser();
 
@@ -14,6 +19,7 @@ export async function saveSensor(data: SaveSensorDTO) {
 }
 
 
+/** Email of the linked LibreLinkUp account, or `null`. The password is never returned. */
 export async function getMySensor() {
   const { data, error } = await supabase
     .from("user_sensor")

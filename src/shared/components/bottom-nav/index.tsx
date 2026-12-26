@@ -3,6 +3,7 @@ import { navItems } from "./@constants";
 
 import "./bottom-nav.css";
 
+/** Main navigation. The active item requires an exact path match. */
 export function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();

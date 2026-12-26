@@ -4,8 +4,13 @@ import type { HelpModalProps } from "./@types";
 
 import "./help-modal.css";
 
+/** Milliseconds to wait for the closing animation before calling `onClose`. */
 const ANIMATION_DURATION = 300;
 
+/**
+ * Help sheet. `onClose` runs only after the closing animation.
+ * Section titles and item labels are used as React keys, so they must be unique.
+ */
 export const HelpModal = ({
   isOpen,
   onClose,

@@ -4,6 +4,7 @@ import { supabase } from '@shared/services/supabase';
 import { AuthContext } from './auth-context';
 import { uploadImageForUser } from './utils';
 
+/** Holds the Supabase session for the app and exposes it through `AuthContext`. */
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);

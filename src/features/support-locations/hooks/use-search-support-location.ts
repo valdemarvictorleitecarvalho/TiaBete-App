@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SupportLocation } from "../@types";
 import { getSupportLocations } from "@features/support-locations/services/support-location.service";
 
+/** Search as you type, debounced by 500 ms. */
 export function useSearchSupportLocation() {
   const [searchQuery, setSearchQuery] = useState("");
   const [locations, setLocations] = useState<SupportLocation[]>([]);

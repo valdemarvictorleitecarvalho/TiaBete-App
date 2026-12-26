@@ -1,5 +1,9 @@
 export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Whether a partial answer can be rendered without showing half-written Markdown: an open code fence,
+ * link, bold or HTML tag. A heuristic based on counting markers, not a parser.
+ */
 export const isSafeMDToChatRender = (text: string): boolean => {
   const backticks = (text.match(/```/g) || []).length
   if (backticks % 2 !== 0) return false

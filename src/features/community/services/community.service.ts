@@ -23,6 +23,10 @@ function toPost(p: PostFeedDB): Post {
   };
 }
 
+/**
+ * Feed, comments and likes. Reads go through the `posts_feed` and `comments_feed` views; row level security
+ * lets any member read and only the owner create or remove their rows. Every method throws the Supabase error.
+ */
 export const CommunityService = {
   async getPosts(): Promise<Post[]> {
     const { data, error } = await supabase
@@ -78,6 +82,7 @@ export const CommunityService = {
     if (error) throw error;
   },
 
+  /** @param isCurrentlyLiked state before the tap: true removes the like, false adds it. */
   async toggleLikePost(postId: string, userId: string, isCurrentlyLiked: boolean) {
     const { error } = isCurrentlyLiked
       ? await supabase.from('post_likes').delete().match({ post_id: postId, user_id: userId })
@@ -92,6 +97,7 @@ export const CommunityService = {
     if (error) throw error;
   },
 
+  /** @param isCurrentlyLiked state before the tap: true removes the like, false adds it. */
   async toggleLikeComment(commentId: string, userId: string, isCurrentlyLiked: boolean) {
     const { error } = isCurrentlyLiked
       ? await supabase.from('comment_likes').delete().match({ comment_id: commentId, user_id: userId })

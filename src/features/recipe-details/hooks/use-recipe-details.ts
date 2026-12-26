@@ -5,6 +5,10 @@ import type { Recipe } from "@shared/@types";
 const recipeCacheKey = (id: string) =>
   `@tiabete:recipe_details:${id}`;
 
+/**
+ * A recipe from localStorage or, failing that, from the database, then cached without expiry.
+ * `loading` stays true while there is no recipe, including after a failure or a miss.
+ */
 export function useRecipeDetails(id?: string) {
   const [recipe, setRecipe] = useState<Recipe | null>(() => {
     if (!id) return null;

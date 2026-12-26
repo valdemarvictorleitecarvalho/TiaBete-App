@@ -1,3 +1,4 @@
+/** Selectable items. The ids are stored in the database and used to match recipes. */
 export const pantryItems = [
   { id: "arroz", label: "Arroz", emoji: "🍚" },
   { id: "feijao", label: "Feijão", emoji: "🫘" },

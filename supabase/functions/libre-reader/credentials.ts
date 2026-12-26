@@ -20,9 +20,10 @@ const fromBase64 = (text: string) => Uint8Array.from(atob(text), (char) => char.
 const importKey = (key: string) =>
   crypto.subtle.importKey("raw", fromBase64(key), "AES-GCM", false, ["encrypt", "decrypt"]);
 
-// The user id is authenticated together with the text, so a row copied to another account cannot be decrypted.
+/** The user id is authenticated together with the text, so a row copied to another account cannot be decrypted. */
 const params = (iv: Uint8Array<ArrayBuffer>, userId: string) => ({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(userId) });
 
+/** AES-GCM with a random IV. `key` is base64; the result is "iv.ciphertext", both base64. */
 async function encrypt(text: string, userId: string, key: string) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt(params(iv, userId), await importKey(key), new TextEncoder().encode(text));
@@ -51,6 +52,11 @@ async function currentUserId(authorization: string): Promise<string> {
   return user.id;
 }
 
+/**
+ * Creates or replaces the sensor account of the caller.
+ *
+ * @throws on a missing environment variable, an unauthenticated caller or a rejected write.
+ */
 export async function saveCredentials(authorization: string, email: string, password: string) {
   const userId = await currentUserId(authorization);
   const row = { user_id: userId, email, password_encrypted: await encrypt(password, userId, env().key) };
@@ -61,6 +67,11 @@ export async function saveCredentials(authorization: string, email: string, pass
   });
 }
 
+/**
+ * Returns the decrypted password: use it only inside the function and never send it in a response.
+ *
+ * @throws if the caller has no sensor registered or the row cannot be decrypted.
+ */
 export async function loadCredentials(authorization: string) {
   const userId = await currentUserId(authorization);
   const response = await request(`/rest/v1/user_sensor?select=email,password_encrypted&user_id=eq.${userId}`, authorization);

@@ -11,6 +11,10 @@ type Query = { period: RecordPeriod; specificDate: Date };
 /** `records` is null when they could not be read. */
 type Answer = { query: Query; records: Records | null };
 
+/**
+ * Records of the chosen period, with the stats and chart points derived from them.
+ * Starts on today. While `status` is "loading" or "error" the lists are empty.
+ */
 export const useRecordsData = () => {
   const [query, setQuery] = useState<Query>(() => ({ period: "1D", specificDate: new Date() }));
   const [answer, setAnswer] = useState<Answer | null>(null);

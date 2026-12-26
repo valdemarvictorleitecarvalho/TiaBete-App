@@ -7,6 +7,10 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+/**
+ * `{ action: "save", email, password }` stores the LibreLinkUp account; any other request returns the
+ * latest reading. Requires the caller's JWT. Every failure is answered with 400 and `{ error }`.
+ */
 Deno.serve(async (req) => {
   // Tratamento de Preflight request (CORS)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })

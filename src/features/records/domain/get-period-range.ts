@@ -7,7 +7,10 @@ const DAYS_BY_PERIOD: Record<RecordPeriod, number> = {
   "30D": 30,
 };
 
-/** The daily view follows the chosen day; the overviews always end today. */
+/**
+ * The daily view follows `specificDate`; the overviews always end on `now`'s day.
+ * Both ends are bounds of whole days in the device's time zone.
+ */
 export function getPeriodRange(period: RecordPeriod, specificDate: Date, now: Date): RecordRange {
   if (period === "1D") {
     return { start: startOfDay(specificDate), end: endOfDay(specificDate) };

@@ -1,5 +1,10 @@
 import { supabase } from "@shared/services/supabase";
 
+/**
+ * Asks the auth server for the current user, rather than trusting the stored session.
+ *
+ * @throws when there is no authenticated user.
+ */
 export async function requireUser() {
   const {
     data: { user },

@@ -3,9 +3,16 @@ import { supabase } from "@shared/services/supabase";
 import type { AchievementProgressDB } from "./@types";
 import { getAchievementCatalog } from "./achievement-catalog";
 
+/** How many achievements a user can choose to show. */
 export const MAX_EQUIPPED = 3;
 
-/** The database decides what is unlocked. The metadata only says which ones the user chose to show. */
+/**
+ * Catalog merged with the progress of the signed-in user. The database decides what is unlocked;
+ * the auth metadata, which the user can write, only says which ones they chose to show.
+ * Streaks and months are counted in the time zone of the browser.
+ *
+ * @throws if there is no user, the query fails or a catalog id has no progress row.
+ */
 export async function getAchievements(): Promise<Achievement[]> {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) throw userError ?? new Error("Usuário não autenticado");

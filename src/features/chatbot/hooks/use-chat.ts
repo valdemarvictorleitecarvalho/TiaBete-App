@@ -5,6 +5,11 @@ import { useAutoScroll } from "./use-auto-scroll";
 import { delay, isSafeMDToChatRender } from "../utils"; 
 import type { Message } from "../@types";
 
+/**
+ * Chat state, kept only in memory: the conversation is lost when the page unmounts.
+ * The server returns the whole answer at once; the "streaming" is a typing effect done on the client.
+ * A failed request becomes a bot message instead of an error for the caller.
+ */
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -45,6 +50,7 @@ export function useChat() {
       let currentIndex = 0;
       const baseChunkSize = 3; 
       
+      /** Limit of extra characters revealed at once while waiting for the Markdown to be renderable. */
       const MAX_BUFFER_LOOKAHEAD = 50; 
 
       while (currentIndex < fullAnswer.length) {

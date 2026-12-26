@@ -5,6 +5,10 @@ import type { RecipeIngredientRow, SmartRecipeRow } from "./@types";
 const toNullableNumber = (value: number | string | null) =>
   value === null ? null : Number(value);
 
+/**
+ * Recipes sharing at least one ingredient with the user's pantry, best match first.
+ * Never throws: a failure is logged and returns an empty list.
+ */
 export async function getSmartRecipes(): Promise<Recipe[]> {
   const { data, error } = await supabase.rpc("get_smart_recipes");
 
@@ -28,6 +32,10 @@ export async function getSmartRecipes(): Promise<Recipe[]> {
   }));
 }
 
+/**
+ * Recipe with its ingredients and preparation, or `null` if it is missing or the query fails.
+ * `matchPercentage` is not computed here and is always 0.
+ */
 export async function getRecipeDetails(
   id: string
 ): Promise<Recipe | null> {

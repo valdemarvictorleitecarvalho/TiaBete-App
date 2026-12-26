@@ -56,7 +56,11 @@ function toMeal({ id, eaten_at, meal_items }: MealRow): MealEntry {
   };
 }
 
-/** What the signed-in user recorded in the range. Row level security limits the rows to their own. */
+/**
+ * What the signed-in user recorded in the range, both ends included, oldest first.
+ * Row level security limits the rows to their own.
+ * Throws the API error if any of the three reads fails.
+ */
 export async function getRecords({ start, end }: RecordRange): Promise<Records> {
   const from = start.toISOString();
   const to = end.toISOString();

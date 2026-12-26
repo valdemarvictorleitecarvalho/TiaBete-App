@@ -3,6 +3,10 @@ import { useAuth } from "@shared/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
 import type { ProfileFormData } from "@features/onboarding/profile/hooks/use-onboarding-profile/@types";
 
+/**
+ * Edits name, birth date and avatar. The avatar is uploaded first, so it stays saved even if the
+ * metadata update then fails. `email` and `password` of the form are not saved.
+ */
 export const useConfigProfile = () => {
   const navigate = useNavigate();
   const { user, updateUserMetadata, updateUserAvatar } = useAuth();

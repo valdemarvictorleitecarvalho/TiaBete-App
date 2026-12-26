@@ -23,6 +23,12 @@ function columnOf(label: string): MealColumn {
   return column;
 }
 
+/**
+ * Parses grams of carbohydrate per insulin unit; accepts comma or dot.
+ * Empty or "0" means not informed (`null`).
+ *
+ * @throws on any other invalid input.
+ */
 function toGrams(text: string): number | null {
   const value = text.trim();
   if (value === "" || value === "0") return null;
@@ -56,6 +62,11 @@ function toColumns({ customByTime, ratios }: SaveInsulinRatioDTO) {
   return { custom_by_time: customByTime, ...columns };
 }
 
+/**
+ * Creates or replaces the user's insulin-to-carbohydrate ratio.
+ *
+ * @throws when unauthenticated, on an invalid ratio or unknown meal label, or when the write fails.
+ */
 export async function saveInsulinRatio(data: SaveInsulinRatioDTO) {
   const user = await requireUser();
   const columns = toColumns(data);
@@ -72,6 +83,7 @@ export async function saveInsulinRatio(data: SaveInsulinRatioDTO) {
   if (error) throw error;
 }
 
+/** The stored ratio in form shape (empty string = not informed), or `null` if never saved. */
 export async function getMyInsulinRatio(): Promise<SaveInsulinRatioDTO | null> {
   const { data, error } = await supabase
     .from("user_insulin_ratio")

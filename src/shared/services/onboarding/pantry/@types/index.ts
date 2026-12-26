@@ -4,5 +4,6 @@ export type PantryItem = {
 };
 
 export type SavePantryDTO = {
+  /** Pantry item ids, as in `pantryItems`. */
   items: string[];
 };

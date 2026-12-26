@@ -65,6 +65,11 @@ async function share(fileName: string, csv: string) {
   }
 }
 
+/**
+ * Writes the records as a `;`-separated CSV for pt-BR spreadsheets: a download on the web,
+ * the share sheet on native. Rows are grouped by kind; a meal's value is its carbs in grams.
+ * Throws if writing or sharing fails; dismissing the share sheet does not.
+ */
 export async function exportRecordCSV(records: ExportRecordCSVProps) {
   const csv = buildCsv(records);
   const fileName = `prontuario_${format(new Date(), "yyyy-MM-dd_HH-mm-ss")}.csv`;

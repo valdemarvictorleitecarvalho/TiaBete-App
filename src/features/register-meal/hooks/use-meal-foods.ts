@@ -4,6 +4,10 @@ import type { Food, AddedFood } from "../@types";
 import { searchFoods, saveMeal } from "@features/register-meal/services/register-meal.service";
 import { calculateTotals } from "../utils";
 
+/**
+ * State of the meal being built. A food is added with one unit of its first portion. Saving the meal
+ * navigates to the records.
+ */
 export function useMealFoods() {
   const navigate = useNavigate();
 
@@ -35,6 +39,7 @@ export function useMealFoods() {
     ]);
   };
 
+  /** `delta` counts steps of the selected portion. The amount never drops to zero or below. */
   const updateGrams = (id: string, delta: number) => {
     setAddedFoods(prev =>
       prev.map(food => {
@@ -52,6 +57,10 @@ export function useMealFoods() {
     );
   };
 
+  /**
+   * Selects the next portion. A unit portion resets the amount to one of it; a gram portion
+   * keeps the current weight.
+   */
   const cyclePortion = (id: string) => {
     setAddedFoods(prev =>
       prev.map(food => {

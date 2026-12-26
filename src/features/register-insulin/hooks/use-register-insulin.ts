@@ -3,6 +3,10 @@ import type { InsulinReason, InsulinType } from "@shared/services/register-insul
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Form state of an insulin dose. The dose is stamped with the time of confirmation and needs
+ * at least one unit. Success navigates to the records; failure sets `error`.
+ */
 export function useRegisterInsulin() {
   const navigate = useNavigate();
   

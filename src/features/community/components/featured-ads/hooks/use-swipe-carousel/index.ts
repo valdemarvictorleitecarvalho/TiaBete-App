@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { UseSwipeCarouselProps } from "./@types";
 
+/**
+ * Mouse and touch gestures of a carousel. A movement beyond `swipeThreshold` (px) is a swipe; a press
+ * that stays within 5 px and does not start on a button is a click. Autoplay calls `onSwipeLeft` every
+ * `interval` ms and pauses while pressed.
+ */
 export function useSwipeCarousel({
   onSwipeLeft,
   onSwipeRight,

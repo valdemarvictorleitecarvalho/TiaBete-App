@@ -4,6 +4,10 @@ import type { InsulinRatioByTime, SaveInsulinRatioDTO } from "@shared/services/o
 import { useNavigate } from "react-router-dom";
 import { InsulinRatioMeals } from "@shared/components/insulin-ratio-general-form/@constants";
 
+/**
+ * Edits the grams of carbohydrate covered by 1 unit of insulin, either a single value or one per meal.
+ * If loading fails, saving is blocked so the empty form cannot replace what is stored.
+ */
 export const useConfigInsulinRatio = () => {
   const navigate = useNavigate();
 

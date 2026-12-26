@@ -46,6 +46,10 @@ function averageDailyInsulin(doses: InsulinEntry[]): number | null {
   return Math.round((units / days.size) * 10) / 10;
 }
 
+/**
+ * Returns null only when nothing at all was recorded. Without glucose readings the glucose
+ * figures are null, and without doses `totalInsulinAvg` is null.
+ */
 export function calculateClinicalStats({ glucose, insulin, meals }: Records): ClinicalStats | null {
   if (!glucose.length && !insulin.length && !meals.length) return null;
 

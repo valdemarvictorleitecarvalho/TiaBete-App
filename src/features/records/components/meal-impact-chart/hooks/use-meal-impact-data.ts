@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import type { MealImpactChartProps } from "../@types"; 
 
+/**
+ * One chart point per exact instant, ascending. Meals and doses at the same instant are summed.
+ * Basal doses are left out.
+ */
 export function useMealImpactData({ glucoseData, insulinData, mealData }: MealImpactChartProps) {
   return useMemo(() => {
     const dataMap = new Map();

@@ -3,6 +3,10 @@ import { supabase } from "@shared/services/supabase";
 import type { FoodPortionRow, RegisterMealDTO } from "./@types";
 import { inferKind } from "@features/register-meal/utils";
 
+/**
+ * Foods whose name contains `query` (all when blank), ignoring case, with their portions.
+ * Never throws: on error it logs and returns an empty list.
+ */
 export async function searchFoods(query: string): Promise<Food[]> {
   let builder = supabase
     .from("foods")
@@ -52,6 +56,10 @@ export async function searchFoods(query: string): Promise<Food[]> {
   }));
 }
 
+/**
+ * Stores the meal with the portion and totals of each item as they are now.
+ * Throws when there is no signed-in user or the database call fails.
+ */
 export async function saveMeal(data: RegisterMealDTO) {
   const {
     data: { user },

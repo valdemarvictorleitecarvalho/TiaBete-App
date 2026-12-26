@@ -1,3 +1,4 @@
+/** Unknown tiers get a neutral grey. */
 export function getTierColor(tier: string): string {
   switch (tier) {
     case "IRON": return "#718096";

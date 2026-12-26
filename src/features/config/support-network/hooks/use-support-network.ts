@@ -6,6 +6,10 @@ import { notifyContact } from "../services/notify-contact";
 
 const LOAD_ERROR = "Não foi possível carregar os contatos";
 
+/**
+ * Emergency contacts of the signed-in user. Nothing is optimistic: the list only changes after the
+ * database confirms.
+ */
 export function useSupportNetwork() {
   const [contacts, setContacts] = useState<SupportContact[]>([]);
   const [loading, setLoading] = useState(true);

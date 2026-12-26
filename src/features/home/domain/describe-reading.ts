@@ -10,6 +10,10 @@ export function parseSensorTimestamp(value: unknown): string | undefined {
   return Number.isNaN(time) ? undefined : new Date(time).toISOString();
 }
 
+/**
+ * Origin and local time of a reading, for the card. `stale` is true when it is more than
+ * 15 minutes old or its time is unknown. `now` is in epoch milliseconds.
+ */
 export function describeReading({ source, measuredAt }: Pick<HomeGlucose, "source" | "measuredAt">, now: number) {
   const origin = source === "sensor" ? "Sensor" : "Informado por você";
   const time = measuredAt ? Date.parse(measuredAt) : Number.NaN;

@@ -3,6 +3,11 @@ import { useAuth } from "@shared/hooks/use-auth";
 import { CommunityService } from "@features/community/services/community.service";
 import type { Post, Comment } from "../@types";
 
+/**
+ * Feed state of the community page. Likes and new comments are optimistic: a failed post like reloads
+ * the feed, a failed comment like is flipped back, and a failed comment reloads the feed (the typed text is lost).
+ * Errors are only logged.
+ */
 export function useCommunity() {
   const { user } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -92,6 +97,7 @@ export function useCommunity() {
     }
   };
 
+  /** Comments are loaded the first time a post is expanded, not with the feed. */
   const toggleShowComments = async (postId: string) => {
     const post = posts.find(p => p.id === postId);
     if (!post) return;
@@ -118,6 +124,7 @@ export function useCommunity() {
     const fullName = user.user_metadata?.name || user.user_metadata?.full_name || "Você";
     const firstName = fullName.split(' ')[0];
 
+    /** Placeholder shown until the list is read again with the ids and dates of the database. */
     const tempComment: Comment = {
       id: Math.random().toString(),
       author: firstName, 

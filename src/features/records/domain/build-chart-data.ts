@@ -34,7 +34,11 @@ function buildDailyAverages(readings: GlucoseEntry[]): ChartDataPoint[] {
     .sort((a, b) => a.timestamp - b.timestamp);
 }
 
-/** One point per reading, except over 30 days, which shows one average per day. */
+/**
+ * One point per reading, except over 30 days, which shows one average per day and no
+ * insulin or carbs. Otherwise a point carries the first dose and the first meal near it,
+ * so the same event can appear on several readings.
+ */
 export function buildChartData(
   readings: GlucoseEntry[],
   insulin: InsulinEntry[],

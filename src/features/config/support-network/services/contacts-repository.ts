@@ -1,11 +1,14 @@
 import { supabase } from "@shared/services/supabase";
 import type { NewSupportContact, SupportContact } from "../@types";
 
-// Row level security limits every query to the contacts of the signed-in user,
-// and the owner column is filled by the database.
+/**
+ * Row level security limits every query to the contacts of the signed-in user,
+ * and the owner column is filled by the database.
+ */
 const table = () => supabase.from("support_contacts");
 const COLUMNS = "id, name, phone, address";
 
+/** Oldest first. Like the other functions here, throws the Supabase error. */
 export async function listContacts(): Promise<SupportContact[]> {
   const { data, error } = await table().select(COLUMNS).order("created_at");
   if (error) throw error;

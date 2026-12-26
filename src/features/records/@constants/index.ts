@@ -13,6 +13,10 @@ export const INSULIN_REASON_LABELS: Record<InsulinReason, string> = {
   other: "Outro",
 };
 
+/**
+ * Help text of the records screen. It describes the calculations to the user, so keep it
+ * in step with them.
+ */
 export const RECORDS_GUIDE_DATA: HelpSection[] = [
   {
     title: "O que é este prontuário?",

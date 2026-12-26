@@ -8,6 +8,7 @@ function isValidPhone(phone: string) {
   return /^\+?[\d() .-]+$/.test(phone) && digits >= 10 && digits <= 15;
 }
 
+/** Returns the message to show the user, or null when the contact can be saved. The address is optional. */
 export function findContactProblem({ name, phone }: NewSupportContact): string | null {
   if (!name.trim()) return "Informe o nome do contato";
   if (!isValidPhone(phone.trim())) return "Informe um telefone com DDD, ou com o código do país";

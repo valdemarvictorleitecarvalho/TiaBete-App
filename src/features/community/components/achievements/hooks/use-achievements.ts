@@ -5,6 +5,10 @@ import { getAchievements, MAX_EQUIPPED } from "@features/community/services/get-
 import { useAuth } from "@shared/hooks/use-auth";
 import { supabase } from "@shared/services/supabase";
 
+/**
+ * Achievements of the signed-in user and the choice of which to show (at most `MAX_EQUIPPED`).
+ * The choice is saved in the auth metadata, optimistically, and restored if the save fails.
+ */
 export function useAchievements() {
   const { user } = useAuth();
   const userId = user?.id;

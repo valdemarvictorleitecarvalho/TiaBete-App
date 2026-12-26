@@ -6,6 +6,7 @@ const { glucose: GLUCOSE_KEY, status: STATUS_KEY, fetchedAt: LAST_FETCH_KEY } = 
 const RECIPES_KEY = "@tiabete:smart_recipes";
 const OWNER_KEY = "@tiabete:cache_owner";
 
+/** Minimum interval in milliseconds between automatic glucose fetches. */
 const SENSOR_COOLDOWN = 1000 * 60 * 5;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -17,6 +18,7 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+/** Last data shown on Home, kept in localStorage so it survives reopening the app. */
 export const homeCache = {
   /**
    * The cache holds health data, so it is only reused by the account that wrote it.
@@ -41,6 +43,7 @@ export const homeCache = {
     return !!localStorage.getItem(GLUCOSE_KEY) && now - lastFetch < SENSOR_COOLDOWN;
   },
 
+  /** `fetchedAt` is in epoch milliseconds and starts the cooldown. */
   saveGlucose(glucose: HomeGlucose, status: GlucoseStatus, fetchedAt: number) {
     localStorage.setItem(GLUCOSE_KEY, JSON.stringify(glucose));
     localStorage.setItem(STATUS_KEY, status);

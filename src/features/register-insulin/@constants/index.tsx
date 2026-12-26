@@ -21,6 +21,7 @@ export const reasonOptions: { value: InsulinReason; label: string; icon: React.R
   { value: "other", label: "Outro", icon: <BandaidsIcon size={21} /> },
 ];
 
+/** Help text of this screen. It describes the form rules, so keep it in step with them. */
 export const INSULIN_GUIDE_DATA: HelpSection[] = [
   {
     title: "O que é este registro?",

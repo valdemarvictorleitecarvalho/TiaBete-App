@@ -17,6 +17,7 @@ const router = createBrowserRouter([
   },
 ]);
 
+/** Every route sits under `RootLayout`, so the onboarding redirect also sees unprotected paths. */
 export function Routes() {
   return <RouterProvider router={router} />;
 }

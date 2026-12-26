@@ -31,7 +31,10 @@ async function fetchManualGlucose(): Promise<HomeGlucose | null> {
   return { value: latest.value, source: "manual", measuredAt: latest.measured_at };
 }
 
-/** The sensor reading when there is one, otherwise the latest typed by the user. */
+/**
+ * The sensor reading when there is one, otherwise the latest typed by the user. The sensor
+ * wins without comparing times. Null when neither exists; throws if the manual read fails.
+ */
 export async function fetchCurrentGlucose(): Promise<HomeGlucose | null> {
   return (await fetchSensorGlucose()) ?? (await fetchManualGlucose());
 }

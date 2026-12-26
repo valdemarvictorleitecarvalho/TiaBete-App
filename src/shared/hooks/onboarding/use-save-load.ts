@@ -1,5 +1,9 @@
 import { useState } from "react";
 
+/**
+ * Adds `loading` and `error` state around a save and a load request.
+ * `save` and `load` still reject on failure, so the caller must catch.
+ */
 export function useSaveLoad<Data, Stored>(
   saveData: (data: Data) => Promise<void>,
   loadData: () => Promise<Stored>,

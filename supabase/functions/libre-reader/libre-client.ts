@@ -26,6 +26,10 @@ async function sha256(message: string) {
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Logs in, following the redirect to the region of the account (only to `https://*.libreview.io`).
+ * The result may still have status 4: pass it through `acceptTerms`.
+ */
 export async function login(email: string, password: string): Promise<Session> {
   // C# Logic: public static string baseUrl = "https://api.libreview.io";
   // Começamos neutro. Se o usuário passar região, usamos, senão vai pro global.
@@ -78,7 +82,7 @@ export async function login(email: string, password: string): Promise<Session> {
   return { baseUrl, loginData };
 }
 
-// LOOP 2: ACEITE DE TERMOS (STATUS 4)
+/** Completes every pending step LibreLinkUp reports as status 4, on behalf of the user and without asking them. */
 export async function acceptTerms({ baseUrl, loginData }: Session): Promise<Session> {
   // C#: while (userResponse != null && userResponse?.Status == 4)
   while (loginData && loginData.status === 4) {
@@ -109,6 +113,11 @@ export async function acceptTerms({ baseUrl, loginData }: Session): Promise<Sess
   return { baseUrl, loginData };
 }
 
+/**
+ * Last point of the graph of the first connection of the account.
+ *
+ * @throws if the login did not yield a token, there is no connection or there are no measurements.
+ */
 export async function readLatestMeasurement({ baseUrl, loginData }: Session) {
   // Verifica sucesso final do login
   const userToken = loginData.data?.authTicket?.token;

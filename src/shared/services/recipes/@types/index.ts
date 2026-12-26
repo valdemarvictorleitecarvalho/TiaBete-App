@@ -1,3 +1,4 @@
+/** Row returned by the `get_smart_recipes` RPC. */
 export type SmartRecipeRow = {
   id: string;
   title: string;
