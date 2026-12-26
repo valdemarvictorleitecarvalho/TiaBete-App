@@ -79,11 +79,10 @@ export const CommunityService = {
   },
 
   async toggleLikePost(postId: string, userId: string, isCurrentlyLiked: boolean) {
-    if (isCurrentlyLiked) {
-      await supabase.from('post_likes').delete().match({ post_id: postId, user_id: userId });
-    } else {
-      await supabase.from('post_likes').insert({ post_id: postId, user_id: userId });
-    }
+    const { error } = isCurrentlyLiked
+      ? await supabase.from('post_likes').delete().match({ post_id: postId, user_id: userId })
+      : await supabase.from('post_likes').insert({ post_id: postId, user_id: userId });
+    if (error) throw error;
   },
 
   async addComment(postId: string, content: string, userId: string) {
@@ -94,10 +93,9 @@ export const CommunityService = {
   },
 
   async toggleLikeComment(commentId: string, userId: string, isCurrentlyLiked: boolean) {
-    if (isCurrentlyLiked) {
-      await supabase.from('comment_likes').delete().match({ comment_id: commentId, user_id: userId });
-    } else {
-      await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId });
-    }
+    const { error } = isCurrentlyLiked
+      ? await supabase.from('comment_likes').delete().match({ comment_id: commentId, user_id: userId })
+      : await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId });
+    if (error) throw error;
   }
 };

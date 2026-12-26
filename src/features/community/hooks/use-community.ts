@@ -70,7 +70,7 @@ export function useCommunity() {
 
     const previousLikedState = comment.isLiked;
 
-    setPosts(curr => curr.map(post => {
+    const flipLike = () => setPosts(curr => curr.map(post => {
       if (post.id !== postId) return post;
 
       const updatedComments = post.commentsList.map(comment => {
@@ -82,10 +82,13 @@ export function useCommunity() {
       return { ...post, commentsList: updatedComments };
     }));
 
+    flipLike();
+
     try {
       await CommunityService.toggleLikeComment(commentId, user.id, previousLikedState);
     } catch (err) {
       console.error(err);
+      flipLike();
     }
   };
 

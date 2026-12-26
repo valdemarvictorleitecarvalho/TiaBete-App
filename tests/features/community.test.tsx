@@ -131,6 +131,17 @@ describe('community feed', () => {
     expect(queriesFor('comment_likes').map(operationOf)).toEqual(['delete'])
   })
 
+  it('undoes the like of a comment that cannot be saved', async () => {
+    onTable('comment_likes', { error: { message: 'x' } })
+    await open()
+    await userEvent.click(commentsButton())
+    await screen.findByText('Oi!')
+
+    await userEvent.click(bySelector('.comment-like-btn'))
+
+    await waitFor(() => expect(bySelector('.comment-like-btn')).not.toHaveClass('liked'))
+  })
+
   it('posts a comment and replaces it with the stored version', async () => {
     await open()
     await userEvent.click(replyButton())

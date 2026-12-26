@@ -448,9 +448,7 @@ describe('community service', () => {
     expect(argsOf(queriesFor(table, 'delete')[0], 'match')?.[0]).toEqual({ [column]: 'x1', user_id: 'user-1' })
   })
 
-  // BUG: Supabase reports failures in `error` instead of throwing, and it is ignored,
-  // so the optimistic like is never rolled back.
-  it.fails('rejects when a like cannot be saved', async () => {
+  it('rejects when a like cannot be saved', async () => {
     onTable('post_likes', { error: failure })
 
     await expect(CommunityService.toggleLikePost('p1', 'user-1', false)).rejects.toBeDefined()
