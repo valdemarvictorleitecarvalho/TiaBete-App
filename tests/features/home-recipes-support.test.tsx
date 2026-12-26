@@ -1,10 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HomePage } from '@features/home/home-page'
 import { useHomeData } from '@features/home/hooks/use-home-data'
 import { GlucoseCard } from '@features/home/components/glucose-card'
 import { RecipeDetailsPage } from '@features/recipe-details/recipe-details-page'
+import { useRecipeDetails } from '@features/recipe-details/hooks/use-recipe-details'
 import { formatSectionTitle } from '@features/recipe-details/utils'
 import { recipes as sampleRecipes } from '@features/recipe-details/@constants'
 import { SupportLocationPage } from '@features/support-locations/support-location-page'
@@ -339,14 +340,73 @@ describe('recipe details', () => {
     expect(queries).toHaveLength(0)
   })
 
-  it('shows nothing for an unknown recipe or a failed request', async () => {
-    onTable('recipes', () => {
-      throw new Error('offline')
-    })
+  const failure = /Não foi possível carregar esta receita/
+  const cacheKey = '@tiabete:recipe_details:r1'
+  const DAY_MS = 24 * 60 * 60 * 1000
+
+  it.each([
+    ['is unknown', { data: null }],
+    ['cannot be fetched', () => Promise.reject(new Error('offline'))],
+  ])('explains when the recipe %s', async (_case, handler) => {
+    onTable('recipes', handler)
     open()
 
-    await waitFor(() => expect(argsOf(queries[0], 'eq')).toEqual(['id', 'r1']))
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+    expect(await screen.findByText(failure)).toBeInTheDocument()
+  })
+
+  it('stops loading after a failed request', async () => {
+    onTable('recipes', () => Promise.reject(new Error('offline')))
+    const { result } = renderAppHook(() => useRecipeDetails('r1'))
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+  })
+
+  it('ignores and replaces an unreadable cache entry', async () => {
+    localStorage.setItem(cacheKey, '{')
+    onTable('recipes', { data })
+    open()
+
+    expect(await screen.findByRole('heading', { name: 'Risoto' })).toBeInTheDocument()
+  })
+
+  it('fetches again once the cache is a day old', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 2, 10), shouldAdvanceTime: true })
+    onTable('recipes', { data })
+    const first = open()
+    await screen.findByRole('heading', { name: 'Risoto' })
+    first.unmount()
+    onTable('recipes', { data: { ...data, title: 'Risoto novo' } })
+    vi.advanceTimersByTime(DAY_MS)
+
+    open()
+
+    expect(await screen.findByRole('heading', { name: 'Risoto novo' })).toBeInTheDocument()
+  })
+
+  it('keeps showing the old copy when it cannot be refreshed', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 2, 10), shouldAdvanceTime: true })
+    onTable('recipes', { data })
+    const first = open()
+    await screen.findByRole('heading', { name: 'Risoto' })
+    first.unmount()
+    onTable('recipes', () => Promise.reject(new Error('offline')))
+    vi.advanceTimersByTime(DAY_MS)
+
+    open()
+
+    expect(await screen.findByRole('heading', { name: 'Risoto' })).toBeInTheDocument()
+    expect(screen.queryByText(failure)).not.toBeInTheDocument()
+  })
+
+  it('does not show the previous recipe while another id loads', async () => {
+    onTable('recipes', { data })
+    const { result, rerender } = renderHook(({ id }) => useRecipeDetails(id), { initialProps: { id: 'r1' } })
+    await waitFor(() => expect(result.current.recipe?.id).toBe('r1'))
+    onTable('recipes', () => new Promise(() => {}))
+
+    rerender({ id: 'r2' })
+
+    expect(result.current).toMatchObject({ recipe: null, loading: true })
   })
 
   it('does not query without an id', async () => {

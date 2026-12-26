@@ -13,7 +13,7 @@ import "./recipe-details-page.css";
 export const RecipeDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
 
-  const { recipe } = useRecipeDetails(id);
+  const { recipe, loading } = useRecipeDetails(id);
 
   const [activeTab, setActiveTab] =
     useState<"ingredients" | "preparation">("ingredients");
@@ -23,6 +23,12 @@ return (
       <Header leftComponent={<ReturnArrow />} />
 
       <main className="recipe-details-content">
+        {!loading && !recipe && (
+          <p className="recipe-details-error" role="alert">
+            Não foi possível carregar esta receita. Verifique sua conexão e tente novamente.
+          </p>
+        )}
+
         {recipe && (
           <>
             <h2 className="recipe-details-title" style={{ '--i': 0 } as React.CSSProperties}>
