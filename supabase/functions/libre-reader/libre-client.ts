@@ -21,7 +21,6 @@ type Session = {
   loginData: any;
 };
 
-// Helper: SHA-256 (Equivalente ao GetSha do C#)
 async function sha256(message: string) {
   if (!message) return null;
   const msgBuffer = new TextEncoder().encode(message);
@@ -38,13 +37,11 @@ async function sha256(message: string) {
  */
 export async function login(email: string, password: string): Promise<Session> {
   // C# Logic: public static string baseUrl = "https://api.libreview.io";
-  // Começamos neutro. Se o usuário passar região, usamos, senão vai pro global.
   let baseUrl = "https://api.libreview.io";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let loginData: any = null;
 
-  // LOOP 1: LOGIN E REDIRECIONAMENTO DE REGIÃO
   // C#: while (true) { ... if (!userResponse?.Data?.Redirect) break; ... }
   for (let redirects = 0; ; ) {
     const response = await fetch(`${baseUrl}/llu/auth/login`, {
@@ -55,15 +52,12 @@ export async function login(email: string, password: string): Promise<Session> {
 
     loginData = await response.json();
 
-    // Verificação básica se a resposta é válida
     if (!loginData || !loginData.data) {
-      // Se falhou sem dados, verifica se tem erro explícito
       if (loginData.status !== 0 && loginData.status !== 4) {
         throw new Error(`Erro API Login: status ${loginData.status}`);
       }
     }
 
-    // Lógica C#: if (!userResponse?.Data?.Redirect ?? false) break;
     if (loginData.data && loginData.data.redirect === true) {
       const newRegion = loginData.data.region;
 
@@ -79,12 +73,10 @@ export async function login(email: string, password: string): Promise<Session> {
           throw new Error("Redirecionamentos demais no login");
         }
         baseUrl = next;
-        // Continua o loop com a nova URL
         continue;
       }
     }
 
-    // Se chegou aqui, não é redirect. Break.
     break;
   }
 
@@ -118,11 +110,10 @@ export async function acceptTerms({ baseUrl, loginData }: Session): Promise<Sess
         "Authorization": `Bearer ${tempToken}`,
         "Account-Id": accountIdHash!,
       },
-      body: JSON.stringify({}), // Body vazio
+      body: JSON.stringify({}),
     });
 
     loginData = await continueResp.json();
-    // O loop verifica loginData.status novamente
   }
 
   return { baseUrl, loginData };
@@ -134,7 +125,6 @@ export async function acceptTerms({ baseUrl, loginData }: Session): Promise<Sess
  * @throws if the login did not yield a token, there is no connection or there are no measurements.
  */
 export async function readLatestMeasurement({ baseUrl, loginData }: Session) {
-  // Verifica sucesso final do login
   const userToken = loginData.data?.authTicket?.token;
   const userId = loginData.data?.user?.id;
 
@@ -151,7 +141,6 @@ export async function readLatestMeasurement({ baseUrl, loginData }: Session) {
     "Account-Id": finalSha!,
   };
 
-  // BUSCAR CONEXÕES E DADOS
   // C#: Get "llu/connections"
   const connResp = await fetch(`${baseUrl}/llu/connections`, { headers: authHeaders });
   const connData = await connResp.json();
@@ -160,10 +149,8 @@ export async function readLatestMeasurement({ baseUrl, loginData }: Session) {
     throw new Error("Nenhum sensor vinculado (No followers found).");
   }
 
-  // Pega o primeiro paciente (comportamento padrão de scripts simples)
   const patientId = connData.data[0].patientId;
 
-  // BUSCAR GRÁFICO
   // C#: Get "llu/connections/{userID}/graph"
   const graphResp = await fetch(`${baseUrl}/llu/connections/${patientId}/graph`, { headers: authHeaders });
   const graphData = await graphResp.json();
@@ -173,6 +160,5 @@ export async function readLatestMeasurement({ baseUrl, loginData }: Session) {
     throw new Error("Conexão feita, mas sem dados de glicose no gráfico.");
   }
 
-  // Pega o último dado
   return measurements[measurements.length - 1];
 }

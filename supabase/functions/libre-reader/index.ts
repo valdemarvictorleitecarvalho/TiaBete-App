@@ -1,7 +1,6 @@
 import { loadCredentials, saveCredentials } from "./credentials.ts";
 import { acceptTerms, login, readLatestMeasurement } from "./libre-client.ts";
 
-// Headers CORS para permitir requisições do seu front-end
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -12,7 +11,6 @@ const corsHeaders = {
  * latest reading. Requires the caller's JWT. Every failure is answered with 400 and `{ error }`.
  */
 Deno.serve(async (req) => {
-  // Tratamento de Preflight request (CORS)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   try {
