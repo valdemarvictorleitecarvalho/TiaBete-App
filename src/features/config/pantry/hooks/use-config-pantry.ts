@@ -29,7 +29,7 @@ export const useConfigPantry = () => {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const toggleItem = (id: string) => {
@@ -45,7 +45,7 @@ export const useConfigPantry = () => {
       setSaving(true);
       setError(null);
       await savePantry({ items: value });
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar a despensa");
     } finally {

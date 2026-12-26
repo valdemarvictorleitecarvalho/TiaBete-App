@@ -22,7 +22,7 @@ export function useOnboardingGlucose() {
 
     try {
       await save(formData);
-      navigate("/onboarding/goals");
+      void navigate("/onboarding/goals");
     } catch {
       setError("Não foi possível salvar a glicemia");
     }

@@ -41,7 +41,7 @@ export const useConfigGoals = () => {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const save = async () => {
@@ -60,7 +60,7 @@ export const useConfigGoals = () => {
         min: value.min,
         max: value.max,
       });
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar as metas");
     } finally {

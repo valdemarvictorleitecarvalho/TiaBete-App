@@ -35,7 +35,7 @@ export function FeaturedAds({ label = "Popular no Momento", ads }: Readonly<Feat
 
     onClick: () => {
       if (activeItem.type === "map") {
-        navigate('/community/support-location');
+        void navigate('/community/support-location');
       }
     },
     autoPlay: true, 

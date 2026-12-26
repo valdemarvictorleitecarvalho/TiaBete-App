@@ -27,7 +27,7 @@ export const useRecordsData = () => {
   useEffect(() => {
     let cancelled = false;
 
-    getRecords(getPeriodRange(query.period, query.specificDate, new Date()))
+    void getRecords(getPeriodRange(query.period, query.specificDate, new Date()))
       .catch((error: unknown) => {
         console.error(error);
         return null;

@@ -24,12 +24,12 @@ export function OnboardingGuard() {
       location.pathname.startsWith(ONBOARDING_ROUTES_PREFIX);
 
     if (onboardingCompleted && isOnboardingRoute) {
-      navigate("/home", { replace: true });
+      void navigate("/home", { replace: true });
       return;
     }
 
     if (!onboardingCompleted && !isOnboardingRoute) {
-      navigate("/onboarding/sensor", { replace: true });
+      void navigate("/onboarding/sensor", { replace: true });
     }
   }, [user, loading, location.pathname, navigate]);
 

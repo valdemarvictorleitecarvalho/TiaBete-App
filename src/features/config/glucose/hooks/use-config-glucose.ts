@@ -25,7 +25,7 @@ export function useConfigGlucose() {
     try {
       setSaving(true);
       await saveGlucose(value);
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar a glicemia");
     } finally {

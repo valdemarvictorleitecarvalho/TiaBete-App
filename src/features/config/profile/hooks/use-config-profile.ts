@@ -62,7 +62,7 @@ export const useConfigProfile = () => {
          throw new Error("Erro ao salvar os dados do perfil.");
       }
 
-      navigate(-1); 
+      void navigate(-1); 
     } catch (error: unknown) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : "Não foi possível salvar o perfil";

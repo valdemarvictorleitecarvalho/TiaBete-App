@@ -9,7 +9,7 @@ export const LogoutButton = () => {
 
   const handleLogout = async () => {
     await signOut();
-    navigate("/"); 
+    void navigate("/"); 
   };
 
   return (

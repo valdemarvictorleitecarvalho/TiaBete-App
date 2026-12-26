@@ -80,7 +80,7 @@ export function useHomeData() {
   }, [user]);
 
   useEffect(() => {
-    fetchData(false);
+    void fetchData(false);
   }, [fetchData]); 
 
   const fullName = user?.user_metadata?.name ?? "";

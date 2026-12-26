@@ -30,7 +30,7 @@ export function useFinishOnboarding() {
       return;
     }
 
-    navigate("/home", { replace: true });
+    void navigate("/home", { replace: true });
   }
 
   return { finishOnboarding, error };

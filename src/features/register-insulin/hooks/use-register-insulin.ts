@@ -37,7 +37,7 @@ export function useRegisterInsulin() {
         date: new Date(),
       });
 
-      navigate("/records"); 
+      void navigate("/records"); 
       
     } catch (err) {
       console.error(err);

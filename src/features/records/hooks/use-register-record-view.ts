@@ -8,6 +8,6 @@ export function useRegisterRecordView() {
   const userId = user?.id;
 
   useEffect(() => {
-    if (userId) registerRecordView(userId);
+    if (userId) void registerRecordView(userId);
   }, [userId]);
 }

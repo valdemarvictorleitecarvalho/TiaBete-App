@@ -50,7 +50,7 @@ export const useConfigInsulinRatio = () => {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const toggleCustom = () => {
@@ -88,7 +88,7 @@ export const useConfigInsulinRatio = () => {
       };
 
       await saveInsulinRatio(dto);
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar a razão insulina/carboidrato");
     } finally {

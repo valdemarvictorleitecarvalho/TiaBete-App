@@ -41,7 +41,7 @@ export function useOnBoardingProfile() {
       return;
     }
 
-    navigate("/onboarding/sensor");
+    void navigate("/onboarding/sensor");
   }
 
   return {

@@ -44,7 +44,7 @@ export function useAchievements() {
       }
     };
 
-    load();
+    void load();
     return () => {
       cancelled = true;
     };

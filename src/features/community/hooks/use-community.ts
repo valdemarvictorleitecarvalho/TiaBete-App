@@ -44,7 +44,7 @@ export function useCommunity() {
 
   useEffect(() => {
     onlyMineRef.current = onlyMine;
-    fetchOnFilterChange();
+    void fetchOnFilterChange();
   }, [onlyMine]);
 
   const toggleOnlyMyPosts = () => {
@@ -71,7 +71,7 @@ export function useCommunity() {
       await CommunityService.toggleLikePost(postId, user.id, previousState);
     } catch (err) {
       console.error(err);
-      fetchPosts(); 
+      void fetchPosts(); 
     }
   };
 
@@ -163,7 +163,7 @@ export function useCommunity() {
       setPosts(curr => curr.map(p => p.id === postId ? { ...p, commentsList: realComments } : p));
     } catch (err) {
       console.error(err);
-      fetchPosts(); 
+      void fetchPosts(); 
     }
   };
 
@@ -172,7 +172,7 @@ export function useCommunity() {
     try {
       await CommunityService.createPost(content, user.id);
       setIsCreatingPost(false);
-      fetchPosts(); 
+      void fetchPosts(); 
     } catch (err) {
       console.error(err);
     }

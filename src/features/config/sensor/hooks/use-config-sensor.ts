@@ -34,7 +34,7 @@ export const useConfigSensor = () => {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const save = async () => {
@@ -52,7 +52,7 @@ export const useConfigSensor = () => {
         password: value.passwordLibreLinkUp,
       });
 
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar o sensor");
     } finally {

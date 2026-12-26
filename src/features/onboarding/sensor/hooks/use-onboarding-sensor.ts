@@ -18,7 +18,7 @@ export function useOnboardingSensor() {
   });
 
   const handleManualEntry = () => {
-    navigate("/onboarding/glucose");
+    void navigate("/onboarding/glucose");
   };
 
   const handleConnect = async () => {
@@ -35,7 +35,7 @@ export function useOnboardingSensor() {
         password: formData.passwordLibreLinkUp,
       });
 
-      navigate("/onboarding/goals");
+      void navigate("/onboarding/goals");
     } catch {
       setError("Não foi possível conectar");
     }

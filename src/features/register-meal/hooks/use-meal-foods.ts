@@ -22,7 +22,7 @@ export function useMealFoods() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    searchFoods("").then(setDbFoods);
+    void searchFoods("").then(setDbFoods);
   }, []);
 
   const addFood = (food: Food) => {
@@ -100,7 +100,7 @@ export function useMealFoods() {
 
     try {
       await saveMeal({ items: addedFoods });
-      navigate("/records");
+      void navigate("/records");
     } catch {
       setError("Não foi possível registrar a refeição");
     } finally {

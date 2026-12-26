@@ -37,7 +37,7 @@ export function useSupportNetwork() {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const openForm = () => {
