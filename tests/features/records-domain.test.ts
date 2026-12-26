@@ -72,6 +72,27 @@ describe('buildChartData', () => {
     expect(far).toMatchObject({ insulin: undefined, carbs: undefined })
   })
 
+  it('draws each dose and meal once, on its nearest reading', () => {
+    const points = buildChartData(
+      [reading(100, at(7, 50)), reading(110, at(8, 2)), reading(120, at(8, 15))], [dose], [meal], '1D',
+    )
+
+    expect(points.map((p) => [p.insulin, p.carbs])).toEqual([[undefined, undefined], [6, 40], [undefined, undefined]])
+  })
+
+  it('keeps every event when several are near different or the same reading', () => {
+    const later = { timestamp: at(8, 18).toISOString() }
+    const points = buildChartData(
+      [reading(100, at(8)), reading(120, at(8, 15))],
+      [dose, { ...dose, ...later, id: 'i2', units: 2, reason: 'correction' }],
+      [{ ...meal, description: 'Arroz' }, { ...meal, id: 'm2', description: 'Banana', carbs: 20 }, { ...meal, ...later, id: 'm3', carbs: 5 }],
+      '1D',
+    )
+
+    expect(points[0]).toMatchObject({ insulin: 6, insulinType: 'meal', carbs: 60, mealDescription: 'Arroz, Banana' })
+    expect(points[1]).toMatchObject({ insulin: 2, insulinType: 'correction', carbs: 5 })
+  })
+
   it('averages each day over 30 days, oldest first', () => {
     const points = buildChartData([reading(200, at(12, 0, 11)), reading(100, at(12)), reading(121, at(13))], [], [], '30D')
 

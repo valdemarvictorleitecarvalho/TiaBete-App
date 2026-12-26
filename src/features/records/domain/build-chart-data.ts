@@ -7,13 +7,39 @@ import type {
   RecordPeriod,
 } from "../@types";
 
-/** A dose or meal is drawn on the readings less than this many minutes away. */
+/** A dose or meal is drawn only when a reading is less than this many minutes away. */
 const EVENT_WINDOW_MINUTES = 20;
 
-const isNear = (event: { timestamp: string }, reading: GlucoseEntry) =>
-  Math.abs(
-    differenceInMinutes(new Date(event.timestamp), new Date(reading.timestamp))
-  ) < EVENT_WINDOW_MINUTES;
+/** Events keyed by the index of the reading closest to each one, within the window. */
+function groupByNearestReading<T extends { timestamp: string }>(
+  events: T[],
+  readings: GlucoseEntry[]
+): Map<number, T[]> {
+  const groups = new Map<number, T[]>();
+
+  events.forEach((event) => {
+    const time = new Date(event.timestamp);
+    let nearest = -1;
+    let nearestDistance = Infinity;
+
+    readings.forEach((reading, index) => {
+      const readingTime = new Date(reading.timestamp);
+      const distance = Math.abs(time.getTime() - readingTime.getTime());
+
+      if (
+        distance < nearestDistance &&
+        Math.abs(differenceInMinutes(time, readingTime)) < EVENT_WINDOW_MINUTES
+      ) {
+        nearest = index;
+        nearestDistance = distance;
+      }
+    });
+
+    if (nearest >= 0) groups.set(nearest, [...(groups.get(nearest) ?? []), event]);
+  });
+
+  return groups;
+}
 
 /** One point per local calendar day, placed at its midnight. */
 function buildDailyAverages(readings: GlucoseEntry[]): ChartDataPoint[] {
@@ -36,8 +62,8 @@ function buildDailyAverages(readings: GlucoseEntry[]): ChartDataPoint[] {
 
 /**
  * One point per reading, except over 30 days, which shows one average per day and no
- * insulin or carbs. Otherwise a point carries the first dose and the first meal near it,
- * so the same event can appear on several readings.
+ * insulin or carbs. Each dose and meal appears once, on its nearest reading. Those sharing
+ * a reading are summed, and the point takes the reason of the last dose.
  */
 export function buildChartData(
   readings: GlucoseEntry[],
@@ -48,9 +74,12 @@ export function buildChartData(
   if (!readings.length) return [];
   if (period === "30D") return buildDailyAverages(readings);
 
-  return readings.map((d) => {
-    const insulinEvent = insulin.find((i) => isNear(i, d));
-    const mealEvent = meals.find((m) => isNear(m, d));
+  const insulinByReading = groupByNearestReading(insulin, readings);
+  const mealsByReading = groupByNearestReading(meals, readings);
+
+  return readings.map((d, index) => {
+    const doses = insulinByReading.get(index);
+    const eaten = mealsByReading.get(index);
 
     return {
       timestamp: new Date(d.timestamp).getTime(),
@@ -58,10 +87,11 @@ export function buildChartData(
       glucoseSource: d.source,
       isHigh: d.value > 180,
       isLow: d.value < 70,
-      insulin: insulinEvent?.units,
-      insulinType: insulinEvent?.reason,
-      carbs: mealEvent?.carbs,
-      mealDescription: mealEvent?.description,
+      insulin: doses?.reduce((sum, i) => sum + i.units, 0),
+      insulinType: doses?.at(-1)?.reason,
+      carbs: eaten?.reduce((sum, m) => sum + m.carbs, 0),
+      mealDescription:
+        eaten?.map((m) => m.description).filter(Boolean).join(", ") || undefined,
     };
   });
 }

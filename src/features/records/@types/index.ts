@@ -52,7 +52,10 @@ export interface ChartDataPoint {
   glucose?: number;
   glucoseSource?: GlucoseSource;
   insulin?: number; 
+  /** Reason of the dose drawn on the point. */
+  insulinType?: InsulinReason;
   carbs?: number;  
+  mealDescription?: string;
   /** Above 180 mg/dL. */
   isHigh?: boolean;
   /** Below 70 mg/dL. */
