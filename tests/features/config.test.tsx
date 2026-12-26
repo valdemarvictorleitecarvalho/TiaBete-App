@@ -495,16 +495,16 @@ describe('support network', () => {
     return view
   }
 
-  function fill(name: string, phone: string, address = '') {
-    fireEvent.click(newContact())
+  async function fill(name: string, phone: string, address = '') {
+    await userEvent.click(newContact())
     type('Nome do Contato', name)
     type('WhatsApp (Com DDD)', phone)
     type('Endereço', address)
   }
 
   async function addContact(name: string, phone: string, address = '') {
-    fill(name, phone, address)
-    fireEvent.click(submit())
+    await fill(name, phone, address)
+    await userEvent.click(submit())
     await screen.findByRole('heading', { name: name.trim() })
   }
 
@@ -515,7 +515,7 @@ describe('support network', () => {
     await addContact(' Carla ', ' 11911112222 ', 'Rua C')
 
     expect(saved('support_contacts', 'insert')).toEqual({ name: 'Carla', phone: '11911112222', address: 'Rua C' })
-    fireEvent.click(newContact())
+    await userEvent.click(newContact())
     expect(screen.getByPlaceholderText('Nome do Contato')).toHaveValue('')
 
     first.unmount()
@@ -532,9 +532,9 @@ describe('support network', () => {
     ['Carla', '123', 'Informe um telefone com DDD'],
   ])('says why it does not save name "%s" and phone "%s"', async (name, phone, reason) => {
     await openNetwork()
-    fill(name, phone)
+    await fill(name, phone)
 
-    fireEvent.click(submit())
+    await userEvent.click(submit())
 
     expect(await screen.findByText(new RegExp(reason))).toBeInTheDocument()
     expect(queriesFor('support_contacts', 'insert')).toHaveLength(0)
@@ -543,12 +543,14 @@ describe('support network', () => {
 
   it('saves once on a double tap', async () => {
     await openNetwork()
-    fill('Carla', '11911112222')
+    await fill('Carla', '11911112222')
     const button = submit()
 
     act(() => {
-      button.click()
-      button.click()
+      // Both taps have to land before React renders the disabled button.
+      const tap = () => fireEvent(button, new MouseEvent('click', { bubbles: true }))
+      tap()
+      tap()
     })
 
     await screen.findByRole('heading', { name: 'Carla' })
@@ -558,16 +560,16 @@ describe('support network', () => {
   it('keeps what was typed when saving fails', async () => {
     failing = 'insert'
     await openNetwork()
-    fill('Carla', '11911112222', 'Rua C')
+    await fill('Carla', '11911112222', 'Rua C')
 
-    fireEvent.click(submit())
+    await userEvent.click(submit())
 
     expect(await screen.findByText('Não foi possível salvar o contato')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Nome do Contato')).toHaveValue('Carla')
     expect(screen.getByPlaceholderText('WhatsApp (Com DDD)')).toHaveValue('11911112222')
     expect(screen.getByPlaceholderText('Endereço')).toHaveValue('Rua C')
 
-    fireEvent.click(bySelector('.return-arrow-button'))
+    await userEvent.click(bySelector('.return-arrow-button'))
 
     expect(screen.queryByText('Não foi possível salvar o contato')).not.toBeInTheDocument()
   })
@@ -596,7 +598,7 @@ describe('support network', () => {
     rows = [{ id: 'c1', name: 'Carla', phone: '11911112222', address: '' }]
     await openNetwork()
 
-    fireEvent.click(bySelector('.delete', cardOf('Carla')))
+    await userEvent.click(bySelector('.delete', cardOf('Carla')))
 
     expect(await screen.findByText(emptyText)).toBeInTheDocument()
     expect(rows).toEqual([])
@@ -607,7 +609,7 @@ describe('support network', () => {
     failing = 'delete'
     await openNetwork()
 
-    fireEvent.click(bySelector('.delete', cardOf('Carla')))
+    await userEvent.click(bySelector('.delete', cardOf('Carla')))
 
     expect(await screen.findByText('Não foi possível remover o contato')).toBeInTheDocument()
     expect(cards()).toHaveLength(1)
@@ -615,9 +617,9 @@ describe('support network', () => {
 
   it('can leave the form without adding', async () => {
     await openNetwork()
-    fireEvent.click(newContact())
+    await userEvent.click(newContact())
 
-    fireEvent.click(bySelector('.return-arrow-button'))
+    await userEvent.click(bySelector('.return-arrow-button'))
 
     expect(screen.getByRole('heading', { name: 'Rede de Apoio' })).toBeInTheDocument()
     expect(queriesFor('support_contacts', 'insert')).toHaveLength(0)
@@ -632,7 +634,7 @@ describe('support network', () => {
     ]
     await openNetwork()
 
-    fireEvent.click(bySelector('.alert', cardOf('Carla')))
+    await userEvent.click(bySelector('.alert', cardOf('Carla')))
 
     expect(openWindow).toHaveBeenCalledTimes(1)
     const [url, target] = openWindow.mock.calls[0]
@@ -646,7 +648,7 @@ describe('support network', () => {
     await openNetwork()
     expect(document.body).not.toHaveTextContent(/localização|não ficam salvos/)
 
-    fireEvent.click(newContact())
+    await userEvent.click(newContact())
 
     expect(document.body).not.toHaveTextContent(/localização|não ficam salvos/)
   })

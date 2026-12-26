@@ -55,6 +55,7 @@ export function useAchievements() {
     const targetAch = achievements.find(a => a.id === id);
     if (!targetAch?.isUnlocked || savingRef.current) return;
 
+    const beforeToggle = achievements;
     const newAchievements = [...achievements];
     const targetIndex = newAchievements.findIndex(a => a.id === id);
 
@@ -71,7 +72,7 @@ export function useAchievements() {
       await saveShownBadges(newAchievements.filter(a => a.isEquipped).map(a => a.id));
     } catch (err) {
       console.error(err);
-      setAchievements(achievements);
+      setAchievements(beforeToggle);
       setSaveFailed(true);
     } finally {
       savingRef.current = false;
