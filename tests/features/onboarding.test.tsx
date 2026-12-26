@@ -300,6 +300,19 @@ describe('insulin ratio step', () => {
     expect(supabase.auth.updateUser).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['is refused', () => supabase.auth.updateUser.mockResolvedValue({ data: { user: null }, error: { message: 'x' } })],
+    ['cannot be sent', () => supabase.auth.updateUser.mockRejectedValue(new Error('offline'))],
+  ])('stays on the step and says so when the completion %s', async (_case, arrange) => {
+    arrange()
+    await open(<OnBoardingInsulinRatioPage />)
+
+    await click('Finalizar')
+
+    expect(await screen.findByText('Não foi possível concluir o cadastro. Tente novamente.')).toBeInTheDocument()
+    expect(location()).toBe('/test')
+  })
+
   it('cannot finish without a user', async () => {
     const { result } = renderAppHook(useFinishOnboarding)
 
