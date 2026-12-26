@@ -13,7 +13,7 @@ export function calculateTotals(food: Food, grams: number) {
 }
 
 export function inferKind(label: string): "GRAM" | "UNIT" {
-  return label.includes("g") ? "GRAM" : "UNIT";
+  return /^\d+\s*g$/.test(label) ? "GRAM" : "UNIT";
 }
 
 export function pluralize(label: string, amount: number) {

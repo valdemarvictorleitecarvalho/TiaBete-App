@@ -292,8 +292,11 @@ describe('meal calculations', () => {
     expect(inferKind(label)).toBe(kind)
   })
 
-  // BUG: any label containing the letter "g" is treated as grams.
-  it.fails.each(['gomo', 'bago', 'fatia grande'])('classifies "%s" as a unit', (label) => {
+  it.each(['50 g', '5g'])('classifies the weight "%s" as grams', (label) => {
+    expect(inferKind(label)).toBe('GRAM')
+  })
+
+  it.each(['gomo', 'bago', 'fatia grande'])('classifies "%s" as a unit', (label) => {
     expect(inferKind(label)).toBe('UNIT')
   })
 
