@@ -82,8 +82,18 @@ describe('register insulin', () => {
     expect(location()).toBe('/test')
   })
 
-  // BUG: the toast text is hardcoded, so a save failure asks the user to add units.
-  it.fails('tells the user that saving failed', async () => {
+  it('does not register the same dose twice while saving', async () => {
+    onTable('insulin_records', () => new Promise(() => {}))
+    await open()
+
+    await user().click(plus())
+    await confirm()
+    await confirm()
+
+    expect(queriesFor('insulin_records', 'insert')).toHaveLength(1)
+  })
+
+  it('tells the user that saving failed', async () => {
     onTable('insulin_records', { error: { message: 'x' } })
     await open()
 
