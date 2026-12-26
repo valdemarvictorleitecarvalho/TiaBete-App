@@ -2,6 +2,8 @@ interface ImpactData {
   timestamp: number;
   glucose?: number;
   insulin?: number;
+  /** Units of `insulin` given for a meal. */
+  mealInsulin?: number;
   insulinType?: 'correction' | 'meal' | 'other';
   carbs?: number;
   protein?: number;

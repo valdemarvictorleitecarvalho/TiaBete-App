@@ -644,7 +644,7 @@ describe('charts', () => {
 
     expect(result.current).toEqual([{
       timestamp: Date.parse(at(12)), glucose: 120, carbs: 15, protein: 20, fat: 10, fiber: 6, calories: 500,
-      insulin: 5, insulinType: 'correction',
+      insulin: 5, mealInsulin: 2, insulinType: 'correction',
     }])
   })
 })
@@ -654,7 +654,7 @@ describe('meal impact tooltip', () => {
     render(<CustomTooltip active payload={[{ payload }] as never} label={label as never} />)
 
   it('shows glucose, insulin, macros and the effective ratio', () => {
-    const { container } = show({ glucose: 130, insulin: 4, insulinType: 'meal', carbs: 50, protein: 12.4, fat: 3, fiber: 2, calories: 300 })
+    const { container } = show({ glucose: 130, insulin: 4, mealInsulin: 4, insulinType: 'meal', carbs: 50, protein: 12.4, fat: 3, fiber: 2, calories: 300 })
 
     expect(container).toHaveTextContent('12:05')
     expect(container).toHaveTextContent('Refeição')
@@ -662,6 +662,18 @@ describe('meal impact tooltip', () => {
     expect(container).toHaveTextContent('Insulina (Refeição)4 UI')
     expect(container).toHaveTextContent('12g')
     expect(container).toHaveTextContent('1 : 12.5')
+  })
+
+  it('leaves correction units out of the effective ratio', () => {
+    const { container } = show({ insulin: 6, mealInsulin: 4, insulinType: 'correction', carbs: 50 })
+
+    expect(container).toHaveTextContent('1 : 12.5')
+  })
+
+  it('has no ratio when no dose was for the meal', () => {
+    const { container } = show({ insulin: 2, insulinType: 'correction', carbs: 50 })
+
+    expect(container).not.toHaveTextContent('Razão')
   })
 
   it('names corrections and omits what was not recorded', () => {

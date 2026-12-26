@@ -3,7 +3,7 @@ import type { MealImpactChartProps } from "../@types";
 
 /**
  * One chart point per exact instant, ascending. Meals and doses at the same instant are summed.
- * Basal doses are left out.
+ * Basal doses are left out. `mealInsulin` counts only the doses given for a meal.
  */
 export function useMealImpactData({ glucoseData, insulinData, mealData }: MealImpactChartProps) {
   return useMemo(() => {
@@ -35,6 +35,7 @@ export function useMealImpactData({ glucoseData, insulinData, mealData }: MealIm
         dataMap.set(timeKey, { 
             ...prev, 
             insulin: (prev.insulin || 0) + i.units, 
+            mealInsulin: (prev.mealInsulin || 0) + (i.reason === 'meal' ? i.units : 0),
             insulinType: i.reason 
         });
     });

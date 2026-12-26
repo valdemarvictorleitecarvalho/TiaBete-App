@@ -31,9 +31,11 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
     fiber = 0,
     calories = 0,
     insulin = 0,
+    mealInsulin = 0,
   } = data;
 
-  const ratio = insulin > 0 ? (carbs / insulin).toFixed(1) : "-";
+  // A correction dose treats high glucose, not the food, so it stays out of the ratio.
+  const ratio = mealInsulin > 0 ? (carbs / mealInsulin).toFixed(1) : null;
   const dateLabel = normalizeDate(label);
 
   if (!dateLabel) return null;
@@ -87,7 +89,7 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
         </div>
       )}
 
-      {hasInsulin && carbs > 0 && (
+      {ratio && carbs > 0 && (
         <div className="tooltip-footer">
           <span>Razão I:C Efetiva</span>
           <strong>1 : {ratio}</strong>
