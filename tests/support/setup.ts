@@ -29,5 +29,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  // jsdom schedules a frame on focus changes; dropped with the fake clock, it would block later frames.
+  if (vi.isFakeTimers()) vi.runOnlyPendingTimers()
   vi.useRealTimers()
 })
