@@ -26,16 +26,13 @@ export const useConfigInsulinRatio = () => {
           return;
         }
 
-        const isCustom = data.custom_by_time ?? false; 
-        
-        setCustomByTime(isCustom);
+        setCustomByTime(data.customByTime);
 
-        if (isCustom) {
-          setTimeRatios(data.ratios); 
-          setSingleRatio("0"); 
+        if (Array.isArray(data.ratios)) {
+          setTimeRatios(data.ratios);
+          setSingleRatio("0");
         } else {
-          setSingleRatio(data.ratios?.value ?? "0");
-          
+          setSingleRatio(data.ratios.value || "0");
           setTimeRatios(InsulinRatioMeals);
         }
       } catch (err) {

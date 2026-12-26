@@ -276,7 +276,7 @@ describe('insulin ratio step', () => {
     await click('Finalizar')
 
     await goesTo('/home')
-    expect(saved()).toMatchObject({ custom_by_time: true, ratios: expect.arrayContaining([{ label: 'Café da Manhã', value: '10' }]) })
+    expect(saved()).toMatchObject({ custom_by_time: true, breakfast_ratio: 10, lunch_ratio: null })
     expect(supabase.auth.updateUser).toHaveBeenCalledWith(completion)
   })
 
@@ -288,7 +288,7 @@ describe('insulin ratio step', () => {
     await click('Finalizar')
 
     await goesTo('/home')
-    expect(saved()).toMatchObject({ custom_by_time: false, ratios: { value: '15' } })
+    expect(saved()).toMatchObject({ custom_by_time: false, single_ratio: 15 })
   })
 
   // BUG: `submit` swallows the error, so the onboarding completes and the ratio is lost.

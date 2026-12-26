@@ -70,19 +70,76 @@ describe('goals, sensor and insulin ratio services', () => {
     expect(argsOf(queries[0], 'select')).toEqual(['email'])
   })
 
-  it('upserts one insulin ratio per user', async () => {
+  const noRatios = {
+    single_ratio: null, breakfast_ratio: null, lunch_ratio: null, dinner_ratio: null, supper_ratio: null,
+  }
+  const meals = (breakfast: string, lunch: string, dinner: string, supper: string) => [
+    { label: 'Café da Manhã', value: breakfast }, { label: 'Almoço', value: lunch },
+    { label: 'Jantar', value: dinner }, { label: 'Ceia', value: supper },
+  ]
+  const upserted = () => argsOf(queries[0], 'upsert')?.[0]
+
+  it('upserts one insulin ratio per user, clearing the per-meal columns', async () => {
     await saveInsulinRatio({ customByTime: false, ratios: { value: '12' } })
 
     expect(argsOf(queries[0], 'upsert')).toEqual([
-      { user_id: 'user-1', custom_by_time: false, ratios: { value: '12' }, updated_at: NOW.toISOString() },
+      { user_id: 'user-1', custom_by_time: false, ...noRatios, single_ratio: 12 },
       { onConflict: 'user_id' },
     ])
+  })
+
+  it('stores each meal in its own column, whatever the order, clearing the single ratio', async () => {
+    await saveInsulinRatio({ customByTime: true, ratios: meals('8', '9', '10', '11').reverse() })
+
+    expect(upserted()).toEqual({
+      user_id: 'user-1', custom_by_time: true, single_ratio: null,
+      breakfast_ratio: 8, lunch_ratio: 9, dinner_ratio: 10, supper_ratio: 11,
+    })
+  })
+
+  it.each([['', null], ['  ', null], ['0', null], ['12,5', 12.5], [' 7.5 ', 7.5], ['999.9', 999.9]])(
+    'stores the ratio typed as "%s" as %s',
+    async (value, stored) => {
+      await saveInsulinRatio({ customByTime: false, ratios: { value } })
+
+      expect(upserted()).toMatchObject({ single_ratio: stored })
+    },
+  )
+
+  // The column holds one decimal place: more digits would be silently rounded.
+  it.each(['abc', '12g', '-3', '1.2.3', '1,', '12.55', '1000', '0.0', '1e2'])(
+    'rejects "%s" without writing anything',
+    async (value) => {
+      await expect(saveInsulinRatio({ customByTime: false, ratios: { value } })).rejects.toThrow('Razão de insulina inválida')
+      await expect(saveInsulinRatio({ customByTime: true, ratios: meals('8', value, '', '') })).rejects.toThrow()
+      expect(queries).toHaveLength(0)
+    },
+  )
+
+  it('refuses a meal it has no column for', async () => {
+    await expect(
+      saveInsulinRatio({ customByTime: true, ratios: [{ label: 'Lanche', value: '8' }] }),
+    ).rejects.toThrow('Lanche')
+    expect(queries).toHaveLength(0)
+  })
+
+  it('reads the per-meal columns back into the labelled list', async () => {
+    onTable('user_insulin_ratio', {
+      data: { ...noRatios, custom_by_time: true, breakfast_ratio: 8, dinner_ratio: 10.5, supper_ratio: 11 },
+    })
+
+    await expect(getMyInsulinRatio()).resolves.toEqual({ customByTime: true, ratios: meals('8', '', '10.5', '11') })
+  })
+
+  it('reads the single ratio back', async () => {
+    onTable('user_insulin_ratio', { data: { ...noRatios, custom_by_time: false, single_ratio: 15 } })
+
+    await expect(getMyInsulinRatio()).resolves.toEqual({ customByTime: false, ratios: { value: '15' } })
   })
 
   it.each([
     ['user_goals', getMyGoals],
     ['user_sensor', getMySensor],
-    ['user_insulin_ratio', getMyInsulinRatio],
   ])('reads the single row of %s', async (table, load) => {
     onTable(table, { data: { id: 1 } })
 

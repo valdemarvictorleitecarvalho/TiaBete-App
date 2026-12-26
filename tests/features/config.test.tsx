@@ -144,7 +144,7 @@ describe('insulin ratio settings', () => {
     await finish()
 
     await goneBack()
-    expect(saved('user_insulin_ratio')).toMatchObject({ custom_by_time: false, ratios: { value: '12' } })
+    expect(saved('user_insulin_ratio')).toMatchObject({ custom_by_time: false, single_ratio: 12 })
   })
 
   it('offers one ratio per meal when customised', async () => {
@@ -158,17 +158,14 @@ describe('insulin ratio settings', () => {
 
     expect(saved('user_insulin_ratio')).toMatchObject({
       custom_by_time: true,
-      ratios: [
-        { label: 'Café da Manhã', value: '' }, { label: 'Almoço', value: '9' },
-        { label: 'Jantar', value: '' }, { label: 'Ceia', value: '' },
-      ],
+      breakfast_ratio: null, lunch_ratio: 9, dinner_ratio: null, supper_ratio: null,
     })
   })
 
   it.each([
-    [{ custom_by_time: true, ratios: [{ label: 'Almoço', value: '7' }] }, true, '7'],
-    [{ custom_by_time: false, ratios: { value: '15' } }, false, '15'],
-    [{ custom_by_time: null, ratios: null }, false, '0'],
+    [{ custom_by_time: true, breakfast_ratio: 7 }, true, '7'],
+    [{ custom_by_time: false, single_ratio: 15 }, false, '15'],
+    [{ custom_by_time: false, single_ratio: null }, false, '0'],
   ])('loads %j', async (data, custom, value) => {
     onTable('user_insulin_ratio', { data })
     open(<ConfigInsulinRatioPage />)
@@ -179,7 +176,7 @@ describe('insulin ratio settings', () => {
   })
 
   it('fills the meal list when customising a stored custom config without ratios', async () => {
-    onTable('user_insulin_ratio', { data: { custom_by_time: true, ratios: [] } })
+    onTable('user_insulin_ratio', { data: { custom_by_time: true } })
     open(<ConfigInsulinRatioPage />)
     await ready()
 
@@ -187,6 +184,25 @@ describe('insulin ratio settings', () => {
     await userEvent.click(checkbox())
 
     expect(inputs()).toHaveLength(4)
+  })
+
+  it('shows each stored ratio next to its meal', async () => {
+    onTable('user_insulin_ratio', { data: { custom_by_time: true, lunch_ratio: 9, supper_ratio: 11.5 } })
+    open(<ConfigInsulinRatioPage />)
+    await ready()
+
+    expect(inputs().map((input) => (input as HTMLInputElement).value)).toEqual(['', '9', '', '11.5'])
+  })
+
+  it('does not save a ratio that is not a number', async () => {
+    open(<ConfigInsulinRatioPage />)
+    await ready()
+
+    fireEvent.change(inputs()[0], { target: { value: 'dez' } })
+    await finish()
+
+    expect(await screen.findByText('Não foi possível salvar a razão insulina/carboidrato')).toBeInTheDocument()
+    expect(queriesFor('user_insulin_ratio', 'upsert')).toHaveLength(0)
   })
 
   it('ignores a change to an unknown slot', async () => {
