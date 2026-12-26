@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://valdemarcarvalho.vercel.app/work/tiabete"><img src="https://img.shields.io/badge/Case_study-c4122f?style=for-the-badge&logo=vercel&logoColor=white" alt="Case study"></a>
   <a href="https://github.com/valdemarvictorleitecarvalho/TiaBete-App/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/valdemarvictorleitecarvalho/TiaBete-App/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=valdemarvictorleitecarvalho_TiaBete-App"><img src="https://img.shields.io/sonar/coverage/valdemarvictorleitecarvalho_TiaBete-App?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge" alt="Coverage"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License_MIT-334252?style=for-the-badge" alt="License MIT"></a>
 </p>
 
