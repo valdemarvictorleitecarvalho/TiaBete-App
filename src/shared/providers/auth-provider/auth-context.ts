@@ -21,6 +21,4 @@ export type AuthContextData = {
 };
 
 
-export const AuthContext = createContext<AuthContextData>(
-  {} as AuthContextData
-);
+export const AuthContext = createContext<AuthContextData | null>(null);

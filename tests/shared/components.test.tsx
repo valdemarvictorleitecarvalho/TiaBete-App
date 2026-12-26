@@ -21,8 +21,7 @@ import { renderApp } from '../support/render'
 const location = () => screen.getByTestId('location').textContent
 
 describe('useAuth', () => {
-  // BUG: the context default is `{}`, which is truthy, so the guard never triggers.
-  it.fails('cannot be used outside the provider', () => {
+  it('cannot be used outside the provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     function Orphan() {
       useAuth()
