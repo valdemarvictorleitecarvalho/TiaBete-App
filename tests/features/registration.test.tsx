@@ -230,6 +230,21 @@ describe('register meal', () => {
     expect(bySelector('.total-food-calories')).toHaveTextContent('210 kcal')
   })
 
+  it('adds a food with no registered portion by weight, per 100 g', async () => {
+    onTable('foods', { data: [foodRow('f3', 'Tapioca', [])] })
+    renderApp(<RegisterMealPage />, { user: fakeUser() })
+    await screen.findByText('Tapioca')
+
+    await add('Tapioca')
+    await user().click(quantity())
+    await user().click(screen.getByRole('button', { name: 'Registrar Refeição' }))
+
+    await waitFor(() => expect(location()).toBe('/records'))
+    expect(supabase.rpc).toHaveBeenCalledWith('register_meal', {
+      items: [expect.objectContaining({ food_id: 'f3', grams: 100, portion_label: '100 g', total_calories: 200 })],
+    })
+  })
+
   it('saves the meal and goes to the records', async () => {
     await open()
     await add('Banana')

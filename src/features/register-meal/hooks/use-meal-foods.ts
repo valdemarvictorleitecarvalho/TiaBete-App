@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Food, AddedFood } from "../@types";
+import type { Food, FoodPortion, AddedFood } from "../@types";
 import { searchFoods, saveMeal } from "@features/register-meal/services/register-meal.service";
 import { calculateTotals } from "../utils";
 
+/** Nutrients are stored per 100 g, so this measure is valid for any food. */
+const DEFAULT_PORTION: FoodPortion = { id: "default", label: "100 g", grams: 100, kind: "GRAM" };
+
 /**
- * State of the meal being built. A food is added with one unit of its first portion. Saving the meal
+ * State of the meal being built. A food is added with one unit of its first portion, or by
+ * weight when it has none. Saving the meal
  * navigates to the records.
  */
 export function useMealFoods() {
@@ -22,8 +26,9 @@ export function useMealFoods() {
   }, []);
 
   const addFood = (food: Food) => {
+    const portions = food.portions.length ? food.portions : [DEFAULT_PORTION];
     const portionIndex = 0;
-    const portion = food.portions[portionIndex];
+    const portion = portions[portionIndex];
 
     const grams = portion.grams;
 
@@ -31,6 +36,7 @@ export function useMealFoods() {
       ...prev,
       {
         ...food,
+        portions,
         grams,
         stepGrams: portion.grams,
         selectedPortionIndex: portionIndex,
