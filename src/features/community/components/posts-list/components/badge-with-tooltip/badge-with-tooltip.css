@@ -36,24 +36,6 @@ button.mini-badge {
   height: 0.75rem;
 }
 
-.tooltip-backdrop {
-  position: fixed;
-  inset: 0; 
-  width: 100%;
-  height: 100%;
-  z-index: 100;
-  cursor: default;
-  padding: 0;
-  border: none;
-  background: transparent;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* The global press effect would shrink the area under the finger. */
-.tooltip-backdrop:active {
-  transform: none;
-}
-
 .tiabete-tooltip {
   position: absolute;
   bottom: 1.8rem;

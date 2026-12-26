@@ -342,7 +342,9 @@ describe('post item', () => {
 
     await userEvent.click(bySelector('.comment-header .mini-badge'))
     expect(screen.getByText('C1')).toBeInTheDocument()
-    await userEvent.click(bySelector('.tooltip-backdrop'))
+    await userEvent.click(screen.getByText('C1'))
+    expect(screen.getByText('C1')).toBeInTheDocument()
+    await userEvent.click(document.body)
     expect(screen.queryByText('C1')).not.toBeInTheDocument()
   })
 
