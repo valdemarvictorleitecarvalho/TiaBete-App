@@ -11,7 +11,7 @@ const BYTE_ORDER_MARK = "\uFEFF";
 const escapeCell = (value: string | number) => {
   // pt-BR spreadsheets read "6.5" as text or as a date: numbers take a decimal comma.
   const text = typeof value === "number" ? String(value).replace(".", ",") : value;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
 // No comma, so the date is a single cell even for a naive reader.
@@ -35,7 +35,7 @@ function buildCsv({ rawData, insulinData, mealData }: ExportRecordCSVProps) {
     ...mealData.map((m) => ["Refeição", formatDate(m.timestamp), m.carbs, m.description ?? ""]),
   ];
 
-  return BYTE_ORDER_MARK + rows.map((row) => row.map(escapeCell).join(",")).join("\n");
+  return BYTE_ORDER_MARK + rows.map((row) => row.map(escapeCell).join(";")).join("\n");
 }
 
 function download(fileName: string, csv: string) {

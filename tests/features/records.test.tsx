@@ -409,7 +409,7 @@ function parseCsv(text: string) {
       else if (text[i + 1] === '"') cell += text[++i]
       else quoted = false
     } else if (char === '"' && cell === '') quoted = true
-    else if (char === ',' || char === '\n') {
+    else if (char === ';' || char === '\n') {
       row.push(cell)
       cell = ''
       if (char === '\n') {
@@ -480,7 +480,8 @@ describe('CSV export', () => {
 
     expect(rows.slice(1).map((row) => row[2])).toEqual(['100,5', '6,5', '40,3'])
     expect(rows[3][3]).toBe('Suco 1.5 L')
-    expect(decodeURIComponent(href)).toContain(',"6,5",')
+    // Semicolon between columns, as a pt-BR spreadsheet expects, so the comma needs no quotes.
+    expect(decodeURIComponent(href)).toContain(';6,5;')
   })
 
   it('writes only the header without data', async () => {
@@ -490,7 +491,7 @@ describe('CSV export', () => {
   })
 
   it('keeps four columns and the exact text of any cell', async () => {
-    const description = 'Arroz, "feijão" #2\r\npão\nàs 100%'
+    const description = 'Arroz; "feijão", #2\r\npão\nàs 100%'
     const { rows, href } = await exportCsv({ rawData: [], insulinData: [], mealData: [meal({ description })] })
 
     expect(rows.map((row) => row.length)).toEqual([4, 4])
