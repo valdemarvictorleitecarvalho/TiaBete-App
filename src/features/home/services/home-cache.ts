@@ -1,10 +1,9 @@
 import type { Recipe } from "@shared/@types";
+import { HOME_READING_KEYS } from "@shared/services/home-reading-cache";
 import type { GlucoseStatus, HomeGlucose } from "../@types";
 
-const GLUCOSE_KEY = "@tiabete:last_glucose";
-const STATUS_KEY = "@tiabete:last_status";
+const { glucose: GLUCOSE_KEY, status: STATUS_KEY, fetchedAt: LAST_FETCH_KEY } = HOME_READING_KEYS;
 const RECIPES_KEY = "@tiabete:smart_recipes";
-const LAST_FETCH_KEY = "@tiabete:last_sensor_fetch_time";
 const OWNER_KEY = "@tiabete:cache_owner";
 
 const SENSOR_COOLDOWN = 1000 * 60 * 5;

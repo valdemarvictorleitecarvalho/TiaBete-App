@@ -1,3 +1,4 @@
+import { forgetHomeReading } from "@shared/services/home-reading-cache";
 import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveGlucoseDTO, Glucose } from "./@types";
@@ -12,6 +13,7 @@ export async function saveGlucose(data: SaveGlucoseDTO) {
   });
 
   if (error) throw error;
+  forgetHomeReading();
 }
 
 export async function getMyGlucose(): Promise<Glucose[]> {

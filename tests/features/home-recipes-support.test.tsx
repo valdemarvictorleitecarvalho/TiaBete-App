@@ -8,6 +8,8 @@ import { RecipeDetailsPage } from '@features/recipe-details/recipe-details-page'
 import { formatSectionTitle } from '@features/recipe-details/utils'
 import { recipes as sampleRecipes } from '@features/recipe-details/@constants'
 import { SupportLocationPage } from '@features/support-locations/support-location-page'
+import { saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
+import { saveGoals } from '@shared/services/onboarding/goals/goals.service'
 import { argsOf, fakeUser, onTable, queries, queriesFor, supabase, type FakeUser } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
 
@@ -133,6 +135,39 @@ describe('home data', () => {
     const { result } = await load()
 
     expect(result.current).toMatchObject({ glucose: null, recipes: [expect.objectContaining({ id: 'r1' })] })
+  })
+
+  it('shows a reading saved during the cooldown instead of the cached one', async () => {
+    manual(180)
+    ;(await load()).unmount()
+
+    await saveGlucose({ value: 55 })
+    manual(55)
+    const { result } = await load()
+
+    await waitFor(() => expect(result.current).toMatchObject({ glucose: { value: 55 }, status: 'low' }))
+  })
+
+  it('reclassifies the reading after new goals are saved', async () => {
+    manual(130)
+    ;(await load()).unmount()
+
+    await saveGoals({ min: 80, max: 120 })
+    onTable('user_goals', { data: { min_glucose: 80, max_glucose: 120 } })
+    const { result } = await load()
+
+    await waitFor(() => expect(result.current.status).toBe('high'))
+  })
+
+  it('does not bring back the replaced reading when it cannot fetch the new one', async () => {
+    manual(180)
+    ;(await load()).unmount()
+
+    await saveGlucose({ value: 55 })
+    onTable('user_glucose', { data: null, error: { message: 'offline' } })
+    const { result } = await load()
+
+    expect(result.current).toMatchObject({ glucose: null, status: 'normal' })
   })
 
   it('does not show the glucose of another account', async () => {
