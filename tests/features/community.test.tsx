@@ -120,9 +120,7 @@ describe('community feed', () => {
     expect(queriesFor('comment_likes').map(operationOf)).toEqual(['insert'])
   })
 
-  // BUG: the previous state is read from inside a state updater, which React may run
-  // later; the service then receives `false` and inserts again instead of deleting.
-  it.fails('unlikes a comment that was already liked', async () => {
+  it('unlikes a comment that was already liked', async () => {
     onTable('comments_feed', { data: [commentRow({ is_liked_by_user: true, likes_count: 1 })] })
     await open()
     await userEvent.click(commentsButton())

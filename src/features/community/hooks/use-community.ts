@@ -65,14 +65,16 @@ export function useCommunity() {
   const toggleCommentLike = async (postId: string, commentId: string) => {
     if (!user) return;
 
-    let previousLikedState = false;
+    const comment = posts.find(p => p.id === postId)?.commentsList.find(c => c.id === commentId);
+    if (!comment) return;
+
+    const previousLikedState = comment.isLiked;
 
     setPosts(curr => curr.map(post => {
       if (post.id !== postId) return post;
 
       const updatedComments = post.commentsList.map(comment => {
         if (comment.id !== commentId) return comment;
-        previousLikedState = comment.isLiked;
         const isLiked = !comment.isLiked;
         return { ...comment, isLiked, likes: isLiked ? comment.likes + 1 : comment.likes - 1 };
       });
