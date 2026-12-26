@@ -38,7 +38,7 @@ def _repeated_lines(pages: list[str]) -> set[str]:
 def clean_text(text: str) -> str:
     text = text.replace("ﬁ", "fi").replace("ﬂ", "fl")
     text = re.sub(r"[\ue000-\uf8ff]", " ", text)  # bullets from symbol fonts
-    text = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", text)
+    text = re.sub(r"(\w)-[^\S\n]*\n\s*(\w)", r"\1\2", text)
     text = DOUBLED_WORD.sub(lambda match: match.group()[::2], text)
     return re.sub(r"\s+", " ", text).strip()
 

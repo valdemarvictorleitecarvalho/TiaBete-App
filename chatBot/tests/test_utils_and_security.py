@@ -45,6 +45,11 @@ def test_extract_pdf_text_drops_lines_repeated_on_most_pages(utils, monkeypatch)
     ("raw", "clean"),
     [
         ("carboi-\ndrato  e\n fibra", "carboidrato e fibra"),
+        ("carboi- \t\n\n  drato", "carboidrato"),
+        ("carboi-\r\ndrato", "carboidrato"),
+        ("pos- prandial", "pos- prandial"),
+        ("a-\nb-\nc", "ab- c"),
+        ("jejum -\ndepois", "jejum - depois"),
         ("signiﬁcant ﬂow", "significant flow"),
         ("\uf0a7 Retinopatia", "Retinopatia"),
         ("DDIIAAGGNNÓÓSSTTIICCOO  ação", "DIAGNÓSTICO ação"),

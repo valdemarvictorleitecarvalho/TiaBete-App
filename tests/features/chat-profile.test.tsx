@@ -148,6 +148,21 @@ describe('chat page', () => {
     ['a <span', false],
     ['<a <b>', false],
     ['<br>', true],
+    ['[a] [b](http://x', false],
+    ['[[a](', false],
+    ['intro\n[a](http://x\nmore text', false],
+    ['[a](http://x)\n[b](  )', false],
+    ['[a](\n)', false],
+    ['[a](x](y', false],
+    ['[a\nb](http://x', true],
+    ['](http://x [', true],
+    ['[a](http://x title', true],
+    ['<', false],
+    ['a < b > c < d', false],
+    ['<a\nb>', true],
+    ['a > b', true],
+    ['<a> <b', false],
+    ['<<br>', false],
   ])('considers "%s" safe to render: %s', (text, safe) => {
     expect(isSafeMDToChatRender(text)).toBe(safe)
   })

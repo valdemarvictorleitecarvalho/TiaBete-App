@@ -12,7 +12,7 @@ export const isSafeMDToChatRender = (text: string): boolean => {
   if (tildes % 2 !== 0) return false
 
   // links
-  if (/\[.*?\]\((?:[^\s)]*?\s*$|\s*\))/m.test(text)) return false
+  if (/^[^[\n\r\u2028\u2029]*\[.*\]\((?:[^\s)]*\s*$|\s*\))/m.test(text)) return false
 
   const boldAsterisks = (text.match(/\*\*/g) || []).length
   if (boldAsterisks % 2 !== 0) return false
@@ -20,7 +20,7 @@ export const isSafeMDToChatRender = (text: string): boolean => {
   const boldUnderscores = (text.match(/__/g) || []).length
   if (boldUnderscores % 2 !== 0) return false
   
-  if (/<([^>]*<|[^>]*$)/.test(text)) return false
+  if (/<[^<>]*(?:<|$)/.test(text)) return false
 
   return true
 }
