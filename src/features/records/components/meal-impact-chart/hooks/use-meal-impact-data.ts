@@ -2,8 +2,23 @@ import { useMemo } from "react";
 import type { MealImpactChartProps } from "../@types"; 
 
 /**
- * One chart point per exact instant, ascending. Meals and doses at the same instant are summed.
- * Basal doses are left out. `mealInsulin` counts only the doses given for a meal.
+ * How far apart a meal dose and a meal may be logged and still belong together. Beauchamp et al.
+ * (arXiv:2103.06708) pair each bolus with the closest meal within one hour before or after it,
+ * and note that meal times typed by the patient are unreliable.
+ */
+const MEAL_DOSE_WINDOW_MS = 60 * 60 * 1000;
+
+function nearestMealTime(time: number, mealTimes: number[]): number | undefined {
+  const distance = (mealTime: number) => Math.abs(mealTime - time);
+  return mealTimes
+    .filter((mealTime) => distance(mealTime) <= MEAL_DOSE_WINDOW_MS)
+    .sort((a, b) => distance(a) - distance(b))[0];
+}
+
+/**
+ * One chart point per instant, ascending. A meal dose joins the closest meal within
+ * `MEAL_DOSE_WINDOW_MS`; any other dose stays at its own time. Meals and doses on the same point
+ * are summed. Basal doses are left out. `mealInsulin` counts only the doses given for a meal.
  */
 export function useMealImpactData({ glucoseData, insulinData, mealData }: MealImpactChartProps) {
   return useMemo(() => {
@@ -28,9 +43,12 @@ export function useMealImpactData({ glucoseData, insulinData, mealData }: MealIm
         });
     });
 
+    const mealTimes = mealData.map(m => new Date(m.timestamp).getTime());
+
     insulinData.forEach(i => {
         if (i.type === 'basal') return;
-        const timeKey = new Date(i.timestamp).getTime();
+        const givenAt = new Date(i.timestamp).getTime();
+        const timeKey = i.reason === 'meal' ? nearestMealTime(givenAt, mealTimes) ?? givenAt : givenAt;
         const prev = dataMap.get(timeKey) || { timestamp: timeKey };
         dataMap.set(timeKey, { 
             ...prev, 
