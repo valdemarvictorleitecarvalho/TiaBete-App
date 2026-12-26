@@ -28,7 +28,10 @@ export type AuthContextData = {
 
   /** Merges `data` into the user metadata. Resolves to `false` on failure. */
   updateUserMetadata: (data: Record<string, unknown>) => Promise<boolean>;
-  /** Uploads the file and points `avatar_url` to it. Resolves to `false` on failure or without a user. */
+  /**
+   * Uploads the file, points `avatar_url` to it and then removes the replaced file, if that is
+   * possible. Resolves to `false` on failure or without a user.
+   */
   updateUserAvatar: (file: File) => Promise<boolean>;
 };
 

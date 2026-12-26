@@ -110,13 +110,14 @@ describe('sign up', () => {
   })
 
   it('uploads the avatar under the user id and saves its URL', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
     const { result } = await renderAuth()
 
     await act(async () => expect(await signUp(result, photo)).toBe(true))
 
     expect(supabase.storage.from).toHaveBeenCalledWith('avatars')
-    expect(supabase.storage.bucket.upload).toHaveBeenCalledWith('user-1.png', photo, { upsert: true })
-    expect(result.current.user?.user_metadata.avatar_url).toMatch(/^http:\/\/cdn\.test\/user-1\.png\?t=\d+$/)
+    expect(supabase.storage.bucket.upload).toHaveBeenCalledWith('user-1-1000.png', photo, { upsert: true })
+    expect(result.current.user?.user_metadata.avatar_url).toBe('http://cdn.test/user-1-1000.png')
   })
 
   it('still succeeds when only the avatar upload fails', async () => {
@@ -166,6 +167,52 @@ describe('avatar update', () => {
     expect(supabase.storage.bucket.upload).toHaveBeenCalledWith('user-1-1000.png', photo, { upsert: true })
     expect(result.current.user?.user_metadata.avatar_url).toBe('http://cdn.test/user-1-1000.png')
     expect(supabase.auth.refreshSession).toHaveBeenCalled()
+  })
+
+  const stored = (name: string) => `http://sb.test/storage/v1/object/public/avatars/${name}`
+
+  it.each([
+    ['user-1.png?t=5', 'user-1.png'],
+    ['user-1-500.jpg', 'user-1-500.jpg'],
+  ])('removes the previous file %s after the change', async (previous, removed) => {
+    const { result } = await renderAuth(fakeUser({ avatar_url: stored(previous) }))
+
+    expect(await update(result)).toBe(true)
+
+    expect(supabase.storage.bucket.remove).toHaveBeenCalledExactlyOnceWith([removed])
+  })
+
+  it.each([
+    ['there was none', undefined],
+    ['it is a Google picture', 'https://lh3.googleusercontent.com/a/x'],
+    ['it belongs to another user', stored('user-2.png')],
+  ])('removes nothing when %s', async (_case, avatar_url) => {
+    const { result } = await renderAuth(fakeUser({ avatar_url }))
+
+    expect(await update(result)).toBe(true)
+
+    expect(supabase.storage.bucket.remove).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['is refused', () => supabase.storage.bucket.remove.mockResolvedValue({ data: null, error: { message: 'x' } })],
+    ['throws', () => supabase.storage.bucket.remove.mockRejectedValue(new Error('offline'))],
+  ])('still succeeds when removing the previous file %s', async (_case, arrange) => {
+    arrange()
+    const { result } = await renderAuth(fakeUser({ avatar_url: stored('user-1.png') }))
+
+    expect(await update(result)).toBe(true)
+
+    expect(supabase.storage.bucket.remove).toHaveBeenCalled()
+  })
+
+  it('keeps the previous file when the change cannot be saved', async () => {
+    supabase.auth.updateUser.mockResolvedValue({ data: { user: null }, error: { message: 'x' } })
+    const { result } = await renderAuth(fakeUser({ avatar_url: stored('user-1.png') }))
+
+    expect(await update(result)).toBe(false)
+
+    expect(supabase.storage.bucket.remove).not.toHaveBeenCalled()
   })
 
   it.each([

@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@shared/services/supabase';
 import { AuthContext } from './auth-context';
-import { uploadImageForUser } from './utils';
+import { removeReplacedAvatar, uploadImageForUser } from './utils';
 
 /** Holds the Supabase session for the app and exposes it through `AuthContext`. */
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -95,22 +95,13 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     async (file: File) => {
       if (!user) return false;
 
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-      const filePath = fileName;
-
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) {
+      let avatarUrl: string;
+      try {
+        avatarUrl = await uploadImageForUser(user.id, file);
+      } catch (uploadError) {
         console.error("ERRO NO UPLOAD:", uploadError);
         return false;
       }
-
-      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const avatarUrl = data.publicUrl;
 
       const { data: result, error: updateError } = await supabase.auth.updateUser({
         data: { avatar_url: avatarUrl },
@@ -124,6 +115,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
         setUser(result.user);
         await supabase.auth.refreshSession(); 
       }
+
+      await removeReplacedAvatar(user.id, user.user_metadata?.avatar_url);
 
       return true;
     },

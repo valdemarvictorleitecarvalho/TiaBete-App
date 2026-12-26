@@ -85,6 +85,7 @@ export function keepAuthLoading() {
 const bucket = {
   upload: vi.fn(),
   getPublicUrl: vi.fn(),
+  remove: vi.fn(),
 }
 
 export const supabase = {
@@ -130,6 +131,7 @@ export function resetFakeSupabase() {
   })
   storage.from.mockReset().mockReturnValue(bucket)
   storage.bucket.upload.mockReset().mockResolvedValue({ error: null })
+  storage.bucket.remove.mockReset().mockResolvedValue({ data: [], error: null })
   storage.bucket.getPublicUrl.mockReset().mockImplementation((path: string) => ({
     data: { publicUrl: `http://cdn.test/${path}` },
   }))
