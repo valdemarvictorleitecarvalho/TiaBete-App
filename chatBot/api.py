@@ -3,9 +3,18 @@ from fastapi import FastAPI
 from assistant import answer, stream_answer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from contextlib import asynccontextmanager
+from rag import guidelines
 import json
 
-app = FastAPI(title="TiaBete API")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Load the search model now: the first question does not wait for it, and a
+    # broken index stops the startup.
+    guidelines()
+    yield
+
+app = FastAPI(title="TiaBete API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

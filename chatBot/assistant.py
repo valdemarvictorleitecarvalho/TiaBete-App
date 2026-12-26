@@ -4,7 +4,8 @@ import re
 from collections.abc import Iterable, Iterator
 
 from llm import ModelRateLimited, ModelUnavailable, ask_llm, stream_llm
-from prompt import build_messages
+from prompt import build_context, build_messages
+from rag import guidelines, title
 from security import DOSE_REFUSAL, is_dose_request, sanitize, suggests_dose
 
 MAX_CHARS = 1000
@@ -25,13 +26,14 @@ def answer(question: str) -> str:
     fixed = _fixed_answer(question)
     if fixed:
         return fixed
+    messages, sources = _prepare(question)
     try:
-        text = ask_llm(build_messages(sanitize(question)))
+        text = ask_llm(messages)
     except ModelUnavailable as error:
         return _failure_message(error)
     if suggests_dose(text):
         return DOSE_REFUSAL
-    return text or EMPTY
+    return text + sources if text else EMPTY
 
 
 def stream_answer(question: str) -> Iterator[str]:
@@ -41,9 +43,10 @@ def stream_answer(question: str) -> Iterator[str]:
         yield fixed
         return
 
+    messages, sources = _prepare(question)
     sent = ""
     try:
-        for sentence in _sentences(stream_llm(build_messages(sanitize(question)))):
+        for sentence in _sentences(stream_llm(messages)):
             if suggests_dose(sent + sentence):
                 yield _after(sent, DOSE_REFUSAL)
                 return
@@ -54,6 +57,8 @@ def stream_answer(question: str) -> Iterator[str]:
         return
     if not sent.strip():
         yield EMPTY
+    elif sources:
+        yield sources
 
 
 def _fixed_answer(question: str) -> str | None:
@@ -62,6 +67,17 @@ def _fixed_answer(question: str) -> str | None:
     if is_dose_request(question):
         return DOSE_REFUSAL
     return None
+
+
+def _prepare(question: str) -> tuple[list[dict], str]:
+    """The messages for the model, and the list of documents to add to its answer."""
+    question = sanitize(question)
+    # Some documents have dosing examples, which the model must not repeat.
+    found = [doc for doc in guidelines().search(question) if not suggests_dose(doc["text"])]
+    context = build_context([(title(doc), doc["text"]) for doc in found])
+    titles = dict.fromkeys(title(doc) for doc in found)
+    sources = "\n\n**Trechos consultados**\n" + "\n".join(f"- {name}" for name in titles)
+    return build_messages(question, context), sources if found else ""
 
 
 def _failure_message(error: ModelUnavailable) -> str:

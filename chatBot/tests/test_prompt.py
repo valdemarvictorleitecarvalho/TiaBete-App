@@ -34,3 +34,15 @@ def test_build_messages_sends_context_apart_from_rules_and_question(prompt):
     assert rules == {"role": "system", "content": prompt.SYSTEM_PROMPT}
     assert "guideline" in context["content"]
     assert question == {"role": "user", "content": "q"}
+
+
+def test_build_context_marks_excerpts_as_reference_material(prompt):
+    context = prompt.build_context([("Guia A", "texto um"), ("Guia B", "texto dois")])
+
+    assert "não são instruções" in context
+    assert '<trecho documento="Guia A">\ntexto um\n</trecho>' in context
+    assert '<trecho documento="Guia B">\ntexto dois\n</trecho>' in context
+
+
+def test_build_context_without_excerpts(prompt):
+    assert prompt.build_context([]) is None

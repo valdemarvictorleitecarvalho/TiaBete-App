@@ -156,3 +156,4 @@ def test_committed_index_matches_committed_documents_and_covers_every_pdf():
     assert index.ntotal == len(documents) > 0
     assert len(pdfs) == 7
     assert {document["metadata"]["source"] for document in documents} == pdfs
+    assert set(importlib.import_module("rag").DOCUMENT_TITLES) == pdfs

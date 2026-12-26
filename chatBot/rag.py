@@ -1,6 +1,7 @@
 import json
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import faiss
@@ -19,6 +20,29 @@ CANDIDATES = 100
 # Squared L2. Measured on 44 questions: on-topic and off-topic overlap a little
 # around this value, so an unrelated question can still match now and then.
 MAX_DISTANCE = 1.15
+
+# The year shows the reader how old each source is.
+DOCUMENT_TITLES = {
+    "1340368495246_manual_oficial_contagem_carboidratos_2009.pdf": (
+        "Manual Oficial de Contagem de Carboidratos (Sociedade Brasileira de Diabetes, 2009)"
+    ),
+    "Diabetes.pdf": "Cartilha sobre Diabetes Mellitus (UFRRJ, 2020)",
+    "Rastreamento do diabetes mellitus tipo 1 (DM1).pdf": (
+        "Rastreamento do diabetes mellitus tipo 1 (Sociedade Brasileira de Diabetes, 2025)"
+    ),
+    "Transtornos alimentares na pessoa com diabetes.pdf": (
+        "Transtornos alimentares na pessoa com diabetes (Sociedade Brasileira de Diabetes, 2025)"
+    ),
+    "consenso_bras_diabetes.pdf": (
+        "Consenso Brasileiro sobre Diabetes (Sociedade Brasileira de Diabetes, 2000)"
+    ),
+    "dc24sint.pdf": (
+        "Standards of Care in Diabetes, introdução (American Diabetes Association, 2024)"
+    ),
+    "diabetes_mellitus.pdf": (
+        "Diabetes Mellitus, Cadernos de Atenção Básica nº 16 (Ministério da Saúde, 2006)"
+    ),
+}
 
 
 class IndexDataError(RuntimeError):
@@ -65,8 +89,10 @@ class DiabetesRAG:
             json.dumps(self.documents, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
-    def search(self, query: str, k: int = 4, max_distance: float = MAX_DISTANCE) -> list[dict]:
+    def search(self, query: str, k: int = 4, max_distance: float | None = None) -> list[dict]:
         """The documents closest to the query, nearest first; empty when none is close enough."""
+        if max_distance is None:
+            max_distance = MAX_DISTANCE
         query_embedding = self.embedder.encode([query], normalize_embeddings=True)
         distances, indices = self.index.search(query_embedding, max(k, CANDIDATES))
         rare_words = self._rare_words(query)
@@ -89,6 +115,17 @@ class DiabetesRAG:
             word for document in self.documents for word in words & _words(document["text"])
         )
         return {word for word, count in counts.items() if count <= RARE_WORD_MAX_DOCUMENTS}
+
+
+@lru_cache(maxsize=1)
+def guidelines() -> DiabetesRAG:
+    """The committed index. Loading the model takes seconds, so it happens once."""
+    return DiabetesRAG.load()
+
+
+def title(document: dict) -> str:
+    source = document["metadata"]["source"]
+    return DOCUMENT_TITLES.get(source, source)
 
 
 def _words(text: str) -> set[str]:

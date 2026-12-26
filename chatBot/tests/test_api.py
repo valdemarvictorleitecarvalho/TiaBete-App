@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 
 from conftest import completion, connection_error, status_error, stream_chunk
 
+pytestmark = pytest.mark.usefixtures("empty_index")
+
 MAIN_SCRIPT = str(Path(__file__).resolve().parent.parent / "main.py")
 TOO_LONG = "Por favor, envie uma pergunta mais curta."
 
@@ -137,6 +139,120 @@ def test_hides_personal_data_and_keeps_the_end_of_the_question(ask, completions)
     sent = completions.calls[0]["messages"][-1]["content"]
     assert sent.startswith("CPF [ID] ")
     assert sent.endswith("fim da pergunta")
+
+
+def test_sends_the_close_excerpt_and_names_its_document(ask, completions, index_documents):
+    question = "Como guardar a insulina?"
+    index_documents({question: "diabetes_mellitus.pdf", "outro assunto": "Diabetes.pdf"})
+    reply(completions, "Na geladeira.")
+
+    answer = ask(question)
+
+    rules, excerpts, asked = completions.calls[0]["messages"]
+    assert question in excerpts["content"]
+    assert "outro assunto" not in excerpts["content"]
+    assert question not in rules["content"]
+    assert asked == {"role": "user", "content": question}
+    assert answer == (
+        "Na geladeira.\n\n**Trechos consultados**\n"
+        "- Diabetes Mellitus, Cadernos de Atenção Básica nº 16 (Ministério da Saúde, 2006)"
+    )
+
+
+def test_without_a_close_excerpt_names_no_document(ask, completions, index_documents):
+    index_documents({"outro assunto": "Diabetes.pdf"})
+    reply(completions, "Resposta.")
+
+    assert ask("Como guardar a insulina?") == "Resposta."
+    assert len(completions.calls[0]["messages"]) == 2
+
+
+def test_names_each_document_once(client, completions, load, index_documents, monkeypatch):
+    rag = load("rag")
+    index_documents({"a": "Diabetes.pdf", "b": "Diabetes.pdf", "c": "novo.pdf"})
+    monkeypatch.setattr(rag, "MAX_DISTANCE", 10)
+
+    answer = client.post("/chat", json={"question": "a"}).json()["answer"]
+
+    assert answer.count("Cartilha") == 1
+    # A document without a registered title is named after its file.
+    assert "- novo.pdf" in answer
+
+
+def test_does_not_send_an_excerpt_with_a_dose(
+    ask, completions, index_documents, load, monkeypatch
+):
+    monkeypatch.setattr(load("rag"), "MAX_DISTANCE", 10)
+    index_documents(
+        {"Aplicar 10 unidades de insulina": "consenso_bras_diabetes.pdf", "seguro": "Diabetes.pdf"}
+    )
+    reply(completions, "Resposta.")
+
+    answer = ask("O que é NPH?")
+
+    excerpts = completions.calls[0]["messages"][1]["content"]
+    assert "seguro" in excerpts
+    assert "10 unidades" not in excerpts
+    assert "Cartilha" in answer
+    assert "Consenso" not in answer
+
+
+@pytest.mark.parametrize("problem", ["error", "empty", "dose"])
+def test_names_no_document_without_a_model_answer(ask, completions, index_documents, problem):
+    index_documents({"O que é diabetes?": "Diabetes.pdf"})
+    if problem == "error":
+        completions.error = status_error(429)
+    else:
+        reply(completions, "" if problem == "empty" else "Aplique 4 unidades de insulina.")
+
+    assert "Trechos consultados" not in ask("O que é diabetes?")
+
+
+def test_personal_data_is_removed_before_the_search(ask, load, index_documents):
+    index_documents({"texto": "Diabetes.pdf"})
+    load("assistant")
+
+    ask("CPF 123.456.789-01")
+
+    guidelines = load("rag").guidelines()
+    assert guidelines.embedder.calls == [(["CPF [ID]"], True)]
+
+
+def test_search_model_is_loaded_once_at_startup(load, completions, index_documents, monkeypatch):
+    rag = load("rag")
+    index_documents({"texto": "Diabetes.pdf"})
+    loads = []
+    original = rag.DiabetesRAG.load.__func__
+    monkeypatch.setattr(
+        rag.DiabetesRAG, "load", classmethod(lambda cls: loads.append(1) or original(cls))
+    )
+
+    with TestClient(load("api").app) as client:
+        assert loads == [1]
+        for _ in range(3):
+            client.post("/chat", json={"question": "oi"})
+
+    assert loads == [1]
+
+
+def test_does_not_start_with_a_broken_index(load):
+    rag = load("rag")
+    (rag.DATA_DIR / "documents.json").unlink()
+
+    with pytest.raises(rag.IndexDataError), TestClient(load("api").app):
+        pass
+
+
+def test_largest_request_fits_the_free_tier(client, completions, index_documents, load, monkeypatch):
+    monkeypatch.setattr(load("rag"), "MAX_DISTANCE", 10)
+    index_documents({f"{n}" + "x" * 359: "diabetes_mellitus.pdf" for n in range(8)})
+
+    client.post("/chat", json={"question": "a" * 1000})
+
+    call = completions.calls[0]
+    characters = sum(len(message["content"]) for message in call["messages"])
+    # Portuguese takes 3 to 4 characters per token; 2.5 leaves a margin.
+    assert characters / 2.5 + call["max_completion_tokens"] < 4000
 
 
 def test_explains_the_rate_limit_in_portuguese(ask, completions):

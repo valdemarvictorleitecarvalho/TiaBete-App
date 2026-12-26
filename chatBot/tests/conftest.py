@@ -132,3 +132,22 @@ def load():
 def completions(load):
     """The stand-in for the Groq chat endpoint."""
     return load("llm").client().chat.completions
+
+
+@pytest.fixture
+def index_documents(load):
+    """Fill the search index with {text: source}. An equal question is at distance zero."""
+
+    def index(texts):
+        guidelines = load("rag").DiabetesRAG()
+        guidelines.add_documents(
+            [{"text": text, "metadata": {"source": source}} for text, source in texts.items()]
+        )
+        guidelines.save()
+
+    return index
+
+
+@pytest.fixture
+def empty_index(index_documents):
+    index_documents({})
