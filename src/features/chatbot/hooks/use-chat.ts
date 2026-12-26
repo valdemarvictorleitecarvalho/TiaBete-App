@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { sendMessage } from "../services/chat-api";
 import { useAutoResizeTextarea } from "./use-auto-resize-text-area";
 import { useAutoScroll } from "./use-auto-scroll";
@@ -20,7 +20,8 @@ export function useChat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useAutoResizeTextarea({ ref: textareaRef, value: input });
-  useAutoScroll({ ref: messagesEndRef, deps: [messages, isTyping, isStreaming] });
+  const scrollDeps = useMemo(() => [messages, isTyping, isStreaming], [messages, isTyping, isStreaming]);
+  useAutoScroll({ ref: messagesEndRef, deps: scrollDeps });
 
   const handleSend = async (text?: string) => {
     const messageText = text ?? input;

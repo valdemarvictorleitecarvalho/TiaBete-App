@@ -3,7 +3,7 @@ import type { UseAutoScrollProps } from "./@types";
 
 /**
  * Scrolls to `ref` when `ref` or the `deps` array changes. The array is compared by identity,
- * so a new literal scrolls on every render.
+ * so callers memoize it: a new literal would scroll on every render.
  */
 export function useAutoScroll({
   ref,

@@ -99,6 +99,23 @@ describe('chat page', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it('scrolls to the end when the conversation changes, not while the next question is typed', async () => {
+    reply('ok')
+    await open()
+    const scroll = vi.mocked(Element.prototype.scrollIntoView)
+    scroll.mockClear()
+
+    write('oi')
+    fireEvent.click(send())
+    await settle(1000)
+    expect(scroll).toHaveBeenCalled()
+
+    scroll.mockClear()
+    write('o')
+    write('oi')
+    expect(scroll).not.toHaveBeenCalled()
+  })
+
   it('reports a connection failure in the conversation', async () => {
     reply('', false)
     await open()
