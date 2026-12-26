@@ -2,14 +2,14 @@
 import type { Post, Comment } from "@features/community/@types";
 import { supabase } from "@shared/services/supabase";
 import { formatTime, getFirstName } from "@features/community/domain/post-format";
-import { mapBadges } from "./utils";
+import { mapBadges, toAvatarUrl } from "./utils";
 import type { CommentFeedDB, PostFeedDB } from "./@types";
 
 function toPost(p: PostFeedDB): Post {
   return {
     id: p.id,
     author: getFirstName(p.author_name),
-    avatar: p.author_avatar || "",
+    avatar: toAvatarUrl(p.author_avatar),
     time: formatTime(p.created_at),
     content: p.content,
     likes: p.likes_count || 0,
@@ -62,7 +62,7 @@ export const CommunityService = {
     return data.map((c) => ({
       id: c.id,
       author: getFirstName(c.author_name),
-      avatar: c.author_avatar || "",
+      avatar: toAvatarUrl(c.author_avatar),
       content: c.content,
       time: formatTime(c.created_at),
       likes: c.likes_count || 0,

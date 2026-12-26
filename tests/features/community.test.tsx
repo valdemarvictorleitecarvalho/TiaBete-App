@@ -89,7 +89,7 @@ describe('community feed', () => {
 
     await userEvent.click(commentsButton())
     expect(await screen.findByText('Oi!')).toBeInTheDocument()
-    expect(screen.getByAltText('João')).toHaveAttribute('src', 'j.png')
+    expect(screen.getByAltText('João')).toHaveAttribute('src', 'http://cdn.test/j.png')
 
     await userEvent.click(commentsButton())
     expect(screen.queryByText('Oi!')).not.toBeInTheDocument()

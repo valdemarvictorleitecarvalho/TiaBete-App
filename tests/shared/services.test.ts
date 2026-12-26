@@ -391,6 +391,16 @@ describe('community service', () => {
     }])
   })
 
+  it.each([
+    ['a file of the bucket', 'user-9.png?t=5', 'http://cdn.test/user-9.png?t=5'],
+    ['a Google picture', 'https://lh3.googleusercontent.com/a/x', 'https://lh3.googleusercontent.com/a/x'],
+    ['no picture', null, ''],
+  ])('shows the avatar from %s', async (_case, stored, shown) => {
+    onTable('posts_feed', { data: [{ ...post, author_avatar: stored }] })
+
+    await expect(CommunityService.getPosts()).resolves.toEqual([expect.objectContaining({ avatar: shown })])
+  })
+
   it('restricts "my posts" to the user', async () => {
     onTable('posts_feed', { data: [post] })
 
@@ -404,7 +414,7 @@ describe('community service', () => {
     })
 
     await expect(CommunityService.getComments('p1')).resolves.toEqual([
-      expect.objectContaining({ id: 'c1', author: 'Usuário', avatar: 'a.png', likes: 3, isLiked: false }),
+      expect.objectContaining({ id: 'c1', author: 'Usuário', avatar: 'http://cdn.test/a.png', likes: 3, isLiked: false }),
     ])
     expect(argsOf(queries[0], 'eq')).toEqual(['post_id', 'p1'])
   })
