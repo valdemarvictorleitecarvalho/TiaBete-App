@@ -1,0 +1,562 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { cloneElement, type ReactElement } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as dateFns from 'date-fns'
+import { RecordsPage } from '@features/records/records-page'
+import { useRecordsData } from '@features/records/hooks/use-records-data'
+import { ClinicalMetrics } from '@features/records/components/clinical-metrics'
+import { GlucoseHistoryChart } from '@features/records/components/glucose-history-chart'
+import { HourlyHeatmap } from '@features/records/components/hourly-heatmap'
+import { getCellBorder, getCellColor, useHourlyHeatmap } from '@features/records/components/hourly-heatmap/hooks/use-hourly-heatmap'
+import { MealImpactChart } from '@features/records/components/meal-impact-chart'
+import { useMealImpactData } from '@features/records/components/meal-impact-chart/hooks/use-meal-impact-data'
+import { CustomTooltip } from '@features/records/components/meal-impact-chart/components/custom-tooltip'
+import { normalizeDate } from '@features/records/components/meal-impact-chart/components/custom-tooltip/utils'
+import { RecordControls } from '@features/records/components/record-controls'
+import { RecordsTable } from '@features/records/components/records-table'
+import { TirChart } from '@features/records/components/tir-chart'
+import { renderCustomizedLabel } from '@features/records/components/tir-chart/components/render-customized-label'
+import { exportRecordCSV } from '@features/records/scripts/export-record-csv'
+import type { GlucoseEntry, InsulinEntry, MealEntry } from '@features/records/@types'
+import { bySelector } from '../support/dom'
+import { fakeUser } from '../support/fake-supabase'
+import { renderApp, renderAppHook } from '../support/render'
+
+// Real date-fns, with one function spied so a test can decide which instants have readings.
+vi.mock('date-fns', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('date-fns')>()
+  return { ...actual, eachMinuteOfInterval: vi.fn(actual.eachMinuteOfInterval) }
+})
+
+// jsdom has no layout: give the charts a fixed size so they draw.
+vi.mock('recharts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('recharts')>()),
+  ResponsiveContainer: ({ children }: { children: ReactElement<{ width: number; height: number }> }) =>
+    cloneElement(children, { width: 600, height: 300 }),
+}))
+
+const realDateFns = await vi.importActual<typeof import('date-fns')>('date-fns')
+const NOW = new Date(2026, 2, 10, 15, 0)
+const at = (hour: number, minute = 0, day = 10) => new Date(2026, 2, day, hour, minute).toISOString()
+
+const glucose = (value: number, timestamp = at(8), source: GlucoseEntry['source'] = 'sensor'): GlucoseEntry => ({
+  id: `${value}-${timestamp}`, value, timestamp, source,
+})
+const insulin = (over: Partial<InsulinEntry> = {}): InsulinEntry => ({
+  id: 'i1', timestamp: at(12), units: 6, type: 'rapid', reason: 'meal', ...over,
+})
+const meal = (over: Partial<MealEntry> = {}): MealEntry => ({
+  id: 'm1', timestamp: at(12, 30), carbs: 40, protein: 10, fat: 5, fiber: 3, calories: 250, foods: [], ...over,
+})
+
+beforeEach(() => {
+  vi.mocked(dateFns.eachMinuteOfInterval).mockReset().mockImplementation(realDateFns.eachMinuteOfInterval)
+  vi.useFakeTimers({ now: NOW })
+})
+
+const load = () => act(() => vi.advanceTimersByTimeAsync(800))
+
+/**
+ * The single place that knows how readings reach the hook today (generated inside it).
+ * When the data comes from storage, only these two helpers have to change.
+ */
+function givenReadingsAt(dates: Date[]) {
+  vi.mocked(dateFns.eachMinuteOfInterval).mockReturnValue(dates)
+}
+
+async function statsFor(values: number[]) {
+  givenReadingsAt(values.map((_, i) => new Date(2026, 2, 10, 0, i * 15)))
+  const view = renderAppHook(useRecordsData)
+
+  // Before 06:00 the generator yields `105 + 10 * random`, so `random` selects the exact value.
+  // Stubbed only now: the router also draws random numbers while mounting.
+  const draws = values.flatMap((value) => [(value - 105) / 10, 0])
+  let next = 0
+  vi.spyOn(Math, 'random').mockImplementation(() => draws[next++ % draws.length])
+  await load()
+
+  expect(view.result.current.rawData.map((r) => r.value)).toEqual(values)
+  return view.result.current.stats!
+}
+
+describe('clinical statistics', () => {
+  it('computes mean, GMI, deviation and variability', async () => {
+    const stats = await statsFor([100, 140, 180, 220])
+
+    expect(stats).toMatchObject({ averageGlucose: 160, gmi: 7.1, stdDev: 45, cv: 28 })
+  })
+
+  it.each([
+    [53, 'veryLow'], [54, 'low'], [69, 'low'], [70, 'target'],
+    [180, 'target'], [181, 'high'], [250, 'high'], [251, 'veryHigh'],
+  ])('counts %i mg/dL as %s', async (value, range) => {
+    const { tir } = await statsFor([value])
+
+    expect(tir).toEqual({ veryLow: 0, low: 0, target: 0, high: 0, veryHigh: 0, [range]: 100 })
+  })
+
+  it('expresses time in range as percentages of the readings', async () => {
+    const { tir } = await statsFor([50, 100, 110, 200])
+
+    expect(tir).toEqual({ veryLow: 25, low: 0, target: 50, high: 25, veryHigh: 0 })
+  })
+
+  it('has no statistics before data arrives', () => {
+    const { result } = renderAppHook(useRecordsData)
+
+    expect(result.current).toMatchObject({ loading: true, stats: null, chartData: [] })
+  })
+})
+
+describe('records period', () => {
+  it('covers only the chosen day in daily view', async () => {
+    const { result } = renderAppHook(useRecordsData)
+    act(() => result.current.setSpecificDate(new Date(2026, 1, 1)))
+    await load()
+
+    const days = new Set(result.current.rawData.map((r) => new Date(r.timestamp).getDate()))
+    expect([...days]).toEqual([1])
+    expect(result.current.chartData).toHaveLength(result.current.rawData.length)
+  })
+
+  it('attaches insulin and meals to the chart points less than 20 minutes away', async () => {
+    const { result } = renderAppHook(useRecordsData)
+    await load()
+    const { chartData, insulinData, mealData } = result.current
+    const near = (a: number, b: string) => Math.abs(a - Date.parse(b)) < 20 * 60_000
+
+    for (const point of chartData) {
+      expect(point.insulin).toBe(insulinData.find((i) => near(point.timestamp, i.timestamp))?.units)
+      expect(point.carbs).toBe(mealData.find((m) => near(point.timestamp, m.timestamp))?.carbs)
+      expect(point.isHigh).toBe(point.glucose! > 180)
+      expect(point.isLow).toBe(point.glucose! < 70)
+    }
+  })
+
+  it('charts one point per reading over 7 days', async () => {
+    const { result } = renderAppHook(useRecordsData)
+    act(() => result.current.setPeriod('7D'))
+    await load()
+
+    expect(result.current.chartData).toHaveLength(result.current.rawData.length)
+  })
+
+  it('charts one daily average per day over 30 days', async () => {
+    const { result } = renderAppHook(useRecordsData)
+    act(() => result.current.setPeriod('30D'))
+    await load()
+
+    const days = new Set(result.current.rawData.map((r) => r.timestamp.slice(0, 10)))
+    expect(result.current.chartData).toHaveLength(days.size)
+    const first = result.current.rawData.filter((r) => r.timestamp.startsWith([...days][0]))
+    expect(result.current.chartData[0].glucose).toBe(Math.round(first.reduce((sum, r) => sum + r.value, 0) / first.length))
+  })
+
+  // BUG: readings are grouped by UTC date, so west of Greenwich the evening
+  // readings are averaged into the following day.
+  it.fails('groups the 30-day chart by local calendar day', async () => {
+    givenReadingsAt([new Date(2026, 2, 9, 20), new Date(2026, 2, 9, 22)])
+    const { result } = renderAppHook(useRecordsData)
+    act(() => result.current.setPeriod('30D'))
+    await load()
+
+    expect(result.current.chartData).toHaveLength(1)
+  })
+})
+
+describe('RecordsPage', () => {
+  async function renderPage() {
+    renderApp(<RecordsPage />, { user: fakeUser() })
+    await act(() => vi.advanceTimersByTimeAsync(0))
+  }
+
+  it('shows metrics, charts and timeline once loaded', async () => {
+    await renderPage()
+    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
+
+    await load()
+
+    for (const title of ['Glicose Média', 'Visão Geral (Hoje)', 'Tempo no Alvo (TIR)', 'Interação Alimentar', 'Timeline de Registros']) {
+      expect(screen.getByText(title)).toBeInTheDocument()
+    }
+    expect(screen.getByRole('heading', { name: /Padrões de Horários/ })).toBeInTheDocument()
+  })
+
+  it('hides the daily-only sections in the overview', async () => {
+    await renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Visão Geral' }))
+    await load()
+
+    expect(screen.getByText('Tendência do Período')).toBeInTheDocument()
+    expect(screen.getByText('Padrões de Horários (7D)')).toBeInTheDocument()
+    expect(screen.queryByText('Timeline de Registros')).not.toBeInTheDocument()
+    expect(screen.queryByText('Interação Alimentar')).not.toBeInTheDocument()
+  })
+
+  it('exports the loaded records', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    await renderPage()
+    await load()
+
+    fireEvent.click(screen.getByRole('button', { name: /Exportar/ }))
+
+    expect(click).toHaveBeenCalled()
+  })
+
+  it('opens and closes the guide', async () => {
+    await renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Guia do Prontuário Digital/ }))
+    expect(screen.getByText('O que é este prontuário?')).toBeInTheDocument()
+
+    fireEvent.click(bySelector('.close-btn'))
+    act(() => void vi.advanceTimersByTime(300))
+
+    expect(screen.queryByText('O que é este prontuário?')).not.toBeInTheDocument()
+  })
+})
+
+describe('CSV export', () => {
+  function exportCsv(data: Parameters<typeof exportRecordCSV>[0]) {
+    let link: HTMLAnchorElement | undefined
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      link = this
+    })
+    exportRecordCSV(data)
+    const href = link!.getAttribute('href')!
+    return {
+      link: link!,
+      href,
+      lines: decodeURI(href.replace('data:text/csv;charset=utf-8,', '')).split('\n'),
+    }
+  }
+  const local = (iso: string) => new Date(iso).toLocaleString()
+
+  it('writes a header and one line per glucose, insulin and meal record', () => {
+    const { lines, link } = exportCsv({
+      rawData: [glucose(100), glucose(90, at(9), 'manual')],
+      insulinData: [insulin()],
+      mealData: [meal({ description: 'Almoço' }), meal({ id: 'm2', description: undefined })],
+    })
+
+    expect(lines).toEqual([
+      'Tipo,Data/Hora,Valor,Detalhes',
+      `Glicose,${local(at(8))},100,Sensor`,
+      `Glicose,${local(at(9))},90,Manual`,
+      `Insulina,${local(at(12))},6,rapid (meal)`,
+      `Refeição,${local(at(12, 30))},40,Almoço`,
+      `Refeição,${local(at(12, 30))},40,10g Prot • 5g Gord`,
+    ])
+    expect(link.getAttribute('download')).toBe(`prontuario_${NOW.toISOString()}.csv`)
+    expect(link).not.toBeInTheDocument()
+  })
+
+  it('writes only the header without data', () => {
+    const { lines } = exportCsv({ rawData: [], insulinData: [], mealData: [] })
+
+    expect(lines).toEqual(['Tipo,Data/Hora,Valor,Detalhes'])
+  })
+
+  // BUG: cells are not quoted; the localized date itself contains a comma, shifting every column.
+  it.fails('keeps four columns per row', () => {
+    const { lines } = exportCsv({ rawData: [glucose(100)], insulinData: [], mealData: [] })
+
+    expect(lines[1].split(',')).toHaveLength(4)
+  })
+
+  // BUG: encodeURI leaves "#" as is, so the browser cuts the file at the first "#".
+  it.fails('keeps text after a "#"', () => {
+    const { href } = exportCsv({ rawData: [], insulinData: [], mealData: [meal({ description: 'Prato #2' })] })
+
+    expect(href).not.toContain('#')
+  })
+})
+
+describe('ClinicalMetrics', () => {
+  const stats = {
+    averageGlucose: 150, gmi: 6.9, stdDev: 30, cv: 35, totalInsulinAvg: 40, basalBolusRatio: '', avgCarbs: 0,
+    tir: { veryLow: 0, low: 0, target: 100, high: 0, veryHigh: 0 },
+  }
+
+  it('shows the given statistics', () => {
+    render(<ClinicalMetrics stats={stats} />)
+
+    for (const text of ['150', '6.9%', '40']) expect(screen.getByText(text)).toBeInTheDocument()
+  })
+
+  it.each([
+    [35, 'rgb(16, 185, 129)'],
+    [36, 'rgb(245, 158, 11)'],
+  ])('colours a variability of %i%% as %s', (cv, color) => {
+    render(<ClinicalMetrics stats={{ ...stats, cv }} />)
+
+    expect(screen.getByText(`${cv}%`).style.color).toBe(color)
+  })
+})
+
+describe('charts', () => {
+  const points = [{ timestamp: Date.parse(at(8)), glucose: 100 }, { timestamp: Date.parse(at(9)), glucose: 190 }]
+
+  it('history chart is titled by period and formats its axes', () => {
+    const { container, rerender } = render(<GlucoseHistoryChart data={points} period="1D" />)
+    expect(screen.getByText('Visão Geral (Hoje)')).toBeInTheDocument()
+    expect(container).toHaveTextContent('08:00')
+    expect(container).toHaveTextContent('mg/dL')
+
+    rerender(<GlucoseHistoryChart data={points} period="7D" />)
+    expect(screen.getByText('Tendência do Período')).toBeInTheDocument()
+    expect(container).toHaveTextContent('10/03')
+
+    rerender(<GlucoseHistoryChart data={[]} period="7D" />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('history chart describes the hovered point', async () => {
+    vi.useRealTimers()
+    const { container } = render(<GlucoseHistoryChart data={points} period="1D" />)
+
+    const wrapper = bySelector('.recharts-wrapper')
+    wrapper.getBoundingClientRect = () => new DOMRect(0, 0, 600, 300)
+    Object.defineProperties(wrapper, { offsetWidth: { value: 600 }, offsetHeight: { value: 300 } })
+
+    fireEvent.mouseMove(wrapper, { clientX: 75, clientY: 100 })
+
+    await waitFor(() => expect(container).toHaveTextContent('10/03 08:00'))
+    expect(container).toHaveTextContent('100 mg/dL')
+  })
+
+  it('time-in-range chart only has slices for ranges with readings', () => {
+    const { container } = render(<TirChart tir={{ veryLow: 10, low: 10, target: 80, high: 0, veryHigh: 0 }} />)
+    act(() => void vi.advanceTimersByTime(3000))
+
+    expect(container).toHaveTextContent('Abaixo')
+    expect(container).toHaveTextContent('Meta')
+    expect(container).not.toHaveTextContent('Acima')
+  })
+
+  it('labels slices from 5% up, with a rounded percentage', () => {
+    const { container, rerender } = render(<svg>{renderCustomizedLabel({ percent: 0.256, outerRadius: 10 })}</svg>)
+    expect(container).toHaveTextContent('26%')
+
+    rerender(<svg>{renderCustomizedLabel({ percent: 0.04 })}</svg>)
+    expect(container).not.toHaveTextContent('%')
+  })
+
+  it('meal impact chart renders only with data', () => {
+    const empty = render(<MealImpactChart glucoseData={[]} insulinData={[]} mealData={[]} />)
+    expect(empty.container).toBeEmptyDOMElement()
+    empty.unmount()
+
+    render(<MealImpactChart glucoseData={[glucose(100)]} insulinData={[insulin({ reason: 'correction' })]} mealData={[meal()]} />)
+    expect(screen.getByText('Interação Alimentar')).toBeInTheDocument()
+  })
+
+  it('merges records of the same instant, skipping basal insulin', () => {
+    const data = {
+      glucoseData: [glucose(120, at(12))],
+      mealData: [meal({ timestamp: at(12), carbs: 10 }), meal({ timestamp: at(12), carbs: 5 })],
+      insulinData: [insulin({ units: 2 }), insulin({ units: 3, reason: 'correction' }), insulin({ type: 'basal', units: 20, timestamp: at(7) })],
+    }
+    const { result } = renderAppHook(() => useMealImpactData(data))
+
+    expect(result.current).toEqual([{
+      timestamp: Date.parse(at(12)), glucose: 120, carbs: 15, protein: 20, fat: 10, fiber: 6, calories: 500,
+      insulin: 5, insulinType: 'correction',
+    }])
+  })
+})
+
+describe('meal impact tooltip', () => {
+  const show = (payload: Record<string, unknown>, label: unknown = Date.parse(at(12, 5))) =>
+    render(<CustomTooltip active payload={[{ payload }] as never} label={label as never} />)
+
+  it('shows glucose, insulin, macros and the effective ratio', () => {
+    const { container } = show({ glucose: 130, insulin: 4, insulinType: 'meal', carbs: 50, protein: 12.4, fat: 3, fiber: 2, calories: 300 })
+
+    expect(container).toHaveTextContent('12:05')
+    expect(container).toHaveTextContent('Refeição')
+    expect(container).toHaveTextContent('130 mg/dL')
+    expect(container).toHaveTextContent('Insulina (Bolus)4 UI')
+    expect(container).toHaveTextContent('12g')
+    expect(container).toHaveTextContent('1 : 12.5')
+  })
+
+  it('names corrections and omits what was not recorded', () => {
+    const { container } = show({ insulin: 2, insulinType: 'correction' })
+
+    expect(container).toHaveTextContent('Insulina (Correção)')
+    expect(container).not.toHaveTextContent('Glicose')
+    expect(container).not.toHaveTextContent('Macros')
+    expect(container).not.toHaveTextContent('Razão')
+  })
+
+  it.each([
+    ['inactive', <CustomTooltip key="a" active={false} payload={[{ payload: { glucose: 1 } }] as never} label={0 as never} />],
+    ['without data', <CustomTooltip key="b" active payload={[{ payload: {} }] as never} label={0 as never} />],
+    ['with an unreadable time', <CustomTooltip key="c" active payload={[{ payload: { glucose: 1 } }] as never} label={'x' as never} />],
+  ])('is hidden when %s', (_case, element) => {
+    expect(render(element).container).toBeEmptyDOMElement()
+  })
+
+  it('accepts dates, timestamps and ISO strings', () => {
+    expect(normalizeDate(NOW)).toBe(NOW)
+    expect(normalizeDate(NOW.getTime())).toEqual(NOW)
+    expect(normalizeDate(NOW.toISOString())).toEqual(NOW)
+    expect(normalizeDate('nope')).toBeNull()
+    expect(normalizeDate(undefined)).toBeNull()
+  })
+})
+
+describe('hourly heatmap', () => {
+  it('averages the readings of each day and hour', () => {
+    const data = [glucose(100, at(8, 0)), glucose(121, at(8, 30)), glucose(90, at(9, 0, 9))]
+    const { result } = renderAppHook(() => useHourlyHeatmap(data, '7D'))
+
+    expect(result.current.days).toEqual(['2026-03-09', '2026-03-10'])
+    expect(result.current.hours).toHaveLength(24)
+    expect(result.current.matrix).toMatchObject({ '2026-03-10-8': 111, '2026-03-09-9': 90, '2026-03-10-9': null })
+  })
+
+  it.each([['1D', 14], ['7D', 7], ['30D', 30]] as const)('keeps the latest days for %s (%i)', (period, limit) => {
+    const data = Array.from({ length: 40 }, (_, i) => glucose(100, new Date(2026, 0, i + 1, 12).toISOString()))
+    const { result } = renderAppHook(() => useHourlyHeatmap(data, period))
+
+    expect(result.current.days).toHaveLength(limit)
+    expect(result.current.days.at(-1)).toBe('2026-02-09')
+  })
+
+  it.each([
+    [null, '#F3F4F6', 'transparent'],
+    [69, '#FECACA', '#EF4444'],
+    [70, '#D1FAE5', '#10B981'],
+    [180, '#D1FAE5', '#10B981'],
+    [181, '#FDE68A', '#F59E0B'],
+  ])('colours %s', (value, background, border) => {
+    expect([getCellColor(value), getCellBorder(value)]).toEqual([background, border])
+  })
+
+  it('draws a row per day with a description per cell', () => {
+    render(<HourlyHeatmap data={[glucose(100)]} period="1D" />)
+
+    expect(screen.getByRole('heading')).toHaveTextContent('Padrões de Horários')
+    expect(screen.getByTitle('100 mg/dL em 10/03 às 8h')).toHaveTextContent('100')
+    expect(screen.getAllByTitle('Sem dados')).toHaveLength(23)
+  })
+
+  it('renders nothing without readings', () => {
+    expect(render(<HourlyHeatmap data={[]} period="7D" />).container).toBeEmptyDOMElement()
+  })
+})
+
+describe('record controls', () => {
+  function renderControls(period: '1D' | '7D' | '30D') {
+    const setPeriod = vi.fn()
+    const setDate = vi.fn()
+    render(<RecordControls period={period} setPeriod={setPeriod} date={NOW} setDate={setDate} />)
+    return { setPeriod, setDate }
+  }
+
+  it('shows the day in words and picks another one in local time', () => {
+    const { setDate } = renderControls('1D')
+    expect(screen.getByText('terça-feira, 10 de março')).toBeInTheDocument()
+    const input = bySelector<HTMLInputElement>('input[type="date"]')
+
+    fireEvent.change(input, { target: { value: '2026-03-01' } })
+    fireEvent.change(input, { target: { value: '' } })
+
+    expect(setDate).toHaveBeenCalledTimes(1)
+    expect(setDate).toHaveBeenCalledWith(new Date(2026, 2, 1))
+  })
+
+  it('opens the native date picker, with a fallback when unsupported', () => {
+    renderControls('1D')
+    const input = bySelector<HTMLInputElement>('input[type="date"]')
+    const click = vi.spyOn(input, 'click')
+
+    fireEvent.click(bySelector('.date-display'))
+    expect(click).toHaveBeenCalled()
+
+    input.showPicker = vi.fn()
+    fireEvent.click(bySelector('.date-display'))
+    expect(input.showPicker).toHaveBeenCalled()
+  })
+
+  it('switches between the day and the overview periods', async () => {
+    vi.useRealTimers()
+    const { setPeriod } = renderControls('7D')
+
+    for (const name of ['Dia Específico', 'Visão Geral', '7D', '30D']) {
+      await userEvent.click(screen.getByRole('button', { name }))
+    }
+
+    expect(setPeriod.mock.calls.flat()).toEqual(['1D', '7D', '7D', '30D'])
+  })
+})
+
+describe('records table', () => {
+  function open(glucoseData: GlucoseEntry[], insulinData: InsulinEntry[], mealData: MealEntry[]) {
+    // React warns about the missing key on the row fragment.
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<RecordsTable glucoseData={glucoseData} insulinData={insulinData} mealData={mealData} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Timeline de Registros' }))
+    return screen.getAllByRole('row').slice(1)
+  }
+
+  it('starts collapsed and can be collapsed again', () => {
+    render(<RecordsTable glucoseData={[]} insulinData={[]} mealData={[]} />)
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const header = screen.getByRole('button')
+
+    fireEvent.click(header)
+    expect(screen.getByText('Sem registros neste período.')).toBeInTheDocument()
+    fireEvent.click(header)
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('lists every record, newest first', () => {
+    const rows = open(
+      [glucose(60, at(7)), glucose(100, at(8), 'manual'), glucose(200, at(9))],
+      [insulin({ reason: 'correction', type: 'mixed' })],
+      [meal({ description: 'Almoço' })],
+    )
+
+    expect(rows.map((r) => r.textContent)).toEqual([
+      '10/03 12:3040 gAlmoço',
+      '10/03 12:006 UIMista (Correção)',
+      '10/03 09:00200 mg/dLSensor Libre',
+      '10/03 08:00100 mg/dLGlicemia Manual',
+      '10/03 07:0060 mg/dLSensor Libre',
+    ])
+    expect(within(rows[2]).getByText('200')).toHaveClass('high')
+    expect(within(rows[3]).getByText('100')).toHaveClass('normal')
+    expect(within(rows[4]).getByText('60')).toHaveClass('low')
+  })
+
+  it('groups the foods of one meal and expands its details', () => {
+    const [row] = open([], [], [
+      meal({ description: undefined, food_name: 'Arroz', grams: 100, foods: undefined as never }),
+      meal({ id: 'm2', description: 'Jantar', food_name: 'Ovo', grams: 50, portion_label: '1 unidade', foods: undefined as never }),
+      meal({ id: 'm3', description: 'Ceia', foods: [{ food_name: 'Pão', grams: 30 }] }),
+    ])
+    expect(row).toHaveTextContent('120 g')
+    expect(row).toHaveTextContent('Jantar, Ceia')
+
+    fireEvent.click(row)
+    expect(screen.getByText('Alimentos Consumidos')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Arroz100g (100g)', 'Ovo1 unidade (50g)', 'Pão30g',
+    ])
+    expect(screen.getByText('750')).toBeInTheDocument()
+
+    fireEvent.click(row)
+    expect(screen.queryByText('Alimentos Consumidos')).not.toBeInTheDocument()
+  })
+
+  it('only meals expand, and unnamed ones get a default label', () => {
+    const rows = open([glucose(100)], [], [meal()])
+
+    fireEvent.click(rows[1])
+    expect(screen.getAllByRole('row')).toHaveLength(3)
+    expect(rows[0]).toHaveTextContent('Refeição Registrada')
+  })
+})
