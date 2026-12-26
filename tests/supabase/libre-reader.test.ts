@@ -123,6 +123,12 @@ describe('libre-reader function', () => {
     expect(mock.mock.calls[1][1]?.headers).toMatchObject({ Authorization: 'Bearer tok', 'Account-Id': sha('uid') })
   })
 
+  it('returns the reading in mg/dL when the account uses another unit', async () => {
+    libreAnswers(loggedIn, connections, graph([{ ...measurement, Value: 6.8, ValueInMgPerDl: 123 }]))
+
+    expect(await (await call()).json()).toMatchObject({ value: 123 })
+  })
+
   it.each([
     ['eu', 'https://api-eu.libreview.io'],
     ['https://api-eu2.libreview.io', 'https://api-eu2.libreview.io'],

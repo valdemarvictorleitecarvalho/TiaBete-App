@@ -30,7 +30,8 @@ Deno.serve(async (req) => {
 
     return new Response(
       JSON.stringify({ 
-        value: latest.Value, 
+        // `Value` follows the unit of the account (mg/dL or mmol/L); the app labels mg/dL.
+        value: latest.ValueInMgPerDl ?? latest.Value, 
         trend: latest.TrendArrow, 
         date: latest.FactoryTimestamp,
         isHigh: latest.isHigh,
