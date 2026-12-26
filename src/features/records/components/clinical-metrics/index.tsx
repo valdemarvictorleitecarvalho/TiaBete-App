@@ -24,7 +24,7 @@ export const ClinicalMetrics = ({ stats }: { stats: ClinicalStats }) => {
             <strong>--</strong>
           ) : (
             <strong style={{ color: stats.cv <= MAX_STABLE_CV ? '#10B981' : '#F59E0B' }}>
-              {stats.cv}%
+              {Math.round(stats.cv)}%
             </strong>
           )}
         </div>

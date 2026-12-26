@@ -91,7 +91,8 @@ describe('clinical statistics', () => {
   it('computes mean, deviation and variability', async () => {
     const stats = await statsFor([100, 140, 180, 220])
 
-    expect(stats).toMatchObject({ averageGlucose: 160, stdDev: 45, cv: 28 })
+    expect(stats).toMatchObject({ averageGlucose: 160, stdDev: 45 })
+    expect(stats.cv).toBeCloseTo(27.95, 2)
   })
 
   it.each([
@@ -560,6 +561,12 @@ describe('ClinicalMetrics', () => {
     render(<ClinicalMetrics stats={{ ...stats, cv }} />)
 
     expect(screen.getByText(`${cv}%`).style.color).toBe(color)
+  })
+
+  it('judges the variability before rounding it for display', () => {
+    render(<ClinicalMetrics stats={{ ...stats, cv: 36.4 }} />)
+
+    expect(screen.getByText('36%').style.color).toBe('rgb(245, 158, 11)')
   })
 })
 

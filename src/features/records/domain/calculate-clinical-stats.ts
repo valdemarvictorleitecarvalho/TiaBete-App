@@ -30,7 +30,8 @@ function summarizeGlucose(readings: GlucoseEntry[]) {
   return {
     averageGlucose: Math.round(avg),
     stdDev: stdDev === null ? null : Math.round(stdDev),
-    cv: stdDev === null ? null : Math.round((stdDev / avg) * 100),
+    // Unrounded: it is compared with a limit. Multiplying first keeps an exact 36 exact.
+    cv: stdDev === null ? null : (stdDev * 100) / avg,
     tir: shareByRange(values),
   };
 }

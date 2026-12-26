@@ -31,6 +31,12 @@ describe('calculateClinicalStats', () => {
     })
   })
 
+  it('keeps the variability unrounded, so the stability limit is exact', () => {
+    // Mean 100, standard deviation 36.4.
+    expect(stats({ glucose: [reading(63.6), reading(136.4)] })?.cv).toBeCloseTo(36.4)
+    expect(stats({ glucose: [reading(64), reading(136)] })?.cv).toBe(36)
+  })
+
   it('needs two readings for the variability', () => {
     expect(stats({ glucose: [reading(100)] })).toMatchObject({ averageGlucose: 100, stdDev: null, cv: null })
   })
