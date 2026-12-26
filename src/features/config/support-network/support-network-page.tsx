@@ -1,7 +1,6 @@
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
 import { ConfirmButton } from "@shared/components/confirm-button";
-import { WarningCircleIcon } from "@phosphor-icons/react";
 import { SupportNetworkCard } from "./components/support-network-card";
 import { AddContactForm } from "./components/add-contact-form";
 import { useSupportNetwork } from "./hooks/use-support-network";
@@ -17,8 +16,7 @@ export const ConfigSupportNetworkPage = () => {
     formState,
     addContact,
     removeContact,
-    sendEmergencyMessage,
-    alertAll
+    sendEmergencyMessage
   } = useSupportNetwork();
 
   if (isAdding) {
@@ -70,13 +68,9 @@ export const ConfigSupportNetworkPage = () => {
             Crie sua lista de confiança. Adicione pessoas próximas que podem te ajudar em caso de emergência
           </p>
 
-          {contacts.length > 0 && (
-            <button className="emergency-alert-all-btn" onClick={alertAll}>
-              <div className="pulse-ring"></div>
-              <WarningCircleIcon size={32} weight="fill" />
-              <span>ALERTA DE EMERGÊNCIA (TODOS)</span>
-            </button>
-          )}
+          <p className="support-network-description">
+            Use o botão do WhatsApp de cada contato para pedir ajuda. Os contatos ainda não ficam salvos depois que você sai desta tela.
+          </p>
         </div>
 
         <div className="contacts-list-wrapper">

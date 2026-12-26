@@ -1,21 +1,14 @@
 import { useState } from "react";
 import type { SupportContact } from "./@types";
 
+// wa.me only takes digits with the country code. A Brazilian number with area code has 10 or 11 digits.
+function toWhatsAppNumber(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length <= 11 ? `55${digits}` : digits;
+}
+
 export function useSupportNetwork() {
-  const [contacts, setContacts] = useState<SupportContact[]>([
-    {
-      id: "1",
-      name: "Mãe",
-      phone: "(11) 99999-9999",
-      address: "Rua das Flores, 123",
-    },
-    {
-      id: "2",
-      name: "Dr. João (Endócrino)",
-      phone: "(11) 98888-8888",
-      address: "Av. Paulista, 1000 - Sala 4",
-    },
-  ]);
+  const [contacts, setContacts] = useState<SupportContact[]>([]);
 
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -51,15 +44,8 @@ export function useSupportNetwork() {
 
   const sendEmergencyMessage = (contact: SupportContact) => {
     const message = `SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${contact.address ? "casa/trabalho" : "uma emergência"}.`;
-    const url = `https://wa.me/${contact.phone}?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${toWhatsAppNumber(contact.phone)}?text=${encodeURIComponent(message)}`;
     globalThis.open(url, "_blank");
-  };
-
-  const alertAll = () => {
-    if (contacts.length === 0) return;
-    
-    const names = contacts.map(c => c.name).join(", ");
-    console.log(`🚨 MOCK: Mensagem de emergência enviada para: ${names}`);
   };
 
   return {
@@ -74,7 +60,6 @@ export function useSupportNetwork() {
     },
     addContact,
     removeContact,
-    sendEmergencyMessage,
-    alertAll
+    sendEmergencyMessage
   };
 }

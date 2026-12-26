@@ -371,8 +371,7 @@ describe('support network', () => {
     expect(decodeURIComponent(url)).toContain(`SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${place}.`)
   })
 
-  // BUG: the phone goes into the wa.me URL with its formatting and without country code.
-  it.fails('builds a valid WhatsApp link from a formatted phone', async () => {
+  it('builds a valid WhatsApp link from a formatted phone', async () => {
     const openWindow = vi.fn()
     vi.stubGlobal('open', openWindow)
     await openNetwork()
@@ -380,18 +379,22 @@ describe('support network', () => {
 
     fireEvent.click(cardOf('Carla').querySelector('.alert')!)
 
-    expect(openWindow.mock.calls[0][0]).toMatch(/^https:\/\/wa\.me\/\d+\?/)
+    expect(openWindow.mock.calls[0][0]).toContain('https://wa.me/5511911112222?')
   })
 
-  it('removes contacts until the empty state, where no alert is offered', async () => {
+  it('starts empty and offers no alert to everyone at once', async () => {
+    await openNetwork()
+
+    expect(cards()).toHaveLength(0)
+    await addContact('Carla', '1')
+    expect(screen.queryByRole('button', { name: /ALERTA DE EMERGÊNCIA/ })).not.toBeInTheDocument()
+  })
+
+  it('removes contacts until the empty state', async () => {
     await openNetwork()
     await addContact('Carla', '1')
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-    fireEvent.click(screen.getByRole('button', { name: /ALERTA DE EMERGÊNCIA/ }))
-
     for (const card of cards()) fireEvent.click(card.querySelector('.delete')!)
 
     expect(screen.getByText('Você ainda não tem contatos de emergência cadastrados.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /ALERTA DE EMERGÊNCIA/ })).not.toBeInTheDocument()
   })
 })
