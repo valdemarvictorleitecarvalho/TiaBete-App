@@ -187,14 +187,14 @@ describe('glucose step', () => {
     onTable('user_glucose', failing)
     await open(<OnBoardingGlucosePage />)
 
+    type('Glicemia atual em mg/dL', '110')
     await click('Continuar')
 
     expect(await screen.findByText('Valor de glicemia inválido')).toBeInTheDocument()
     expect(location()).toBe('/test')
   })
 
-  // BUG: nothing validates the value, so an untouched form stores a reading of 0 mg/dL.
-  it.fails('does not store a reading of zero', async () => {
+  it('does not store a reading of zero', async () => {
     await open(<OnBoardingGlucosePage />)
 
     await click('Continuar')

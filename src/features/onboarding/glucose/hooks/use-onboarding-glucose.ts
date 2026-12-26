@@ -15,6 +15,11 @@ export function useOnboardingGlucose() {
   const handleContinue = async () => {
     setError(null);
 
+    if (formData.value <= 0) {
+      setError("Valor de glicemia inválido");
+      return;
+    }
+
     try {
       await save(formData);
       navigate("/onboarding/goals");
