@@ -15,12 +15,12 @@ All slices are delegated.
 - [x] F1: remove dead code and stop tracking generated files
       Test: npm run build && npm run test:cov && (cd chatBot && pytest)
 - [x] F2: move services and types to the feature that owns them (R2)
-- [ ] F3: records: `calculateClinicalStats` and `buildChartData` as pure functions, `getRecords(range)` hides the sample generator
-- [ ] F4: home: `resolveGlucoseStatus`, `fetchCurrentGlucose`, `homeCache`
+- [x] F3: records: `calculateClinicalStats` and `buildChartData` as pure functions, `getRecords(range)` hides the sample generator
+- [x] F4: home: `resolveGlucoseStatus`, `fetchCurrentGlucose`, `homeCache`
 - [x] F5: community: one post mapper, one tier table, `getAchievementCatalog()` and `getAds()`
 - [x] F6: support network: `contactsRepository` (in memory) and `notifyContact`
-- [ ] F7: onboarding: `requireUser` in the services, one hook for the save/load state
-- [ ] F8: libre-reader: split login, terms and reading into `libre-client.ts`
+- [x] F7: onboarding: `requireUser` in the services, one hook for the save/load state
+- [x] F8: libre-reader: split login, terms and reading into `libre-client.ts`
 - [x] F9: chatbot: `ask_llm` and `stream_llm` share `build_messages(question, context=None)`, same prompts as today
 
 F1 and F2 run in this order. F3 to F9 touch different folders and can run in parallel.
