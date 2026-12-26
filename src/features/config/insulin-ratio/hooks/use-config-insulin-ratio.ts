@@ -13,6 +13,8 @@ export const useConfigInsulinRatio = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The form is empty then: saving it would replace what is stored.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -38,6 +40,7 @@ export const useConfigInsulinRatio = () => {
       } catch (err) {
         console.error(err);
         setError("Não foi possível carregar a razão insulina/carboidrato");
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -69,6 +72,8 @@ export const useConfigInsulinRatio = () => {
   };
 
   const save = async () => {
+    if (loadFailed) return;
+
     try {
       setSaving(true);
       setError(null);
@@ -98,5 +103,6 @@ export const useConfigInsulinRatio = () => {
     loading,
     saving,
     error,
+    loadFailed,
   };
 };

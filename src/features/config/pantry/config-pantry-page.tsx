@@ -14,7 +14,8 @@ export const ConfigPantryPage = () => {
         save, 
         loading, 
         saving, 
-        error 
+        error,
+        loadFailed,
     } = useConfigPantry();
 
     return (
@@ -32,7 +33,7 @@ export const ConfigPantryPage = () => {
                 </div>
         
                 <div className="continue-button-pantry-config">
-                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving || loading} />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving || loading || loadFailed} />
                 </div>
 
                 {error && <ErrorToast message={error} />}

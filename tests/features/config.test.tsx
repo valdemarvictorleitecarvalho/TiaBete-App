@@ -7,6 +7,7 @@ import { ConfigGoalsPage } from '@features/config/goals/config-goals-page'
 import { ConfigInsulinRatioPage } from '@features/config/insulin-ratio/config-insulin-ratio-page'
 import { useConfigInsulinRatio } from '@features/config/insulin-ratio/hooks/use-config-insulin-ratio'
 import { ConfigPantryPage } from '@features/config/pantry/config-pantry-page'
+import { useConfigPantry } from '@features/config/pantry/hooks/use-config-pantry'
 import { ConfigProfilePage } from '@features/config/profile/config-profile-page'
 import { ConfigSensorPage } from '@features/config/sensor/config-sensor-page'
 import { ConfigSupportNetworkPage } from '@features/config/support-network/support-network-page'
@@ -158,6 +159,28 @@ describe('pantry settings', () => {
     expect(await screen.findByText('Não foi possível carregar os itens da despensa')).toBeInTheDocument()
   })
 
+  it('does not erase the stored pantry after a failed load', async () => {
+    onTable('user_pantry', (q) => (q.ops[0].method === 'select' ? { data: null, error: { message: 'x' } } : { error: null }))
+    open(<ConfigPantryPage />)
+    await screen.findByText('Não foi possível carregar os itens da despensa')
+
+    await finish()
+
+    expect(screen.getByRole('button', { name: 'Finalizar' })).toBeDisabled()
+    expect(queriesFor('user_pantry', 'delete')).toHaveLength(0)
+    expect(location()).toBe('/test')
+  })
+
+  it('refuses to save from the hook after a failed load', async () => {
+    onTable('user_pantry', { data: null, error: { message: 'x' } })
+    const { result } = renderAppHook(useConfigPantry, { user: fakeUser() })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    await act(() => result.current.save())
+
+    expect(queriesFor('user_pantry', 'delete')).toHaveLength(0)
+  })
+
   it('reports a saving failure and stays', async () => {
     onTable('user_pantry', (q) => ({ data: [], error: q.ops[0].method === 'delete' ? { message: 'x' } : null }))
     open(<ConfigPantryPage />)
@@ -253,10 +276,33 @@ describe('insulin ratio settings', () => {
     expect(result.current.timeRatios).toHaveLength(4)
   })
 
-  it('reports loading and saving failures', async () => {
+  it('does not overwrite the stored ratios after a failed load', async () => {
     onTable('user_insulin_ratio', { data: null, error: { code: 'X' } })
     open(<ConfigInsulinRatioPage />)
     expect(await screen.findByText('Não foi possível carregar a razão insulina/carboidrato')).toBeInTheDocument()
+
+    await finish()
+
+    expect(screen.getByRole('button', { name: 'Finalizar' })).toBeDisabled()
+    expect(queriesFor('user_insulin_ratio', 'upsert')).toHaveLength(0)
+    expect(location()).toBe('/test')
+  })
+
+  it('refuses to save from the hook after a failed load', async () => {
+    onTable('user_insulin_ratio', { data: null, error: { code: 'X' } })
+    const { result } = renderAppHook(useConfigInsulinRatio, { user: fakeUser() })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    await act(() => result.current.save())
+
+    expect(queriesFor('user_insulin_ratio', 'upsert')).toHaveLength(0)
+  })
+
+  it('reports a saving failure and stays', async () => {
+    onTable('user_insulin_ratio', (q) =>
+      q.ops[0].method === 'upsert' ? { error: { code: 'X' } } : { data: null })
+    open(<ConfigInsulinRatioPage />)
+    await ready()
 
     await finish()
 
