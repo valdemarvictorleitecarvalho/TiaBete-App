@@ -148,7 +148,7 @@ reset role;
 -- Nothing the API exposes can write for the members on their behalf
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-    and p.prosrc ilike '%achievement%'), 0, 'no function open to members writes grants with owner rights');
+    and p.prosrc ilike '%granted_achievements%'), 0, 'no function open to members writes grants with owner rights');
 
 select * from finish();
 rollback;

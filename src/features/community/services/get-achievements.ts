@@ -7,8 +7,8 @@ import { getAchievementCatalog } from "./achievement-catalog";
 export const MAX_EQUIPPED = 3;
 
 /**
- * Catalog merged with the progress of the signed-in user. The database decides what is unlocked;
- * the auth metadata, which the user can write, only says which ones they chose to show.
+ * Catalog merged with the progress of the signed-in user. The database decides what is unlocked and
+ * keeps which ones they chose to show, on their profile, where every member can see them.
  * Streaks and months are counted in the time zone of the browser.
  *
  * @throws if there is no user, the query fails or a catalog id has no progress row.
@@ -23,11 +23,13 @@ export async function getAchievements(): Promise<Achievement[]> {
   if (error) throw error;
   const rows: AchievementProgressDB[] = data;
 
-  const chosen: unknown = user.user_metadata?.equipped_badges;
-  const equippedIds = rows
-    .filter((row) => row.is_unlocked && Array.isArray(chosen) && chosen.includes(row.achievement_id))
-    .map((row) => row.achievement_id)
-    .slice(0, MAX_EQUIPPED);
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("badges")
+    .eq("id", user.id)
+    .single();
+  if (profileError) throw profileError;
+  const equippedIds: string[] = profile?.badges ?? [];
 
   return getAchievementCatalog().map((definition) => {
     const row = rows.find((r) => r.achievement_id === definition.id);
@@ -41,4 +43,17 @@ export async function getAchievements(): Promise<Achievement[]> {
       isEquipped: equippedIds.includes(definition.id),
     };
   });
+}
+
+/**
+ * Saves the badges to show next to the user's name.
+ *
+ * @throws if the database refuses them (more than `MAX_EQUIPPED`, or one still locked) or cannot be reached.
+ */
+export async function saveShownBadges(badgeIds: string[]) {
+  const { error } = await supabase.rpc("set_shown_badges", {
+    badge_ids: badgeIds,
+    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
+  if (error) throw error;
 }

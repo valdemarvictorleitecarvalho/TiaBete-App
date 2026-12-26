@@ -1,13 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import type { Achievement } from "../@types";
 import { getTierColor, getTierLabel } from "@features/community/domain/tier";
-import { getAchievements, MAX_EQUIPPED } from "@features/community/services/get-achievements";
+import { getAchievements, MAX_EQUIPPED, saveShownBadges } from "@features/community/services/get-achievements";
 import { useAuth } from "@shared/hooks/use-auth";
-import { supabase } from "@shared/services/supabase";
 
 /**
  * Achievements of the signed-in user and the choice of which to show (at most `MAX_EQUIPPED`).
- * The choice is saved in the auth metadata, optimistically, and restored if the save fails.
+ * The choice is saved optimistically, and restored if the save fails.
  */
 export function useAchievements() {
   const { user } = useAuth();
@@ -52,13 +51,6 @@ export function useAchievements() {
 
   const equippedCount = achievements.filter(a => a.isEquipped).length;
 
-  const persistEquippedBadges = async (newAchievements: Achievement[]) => {
-    const equippedIds = newAchievements.filter(a => a.isEquipped).map(a => a.id);
-    // The client answers most failures instead of throwing them.
-    const { error } = await supabase.auth.updateUser({ data: { equipped_badges: equippedIds } });
-    if (error) throw error;
-  };
-
   const toggleEquip = async (id: string) => {
     const targetAch = achievements.find(a => a.id === id);
     if (!targetAch?.isUnlocked || savingRef.current) return;
@@ -76,7 +68,7 @@ export function useAchievements() {
     setSaveFailed(false);
     setAchievements(newAchievements);
     try {
-      await persistEquippedBadges(newAchievements);
+      await saveShownBadges(newAchievements.filter(a => a.isEquipped).map(a => a.id));
     } catch (err) {
       console.error(err);
       setAchievements(achievements);

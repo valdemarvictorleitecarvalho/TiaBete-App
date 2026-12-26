@@ -474,14 +474,26 @@ describe('achievements', () => {
   const cardOf = (title: string) => screen.getByRole('heading', { name: title }).closest<HTMLElement>('.achievement-card')!
   const toggle = (title: string) => within(cardOf(title)).getByRole('button')
   const titled = (id: string) => cardOf(ACHIEVEMENTS.find((a) => a.id === id)!.title)
-  const persisted = () => supabase.auth.updateUser.mock.calls.at(-1)?.[0].data.equipped_badges
+  const saves = () => supabase.rpc.mock.calls.filter(([name]) => name === 'set_shown_badges')
+  const persisted = () => saves().at(-1)?.[1].badge_ids
+  const answer = { data: null, error: null }
+  const refused = { data: null, error: { message: 'x' } }
+
+  /** Answers the progress query with `rows` and each save with the next of `saving`. */
+  function givenDatabase(rows = progressRows(), saving: (() => unknown)[] = []) {
+    supabase.rpc.mockImplementation((name: string) => {
+      if (name !== 'set_shown_badges') return Promise.resolve({ data: rows, error: null })
+      return saving.shift()?.() ?? Promise.resolve(answer)
+    })
+  }
 
   beforeEach(() => {
-    supabase.rpc.mockResolvedValue({ data: progressRows(), error: null })
+    givenDatabase()
   })
 
-  async function open(equipped: string[] = [], metadata: Record<string, unknown> = {}) {
-    renderApp(<AchievementsPage />, { user: fakeUser({ equipped_badges: equipped, ...metadata }) })
+  async function open(shown: string[] = [], metadata: Record<string, unknown> = {}) {
+    onTable('profiles', { data: { badges: shown } })
+    renderApp(<AchievementsPage />, { user: fakeUser(metadata) })
     await screen.findByRole('heading', { name: 'Conquistas Disponíveis' })
   }
 
@@ -498,14 +510,14 @@ describe('achievements', () => {
   })
 
   it('ignores the badges the user writes in the metadata', async () => {
-    supabase.rpc.mockResolvedValue({ data: progressRows([]), error: null })
+    givenDatabase(progressRows([]))
     await open([], { unlocked_badges: ACHIEVEMENTS.map((a) => a.id) })
 
     expect(document.querySelectorAll('.achievement-card:not(.locked)')).toHaveLength(0)
   })
 
   it('tells which ones the team grants, without a progress bar', async () => {
-    supabase.rpc.mockResolvedValue({ data: progressRows(['medical-partner']), error: null })
+    givenDatabase(progressRows(['medical-partner']))
     await open()
 
     expect(titled('medical-partner')).not.toHaveClass('locked')
@@ -528,7 +540,7 @@ describe('achievements', () => {
     await open(ids.slice(0, 2))
 
     await userEvent.click(cardOf(locked.title))
-    expect(supabase.auth.updateUser).not.toHaveBeenCalled()
+    expect(saves()).toHaveLength(0)
 
     await userEvent.click(toggle(unlockable[0].title))
     expect(persisted()).toEqual([ids[1]])
@@ -537,8 +549,8 @@ describe('achievements', () => {
     expect(document.querySelectorAll('.empty-slot')).toHaveLength(3)
   })
 
-  it('gives no slot to a locked badge of the metadata, nor a fourth one', async () => {
-    await open([locked.id, 'unknown', ...ids])
+  it('gives no slot to an unknown badge, and reads none from the metadata', async () => {
+    await open(['unknown', ...ids.slice(0, 3)], { equipped_badges: [locked.id] })
 
     expect(screen.getByText('Exibidos no Perfil (3/3)')).toBeInTheDocument()
     expect(cardOf(locked.title)).not.toHaveClass('active')
@@ -546,10 +558,10 @@ describe('achievements', () => {
   })
 
   it.each([
-    ['is refused', () => supabase.auth.updateUser.mockResolvedValueOnce({ data: { user: null }, error: { message: 'x' } })],
-    ['fails', () => supabase.auth.updateUser.mockRejectedValueOnce(new Error('offline'))],
-  ])('restores the previous choice and says so when saving it %s', async (_case, arrange) => {
-    arrange()
+    ['is refused', () => Promise.resolve(refused)],
+    ['fails', () => Promise.reject(new Error('offline'))],
+  ])('restores the previous choice and says so when saving it %s', async (_case, outcome) => {
+    givenDatabase(progressRows(), [outcome])
     await open([ids[1]])
 
     await userEvent.click(toggle(unlockable[0].title))
@@ -567,23 +579,24 @@ describe('achievements', () => {
 
   it('waits for a choice to be saved before taking another', async () => {
     let finish = (_: unknown) => {}
-    supabase.auth.updateUser.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    givenDatabase(progressRows(), [() => new Promise((resolve) => (finish = resolve))])
     await open()
 
     await userEvent.click(toggle(unlockable[0].title))
     await userEvent.click(toggle(unlockable[1].title))
 
-    expect(supabase.auth.updateUser).toHaveBeenCalledTimes(1)
+    expect(saves()).toHaveLength(1)
     expect(cardOf(unlockable[1].title)).not.toHaveClass('active')
 
-    await act(async () => finish({ data: {}, error: null }))
+    await act(async () => finish(answer))
     await userEvent.click(toggle(unlockable[1].title))
 
     expect(persisted()).toEqual(ids.slice(0, 2))
   })
 
   it.each([
-    ['the database refuses', () => supabase.rpc.mockResolvedValue({ data: null, error: { message: 'x' } })],
+    ['the database refuses', () => supabase.rpc.mockResolvedValue(refused)],
+    ['the choice cannot be read', () => onTable('profiles', { error: { message: 'x' } })],
     ['an achievement has no answer', () => supabase.rpc.mockResolvedValue({ data: progressRows().slice(1), error: null })],
     ['the user cannot be read', () => supabase.auth.getUser.mockResolvedValue({ data: { user: null }, error: {} })],
     ['the request fails', () => supabase.auth.getUser.mockRejectedValue(new Error('x'))],

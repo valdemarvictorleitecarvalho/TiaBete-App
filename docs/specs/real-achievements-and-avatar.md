@@ -10,7 +10,7 @@ Mostrar só conquistas merecidas, calculadas pelo uso ou concedidas pela equipe 
 
 ## Fora de escopo
 - Anúncios da comunidade: são fictícios de propósito e não mudam.
-- Conquistas novas, ranking, notificações e mostrar conquistas nos posts (`author_badges` continua nulo).
+- Conquistas novas, ranking, notificações.
 - Tela de administração: a equipe concede pelo SQL Editor. Conferir CRM, mentoria e afins continua sendo trabalho dela.
 
 ## Requisitos
@@ -43,6 +43,7 @@ Mostrar só conquistas merecidas, calculadas pelo uso ou concedidas pela equipe 
 - **R4a** O usuário lê as próprias concessões, e nada mais: não insere, altera nem apaga, por tabela, função, view ou metadados. Só a chave `service_role` e o SQL Editor escrevem.
 - **R4b** A tela diz quais conquistas são concedidas pela equipe.
 - **R5** O usuário continua escolhendo até três para exibir. Só as desbloqueadas contam, mesmo que `equipped_badges` diga outra coisa.
+- **R5a** As escolhidas aparecem nos posts e comentários para todos os membros. A escolha fica em `profiles.badges`, escrita só por `set_shown_badges`, que recusa conquista bloqueada; uma concessão retirada some do feed. `equipped_badges` nos metadados deixa de ser lido.
 - **R6** Falha ao calcular mostra erro, nunca progresso zerado.
 - **R7** `profiles` só guarda avatar vindo do Google (`https://lh<n>.googleusercontent.com/`) ou do bucket `avatars`, em arquivo do próprio usuário. Do bucket guarda o caminho, não o host, e o app monta a URL. Qualquer outro valor vira nulo e a tela mostra o ícone padrão.
 - **R8** A migração aplica R7 aos perfis existentes.
@@ -56,7 +57,7 @@ Mostrar só conquistas merecidas, calculadas pelo uso ou concedidas pela equipe 
 - **CA6 (R1, R4)** Dada uma concessão de `medical-partner` feita pela equipe, quando o usuário abre a tela, então ela aparece desbloqueada para ele e bloqueada para os outros. As 14 aparecem na tela.
 - **CA6a (R4a)** Dado um usuário comum, quando tenta inserir, alterar ou apagar uma concessão, sua ou de outro, então o banco recusa.
 - **CA6b (R3)** Dado um usuário, quando tenta gravar `created_at` em glicose, insulina ou refeição, ou a data de uma visita ao prontuário, então o banco recusa.
-- **CA7 (R5)** Dado `equipped_badges` com um id bloqueado, quando abre a tela, então ele não ocupa um dos três espaços.
+- **CA7 (R5)** Dado um id bloqueado, quando o usuário tenta exibi-lo, então o banco recusa.
 - **CA8 (R6)** Dada uma falha no cálculo, quando abre a tela, então vê erro.
 - **CA9 (R7)** Dados `https://evil.example/a.png`, `https://lh3.googleusercontent.com.evil.example/a` e um arquivo do bucket de outro usuário, quando grava nos metadados, então `profiles.avatar_url` fica nulo.
 - **CA10 (R7)** Dado um avatar do Google ou enviado pelo app, quando outro usuário abre o feed, então a imagem aparece.
