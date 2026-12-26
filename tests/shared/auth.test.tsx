@@ -69,6 +69,19 @@ describe('AuthProvider', () => {
     expect(result.current.user?.user_metadata.name).toBe('Bia')
   })
 
+  // PrivateRoute unmounts the page while `loading`, so a profile update must not raise it.
+  it.each([
+    ['metadata', (auth: ReturnType<typeof useAuth>) => auth.updateUserMetadata({ name: 'Bia' })],
+    ['avatar', (auth: ReturnType<typeof useAuth>) => auth.updateUserAvatar(photo)],
+  ])('is not loading while the %s is being saved', async (_case, save) => {
+    supabase.auth.updateUser.mockReturnValue(new Promise(() => {}))
+    const { result } = await renderAuth()
+
+    await act(async () => void save(result.current))
+
+    expect(result.current.loading).toBe(false)
+  })
+
   it('keeps the user when the metadata update fails', async () => {
     supabase.auth.updateUser.mockResolvedValue({ data: { user: null }, error: { message: 'x' } })
     const { result } = await renderAuth()

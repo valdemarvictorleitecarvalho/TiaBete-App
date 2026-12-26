@@ -3,7 +3,10 @@ import type { User } from '@supabase/supabase-js';
 
 export type AuthContextData = {
   user: User | null;
-  /** True until the session is first resolved, and again during sign-in, sign-up and profile updates. */
+  /**
+   * True until the session is first resolved, and again during sign-in and sign-up. Profile
+   * updates leave it alone: private pages are unmounted while it is true.
+   */
   loading: boolean;
 
   /** Resolves to `false` on failure instead of rejecting. */

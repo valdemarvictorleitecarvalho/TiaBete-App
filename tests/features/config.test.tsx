@@ -11,8 +11,9 @@ import { useConfigPantry } from '@features/config/pantry/hooks/use-config-pantry
 import { ConfigProfilePage } from '@features/config/profile/config-profile-page'
 import { ConfigSensorPage } from '@features/config/sensor/config-sensor-page'
 import { ConfigSupportNetworkPage } from '@features/config/support-network/support-network-page'
+import { PrivateRoute } from '../../src/routes/components/private-route'
 import { bySelector } from '../support/dom'
-import { argsOf, fakeUser, onTable, operationOf, queriesFor, supabase } from '../support/fake-supabase'
+import { argsOf, emitAuth, fakeUser, onTable, operationOf, queriesFor, supabase } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
 
 const location = () => screen.getByTestId('location').textContent
@@ -355,6 +356,27 @@ describe('profile settings', () => {
 
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(location()).toBe('/test')
+  })
+})
+
+describe('profile settings behind the private route', () => {
+  it('stays on screen with the typed data and the reason when saving fails after the photo', async () => {
+    supabase.auth.updateUser
+      .mockImplementationOnce(async () => {
+        const updated = fakeUser({ name: 'Ana', avatar_url: 'http://cdn.test/new.png' })
+        emitAuth(updated)
+        return { data: { user: updated }, error: null }
+      })
+      .mockResolvedValue({ data: { user: null }, error: { message: 'x' } })
+    renderApp(<PrivateRoute><ConfigProfilePage /></PrivateRoute>, { user: fakeUser({ name: 'Ana' }) })
+    await ready()
+
+    type('Nome Completo', 'Bia')
+    await userEvent.upload(bySelector<HTMLInputElement>('input[type="file"]'), new File(['x'], 'a.png', { type: 'image/png' }))
+    await finish()
+
+    expect(await screen.findByText('Erro ao salvar os dados do perfil.')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Nome Completo')).toHaveValue('Bia')
   })
 })
 

@@ -86,18 +86,14 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }, []);
 
   const updateUserMetadata = useCallback(async (data: Record<string, unknown>) => {
-    setLoading(true);
     const { data: result, error } = await supabase.auth.updateUser({ data });
     if (!error && result.user) setUser(result.user);
-    setLoading(false);
     return !error;
   }, []);
 
   const updateUserAvatar = useCallback(
     async (file: File) => {
       if (!user) return false;
-
-      setLoading(true);
 
       const fileExt = file.name.split('.').pop();
       const fileName = `${user.id}-${Date.now()}.${fileExt}`;
@@ -110,7 +106,6 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
 
       if (uploadError) {
         console.error("ERRO NO UPLOAD:", uploadError);
-        setLoading(false);
         return false;
       }
 
@@ -122,7 +117,6 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
       });
 
       if (updateError) {
-        setLoading(false);
         return false;
       }
 
@@ -131,7 +125,6 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
         await supabase.auth.refreshSession(); 
       }
 
-      setLoading(false);
       return true;
     },
     [user]

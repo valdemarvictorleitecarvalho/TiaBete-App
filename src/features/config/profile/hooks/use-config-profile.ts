@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@shared/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
 import type { ProfileFormData } from "@features/onboarding/profile/hooks/use-onboarding-profile/@types";
@@ -24,8 +24,12 @@ export const useConfigProfile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The user object is replaced by every update, including the avatar one in the middle of a save.
+  const filledFor = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!user) return;
+    if (!user || filledFor.current === user.id) return;
+    filledFor.current = user.id;
 
     setFormData({
       name: user.user_metadata?.name ?? "",
