@@ -247,6 +247,14 @@ describe('recipe details', () => {
     expect(screen.getByText('1 xícara arroz')).toBeInTheDocument()
   })
 
+  it('shows "--" for fat and fiber that are not informed, never zero', async () => {
+    onTable('recipes', { data: { ...data, fat: null, fiber: null } })
+    open()
+
+    expect(await screen.findAllByText('--')).toHaveLength(2)
+    expect(screen.queryByText('0g')).not.toBeInTheDocument()
+  })
+
   it('falls back when there is no preparation or description', async () => {
     onTable('recipes', { data: { ...data, preparation: null, description: null } })
     open()

@@ -3,6 +3,8 @@ import type { NutritionCardsProps } from "./@types";
 
 import "./nutrition-cards.css";
 
+const formatGrams = (grams: number | null) => (grams === null ? "--" : `${grams}g`);
+
 export const NutritionCards = ({
   carbs,
   protein,
@@ -26,12 +28,12 @@ export const NutritionCards = ({
         <div className="nutri-item" style={{ '--j': 2 } as React.CSSProperties}>
           <span>lipídios</span>
           <div className="nutri-item-icon"><DropIcon size={24} /></div>
-          <span>{fat}g</span>
+          <span>{formatGrams(fat)}</span>
         </div>
         <div className="nutri-item" style={{ '--j': 3 } as React.CSSProperties}>
           <span>fibras</span>
           <div className="nutri-item-icon"><AvocadoIcon size={24} /></div>
-          <span>{fiber}g</span>
+          <span>{formatGrams(fiber)}</span>
         </div>
         <div className="nutri-item" style={{ '--j': 4 } as React.CSSProperties}>
           <span>kcal</span>

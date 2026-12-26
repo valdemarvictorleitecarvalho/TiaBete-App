@@ -6,8 +6,9 @@ export interface Recipe {
   calories: number;
   carbs: number;
   protein: number;
-  fat: number;   
-  fiber: number; 
+  /** Null when the recipe source does not inform it: unknown, not zero. */
+  fat: number | null;
+  fiber: number | null;
   matchPercentage: number; 
   ingredients?: Record<string, string[]>; 
   preparation?: string;

@@ -5,8 +5,8 @@ export type SmartRecipeRow = {
   calories: number | string;
   carbs: number | string;
   protein: number | string;
-  fat: number | string;
-  fiber: number | string;
+  fat: number | string | null;
+  fiber: number | string | null;
   match_percentage: number;
 };
 

@@ -260,6 +260,15 @@ describe('recipe service', () => {
     expect(supabase.rpc).toHaveBeenCalledWith('get_smart_recipes')
   })
 
+  it('keeps fat and fiber null when the source does not inform them', async () => {
+    const unknown = { ...row, fat: null, fiber: null }
+    supabase.rpc.mockResolvedValue({ data: [unknown], error: null })
+    onTable('recipes', { data: { ...unknown, preparation: 'p', recipe_ingredients: [] } })
+
+    await expect(getSmartRecipes()).resolves.toEqual([expect.objectContaining({ fat: null, fiber: null })])
+    await expect(getRecipeDetails('r1')).resolves.toMatchObject({ fat: null, fiber: null })
+  })
+
   it('returns no recipes when the query fails', async () => {
     supabase.rpc.mockResolvedValue({ data: null, error: failure })
 

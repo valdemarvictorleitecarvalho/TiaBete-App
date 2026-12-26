@@ -2,6 +2,9 @@ import type { Recipe } from "@shared/@types";
 import { supabase } from "@shared/services/supabase";
 import type { RecipeIngredientRow, SmartRecipeRow } from "./@types";
 
+const toNullableNumber = (value: number | string | null) =>
+  value === null ? null : Number(value);
+
 export async function getSmartRecipes(): Promise<Recipe[]> {
   const { data, error } = await supabase.rpc("get_smart_recipes");
 
@@ -19,8 +22,8 @@ export async function getSmartRecipes(): Promise<Recipe[]> {
     calories: Number(r.calories),
     carbs: Number(r.carbs),
     protein: Number(r.protein),
-    fat: Number(r.fat),
-    fiber: Number(r.fiber),
+    fat: toNullableNumber(r.fat),
+    fiber: toNullableNumber(r.fiber),
     matchPercentage: Math.round(r.match_percentage),
   }));
 }
@@ -69,8 +72,8 @@ export async function getRecipeDetails(
     calories: Number(recipe.calories),
     carbs: Number(recipe.carbs),
     protein: Number(recipe.protein),
-    fat: Number(recipe.fat),
-    fiber: Number(recipe.fiber),
+    fat: toNullableNumber(recipe.fat),
+    fiber: toNullableNumber(recipe.fiber),
     matchPercentage: 0,
     preparation: recipe.preparation,
     ingredients: ingredientsGrouped,
