@@ -299,6 +299,12 @@ describe('recipe service', () => {
     expect(argsOf(queries[0], 'eq')).toEqual(['id', 'r1'])
   })
 
+  it('reads the ingredients in recipe order', async () => {
+    await getRecipeDetails('r1')
+
+    expect(argsOf(queries[0], 'order')).toEqual(['position', { referencedTable: 'recipe_ingredients' }])
+  })
+
   it('returns null for an unknown recipe', async () => {
     await expect(getRecipeDetails('nope')).resolves.toBeNull()
   })
@@ -351,6 +357,12 @@ describe('insulin and meal records', () => {
       { id: 'b', label: 'concha', grams: 80, kind: 'UNIT' },
     ])
     expect(argsOf(queries[0], 'ilike')).toBeUndefined()
+  })
+
+  it('reads the portions in their defined order, so the first one is the default', async () => {
+    await searchFoods('')
+
+    expect(argsOf(queries[0], 'order')).toEqual(['position', { referencedTable: 'food_portions' }])
   })
 
   it('filters by name when there is a query', async () => {

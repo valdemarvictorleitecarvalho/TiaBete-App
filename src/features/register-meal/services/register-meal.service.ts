@@ -20,7 +20,8 @@ export async function searchFoods(query: string): Promise<Food[]> {
         label,
         grams
       )
-    `);
+    `)
+    .order("position", { referencedTable: "food_portions" });
 
   if (query.trim()) {
     builder = builder.ilike("name", `%${query}%`);

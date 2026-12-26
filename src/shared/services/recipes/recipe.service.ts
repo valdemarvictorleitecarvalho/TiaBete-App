@@ -44,6 +44,7 @@ export async function getRecipeDetails(
       `
     )
     .eq("id", id)
+    .order("position", { referencedTable: "recipe_ingredients" })
     .single();
 
   if (error || !recipe) return null;
