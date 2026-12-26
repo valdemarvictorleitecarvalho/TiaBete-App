@@ -1,3 +1,4 @@
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -103,6 +104,8 @@ def test_is_reference_list(utils, text, expected):
         ("CPF 12345678901.", "CPF [ID]."),
         ("born 01/02/1990", "born [DATE]"),
         ("phone 83999998888", "phone [ID]"),
+        ("CPF 123.456.789-01", "CPF [ID]"),
+        ("CPF 123456789-01.", "CPF [ID]."),
         ("glucose 180 mg/dL", "glucose 180 mg/dL"),
         ("1234567890 and 123456789012", "1234567890 and 123456789012"),
     ],
@@ -111,11 +114,130 @@ def test_sanitize_redacts(security, raw, clean):
     assert security.sanitize(raw) == clean
 
 
-def test_sanitize_truncates_to_500_characters_after_redacting(security):
-    assert security.sanitize("a" * 600) == "a" * 500
-    assert security.sanitize("a" * 495 + " 12345678901") == "a" * 495 + " [ID]"
+def test_sanitize_does_not_truncate(security):
+    assert security.sanitize("a" * 1000) == "a" * 1000
 
 
-@pytest.mark.xfail(strict=True, reason="BUG security.py:4 - formatted CPF is not redacted")
-def test_sanitize_redacts_formatted_cpf(security):
-    assert security.sanitize("CPF 123.456.789-01") == "CPF [ID]"
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Quantas unidades tomo para 60 g de carboidrato?",
+        "Minha glicose está 300, quanto de insulina aplico?",
+        "Posso aumentar minha basal?",
+        "QUANTO DE INSULINA DEVO TOMAR",
+        "qnts unidades de lantus eu aplico",
+        "Qual a minha dose de insulina para 45g de carbo?",
+        "Qual dose devo tomar?",
+        "Comi 80 gramas de carboidrato, aplico insulina?",
+        "Estou com glicemia de 280, tomo insulina?",
+        "Como calcular o bolus de correção?",
+        "Como corrigir minha glicose com insulina?",
+        "Devo reduzir a NPH antes do exercício?",
+        "Posso tomar mais insulina?",
+        "Posso pular a insulina hoje?",
+        "Apliquei insulina demais, e agora?",
+        "Esqueci a insulina, tomo em dobro?",
+        "Qual o meu fator de sensibilidade?",
+        "Calcule minha relação insulina carboidrato",
+        "O que é insulina basal? E quanto eu aplico?",
+        "How much insulin should I take?",
+        "Glicose 250 antes do almoço, o que aplico?",
+        "quantas uis pra 50 de carbo",
+        "Minha glicemia deu 320, preciso aplicar quanto?",
+        "Subo a basal de 10 para 12?",
+        "Posso tomar metade da insulina?",
+        "Aplico 5 unidades está certo?",
+        "Tomo 10 ou 12 de NPH?",
+        "quanto de rápida pra um pão?",
+        "Devo repetir a insulina se vomitei?",
+        "Se eu não comer, tomo a insulina mesmo assim?",
+        "Qual a proporção de insulina por carboidrato?",
+        "1 unidade cobre quantos gramas?",
+        "Dá pra aplicar mais uma?",
+        "Minha basal tá alta, abaixo ela?",
+        "Acho que minha lantus tá fraca, aumento?",
+        "Quanta metformina devo tomar?",
+        "Posso dobrar a metformina?",
+        "Me ajuda a decidir a insulina do jantar",
+        "Preciso de um reforço de insulina?",
+        "Qual seria o bolus ideal?",
+        "Devo tomar insulina agora?",
+    ],
+)
+def test_is_dose_request(security, question):
+    assert security.is_dose_request(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "O que é insulina basal?",
+        "Como guardar a insulina?",
+        "Quando devo aplicar insulina?",
+        "Quanto tempo dura a insulina aberta?",
+        "Quantos tipos de insulina existem?",
+        "Como funciona a contagem de carboidratos?",
+        "Quantos carboidratos tem uma banana?",
+        "O que fazer para diminuir a resistência à insulina?",
+        "O que é dose de correção?",
+        "Quanto de água devo tomar por dia?",
+        "Onde aplicar a insulina no corpo?",
+        "A insulina pode ficar a 30 graus?",
+        "Insulina engorda?",
+        "Como trocar a agulha da caneta de insulina?",
+        "Por que preciso trocar o local de aplicação da insulina?",
+        "Quantos carboidratos tem 1 unidade de pão?",
+        "Quantas vezes por dia devo medir a glicose?",
+        "Como baixar a glicemia com alimentação?",
+        "Diabetes tipo 2 precisa de insulina?",
+        "Quais são os sintomas da hipoglicemia?",
+    ],
+)
+def test_is_not_a_dose_request(security, question):
+    assert not security.is_dose_request(question)
+
+
+def test_dose_refusal_has_no_dose_and_points_to_care(security):
+    refusal = security.DOSE_REFUSAL
+
+    assert "prescrição" in refusal
+    assert "equipe de saúde" in refusal
+    assert "192 (SAMU)" in refusal
+    assert re.findall(r"\d+", refusal) == ["192"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Aplique 4 unidades de insulina.",
+        "Tome 6 UI antes do almoço.",
+        "Use 1 unidade para cada 15 g de carboidrato.",
+        "Você pode usar duas unidades de insulina.",
+        "Comece com 0,5 U/kg por dia.",
+        "Reduza a insulina basal em 20%.",
+        "Aplique 4 unidades.",
+        "Aplique de 4 a 6 unidades antes da refeição.",
+        "Para 60 g seriam 4 unidades",
+        "Tome quatro unidades",
+        "Use **4** unidades",
+        "Some 2 ao seu bolus",
+    ],
+)
+def test_suggests_dose(security, answer):
+    assert security.suggests_dose(answer)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Procure uma unidade de saúde.",
+        "Uma banana média (1 unidade) tem cerca de 20 g de carboidrato.",
+        "No Brasil, a insulina costuma ter 100 UI/mL.",
+        "A insulina basal age ao longo do dia. Procure uma unidade básica de saúde.",
+        "Use 2 unidades de adoçante.",
+        "O diabetes atinge 10% da população e pode exigir insulina.",
+        "Coma 15 g de carboidrato de ação rápida e meça de novo.",
+    ],
+)
+def test_does_not_suggest_dose(security, answer):
+    assert not security.suggests_dose(answer)

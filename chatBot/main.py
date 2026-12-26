@@ -1,4 +1,4 @@
-from chat import ask
+from assistant import answer
 
 print("Chat sobre Diabetes (digite 'exit' para sair)\n")
 
@@ -7,5 +7,4 @@ while True:
     if question.lower() == "exit":
         break
 
-    answer = ask(question)
-    print("\nAssistente:", answer, "\n")
+    print("\nAssistente:", answer(question), "\n")

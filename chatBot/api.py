@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from fastapi import FastAPI
-from llm import ask_llm, stream_llm
+from assistant import answer, stream_answer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 import json
@@ -25,24 +25,15 @@ class ChatResponse(BaseModel):
 def health():
     return {"status": "ok"}
 
-MAX_CHARS = 1000
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
-    question = req.question.strip()
-
-    if len(question) > MAX_CHARS:
-        return {"answer": "Por favor, envie uma pergunta mais curta."}
-
-    answer = ask_llm(question)
-    return {"answer": answer}
+    return {"answer": answer(req.question)}
 
 @app.post("/chat/stream")
-def chat_stream(payload: dict):
-    question = payload["question"]
-
+def chat_stream(req: ChatRequest):
     def event_generator():
-        for chunk in stream_llm(question):
-            yield f"data: {json.dumps({'token': chunk})}\n\n"
+        for token in stream_answer(req.question):
+            yield f"data: {json.dumps({'token': token})}\n\n"
 
     return StreamingResponse(
         event_generator(),

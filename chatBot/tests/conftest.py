@@ -11,12 +11,14 @@ import sys
 import types
 from types import SimpleNamespace
 
+import groq
+import httpx
 import numpy as np
 import pytest
 
 sys.dont_write_bytecode = True
 
-APP_MODULES = ("api", "llm", "chat", "rag", "utils", "security", "prompt", "ingest_pdfs")
+APP_MODULES = ("api", "assistant", "llm", "main", "rag", "utils", "security", "prompt", "ingest_pdfs")
 DIMENSION = 384
 
 
@@ -30,23 +32,37 @@ def stream_chunk(content):
     return SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=content))])
 
 
+def status_error(status):
+    """The exception that the real SDK raises for this HTTP status."""
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    classes = {401: groq.AuthenticationError, 404: groq.NotFoundError, 429: groq.RateLimitError}
+    error = classes.get(status, groq.InternalServerError)
+    return error(f"status {status}", response=httpx.Response(status, request=request), body=None)
+
+
+def connection_error():
+    return groq.APIConnectionError(request=httpx.Request("POST", "https://api.groq.com"))
+
+
 class FakeCompletions:
     def __init__(self):
         self.calls = []
+        self.errors = {}  # model name -> exception
         self.response = completion("fake answer")
         self.chunks = [stream_chunk("Hel"), stream_chunk("lo")]
         self.error = None
 
     def create(self, **kwargs):
         self.calls.append(kwargs)
-        if self.error:
-            raise self.error
+        error = self.error or self.errors.get(kwargs["model"])
+        if error:
+            raise error
         return iter(self.chunks) if kwargs.get("stream") else self.response
 
 
 class FakeGroq:
-    def __init__(self, api_key=None):
-        self.api_key = api_key
+    def __init__(self, **options):
+        self.options = options
         self.chat = SimpleNamespace(completions=FakeCompletions())
 
 
@@ -83,7 +99,7 @@ def isolated_environment(monkeypatch, tmp_path):
     monkeypatch.setattr(socket.socket, "connect", refuse_network)
     monkeypatch.setattr(socket, "getaddrinfo", refuse_network)
 
-    monkeypatch.setitem(sys.modules, "groq", _module("groq", Groq=FakeGroq))
+    monkeypatch.setattr(groq, "Groq", FakeGroq)
     monkeypatch.setitem(
         sys.modules,
         "sentence_transformers",
@@ -92,6 +108,8 @@ def isolated_environment(monkeypatch, tmp_path):
     # The real load_dotenv would read a developer's .env file.
     monkeypatch.setitem(sys.modules, "dotenv", _module("dotenv", load_dotenv=lambda *a, **k: False))
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.delenv("GROQ_FALLBACK_MODEL", raising=False)
 
     # Nothing may depend on the cwd.
     monkeypatch.chdir(tmp_path)
@@ -108,3 +126,9 @@ def isolated_environment(monkeypatch, tmp_path):
 @pytest.fixture
 def load():
     return importlib.import_module
+
+
+@pytest.fixture
+def completions(load):
+    """The stand-in for the Groq chat endpoint."""
+    return load("llm").client().chat.completions

@@ -1,6 +1,12 @@
+import logging
+
 import pytest
 
-from conftest import completion, stream_chunk
+from conftest import completion, connection_error, status_error, stream_chunk
+
+PRIMARY = "openai/gpt-oss-120b"
+FALLBACK = "openai/gpt-oss-20b"
+MESSAGES = [{"role": "user", "content": "q"}]
 
 
 @pytest.fixture
@@ -8,75 +14,148 @@ def llm(load):
     return load("llm")
 
 
-def test_client_uses_api_key_from_environment(llm):
-    assert llm.client.api_key == "test-key"
+@pytest.fixture(params=["ask", "stream"])
+def generate(request, llm):
+    """Both ways to call the model, returning the whole text."""
+    if request.param == "ask":
+        return lambda: llm.ask_llm(MESSAGES)
+    return lambda: "".join(llm.stream_llm(MESSAGES))
 
 
-def test_ask_llm_request_and_stripped_answer(llm):
-    calls = llm.client.chat.completions.calls
-    llm.client.chat.completions.response = completion("\n answer \n")
-
-    assert llm.ask_llm("question?") == "answer"
-    assert calls[0]["model"] == "llama-3.1-8b-instant"
-    assert calls[0]["max_tokens"] == 1024
-    assert calls[0]["temperature"] == 0.3
-    assert "stream" not in calls[0]
-    system, user = calls[0]["messages"]
-    assert system == {
-        "role": "system",
-        "content": (
-            "Você é um assistente educacional especializado em diabetes. "
-            "Não faça diagnóstico médico. "
-            "Não solicite dados pessoais. "
-            "Use linguagem simples e clara."
-        ),
-    }
-    assert user == {"role": "user", "content": "question?"}
+def models(completions):
+    return [call["model"] for call in completions.calls]
 
 
-def test_stream_llm_request_and_tokens(llm):
-    assert list(llm.stream_llm("question?")) == ["Hel", "lo"]
+def test_client_uses_the_key_and_leaves_retries_to_the_fallback(llm):
+    options = llm.client().options
 
-    call = llm.client.chat.completions.calls[0]
-    assert call["model"] == "llama-3.1-8b-instant"
-    assert call["max_tokens"] == 2048
-    assert call["temperature"] == 0.4
-    assert call["stream"] is True
-    assert call["messages"] == [
-        {"role": "system", "content": "Você é um assistente sobre diabetes."},
-        {"role": "user", "content": "question?"},
-    ]
+    assert options["api_key"] == "test-key"
+    assert options["max_retries"] == 0
 
 
-def test_stream_llm_skips_empty_deltas(llm):
+def test_request_hides_and_limits_reasoning(generate, completions):
+    generate()
+
+    call = completions.calls[0]
+    assert call["model"] == PRIMARY
+    assert call["messages"] == MESSAGES
+    assert call["include_reasoning"] is False
+    assert call["reasoning_effort"] == "low"
+    assert call["max_completion_tokens"] == 1024
+
+
+def test_ask_strips_the_answer(llm, completions):
+    completions.response = completion("\n answer \n")
+
+    assert llm.ask_llm(MESSAGES) == "answer"
+
+
+def test_ask_handles_empty_content(llm, completions):
+    completions.response = completion(None)
+
+    assert llm.ask_llm(MESSAGES) == ""
+
+
+def test_stream_skips_empty_chunks(llm, completions):
     empty_delta = stream_chunk("x")
     empty_delta.choices[0].delta = None
-    llm.client.chat.completions.chunks = [
-        empty_delta,
-        stream_chunk(None),
-        stream_chunk(""),
-        stream_chunk("ok"),
-    ]
+    no_choices = stream_chunk("x")
+    no_choices.choices = []
+    completions.chunks = [empty_delta, no_choices, stream_chunk(None), stream_chunk("ok")]
 
-    assert list(llm.stream_llm("q")) == ["ok"]
+    assert list(llm.stream_llm(MESSAGES)) == ["ok"]
 
 
-def test_stream_llm_calls_the_model_only_when_consumed(llm):
-    llm.stream_llm("q")
+def test_reasoning_field_is_never_returned(generate, completions):
+    completions.response = completion("resposta")
+    completions.response.choices[0].message.reasoning = "SEGREDO"
+    chunk = stream_chunk(None)
+    chunk.choices[0].delta.reasoning = "SEGREDO"
+    completions.chunks = [chunk, stream_chunk("resposta")]
 
-    assert llm.client.chat.completions.calls == []
-
-
-@pytest.mark.xfail(strict=True, reason="BUG llm.py:20 - content=None raises AttributeError")
-def test_ask_llm_handles_empty_content(llm):
-    llm.client.chat.completions.response = completion(None)
-
-    assert llm.ask_llm("q") == ""
+    assert generate() == "resposta"
 
 
-@pytest.mark.xfail(strict=True, reason="BUG llm.py:26 - streaming prompt drops the safety rules")
-def test_stream_llm_forbids_medical_diagnosis(llm):
-    list(llm.stream_llm("q"))
+def test_inline_thinking_of_another_model_is_removed(generate, completions):
+    text = "<think>SEGREDO</think>resposta"
+    completions.response = completion(text)
+    completions.chunks = [stream_chunk(character) for character in text]
 
-    system = llm.client.chat.completions.calls[0]["messages"][0]["content"]
-    assert "Não faça diagnóstico" in system
+    assert generate() == "resposta"
+
+
+def test_unfinished_thinking_gives_no_text(generate, completions):
+    completions.response = completion("<think>SEGREDO")
+    completions.chunks = [stream_chunk("<think>"), stream_chunk("SEGREDO")]
+
+    assert generate() == ""
+
+
+@pytest.mark.parametrize(
+    "error", [status_error(429), status_error(404), status_error(503), connection_error()]
+)
+def test_falls_back_to_the_smaller_model(generate, completions, error):
+    completions.errors = {PRIMARY: error}
+
+    assert generate() in ("fake answer", "Hello")
+    assert models(completions) == [PRIMARY, FALLBACK]
+
+
+def test_reports_rate_limit_when_both_models_refuse(generate, llm, completions):
+    completions.error = status_error(429)
+
+    with pytest.raises(llm.ModelRateLimited):
+        generate()
+    assert models(completions) == [PRIMARY, FALLBACK]
+
+
+def test_reports_unavailable_when_both_models_fail(generate, llm, completions):
+    completions.error = status_error(503)
+
+    with pytest.raises(llm.ModelUnavailable) as raised:
+        generate()
+    assert not isinstance(raised.value, llm.ModelRateLimited)
+
+
+def test_invalid_key_does_not_try_the_other_model(generate, llm, completions):
+    completions.error = status_error(401)
+
+    with pytest.raises(llm.ModelUnavailable):
+        generate()
+    assert models(completions) == [PRIMARY]
+
+
+def test_failure_in_the_middle_of_the_stream_is_reported(llm, completions):
+    def chunks():
+        yield stream_chunk("Ol")
+        raise connection_error()
+
+    completions.chunks = chunks()
+    stream = llm.stream_llm(MESSAGES)
+
+    assert next(stream) == "Ol"
+    with pytest.raises(llm.ModelUnavailable):
+        next(stream)
+
+
+def test_missing_key_is_reported_without_a_call(monkeypatch, load, caplog):
+    monkeypatch.delenv("GROQ_API_KEY")
+    llm = load("llm")
+
+    with caplog.at_level(logging.ERROR), pytest.raises(llm.ModelUnavailable):
+        llm.ask_llm(MESSAGES)
+    assert "GROQ_API_KEY" in caplog.text
+
+
+def test_models_can_be_overridden_by_environment(monkeypatch, load):
+    monkeypatch.setenv("GROQ_MODEL", "model-a")
+    monkeypatch.setenv("GROQ_FALLBACK_MODEL", "model-b")
+    llm = load("llm")
+    completions = llm.client().chat.completions
+    completions.errors = {"model-a": status_error(429)}
+
+    llm.ask_llm(MESSAGES)
+
+    assert models(completions) == ["model-a", "model-b"]
+    # Models outside the gpt-oss family may reject the reasoning options.
+    assert "include_reasoning" not in completions.calls[0]
