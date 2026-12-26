@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useAuth } from "@shared/hooks/use-auth"; 
 import { CommunityService } from "@features/community/services/community.service";
 import type { Post, Comment } from "../@types";
@@ -6,7 +6,7 @@ import type { Post, Comment } from "../@types";
 /**
  * Feed state of the community page. Likes and new comments are optimistic: a failed post like reloads
  * the feed, a failed comment like is flipped back, and a failed comment reloads the feed (the typed text is lost).
- * Errors are only logged.
+ * Errors are only logged. The feed is read again when the filter changes, and only the latest read is shown.
  */
 export function useCommunity() {
   const { user } = useAuth();
@@ -14,29 +14,37 @@ export function useCommunity() {
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [loading, setLoading] = useState(true);
   const [onlyMine, setOnlyMine] = useState(false);
+  /** Read by `fetchPosts`, which may be called by a handler created under the previous filter. */
+  const onlyMineRef = useRef(onlyMine);
+  const latestFetch = useRef(0);
 
   const fetchPosts = async () => {
     if (!user) return;
 
+    const fetchId = ++latestFetch.current;
     setPosts([]);
 
     try {
       setLoading(true);
 
-      const data = onlyMine
+      const data = onlyMineRef.current
         ? await CommunityService.getMyPosts(user.id)
         : await CommunityService.getPosts();
 
-      setPosts(data);
+      if (fetchId === latestFetch.current) setPosts(data);
     } catch (error) {
       console.error("Erro ao carregar feed:", error);
     } finally {
-      setLoading(false);
+      if (fetchId === latestFetch.current) setLoading(false);
     }
   };
 
+  /** An effect event, so that only the filter triggers the effect, not each new `fetchPosts` or user object. */
+  const fetchOnFilterChange = useEffectEvent(fetchPosts);
+
   useEffect(() => {
-    fetchPosts();
+    onlyMineRef.current = onlyMine;
+    fetchOnFilterChange();
   }, [onlyMine]);
 
   const toggleOnlyMyPosts = () => {

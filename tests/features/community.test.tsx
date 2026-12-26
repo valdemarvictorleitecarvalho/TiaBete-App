@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -187,6 +188,59 @@ describe('community feed', () => {
     await userEvent.click(bySelector('.list-my-posts-btn'))
 
     await waitFor(() => expect(queriesFor('posts_feed')).toHaveLength(3))
+  })
+
+  /** Holds the answer of the whole feed until `release`, while "my posts" answers at once. */
+  async function withSlowWholeFeed() {
+    let release = () => {}
+    let slow = false
+    onTable('posts_feed', async (query) => {
+      const mine = argsOf(query, 'eq') !== undefined
+      if (!mine && slow) await new Promise<void>((resolve) => (release = resolve))
+      return { data: [postRow({ content: mine ? 'Meu post' : 'De todos' })] }
+    })
+    const result = {} as { current: ReturnType<typeof useCommunity> }
+    function Probe() {
+      const value = useCommunity()
+      useLayoutEffect(() => void (result.current = value))
+      return null
+    }
+    renderApp(<Probe />, { user: fakeUser() })
+    await waitFor(() => expect(result.current?.posts).toHaveLength(1))
+    slow = true
+    const contents = () => result.current.posts.map((post) => post.content)
+    return { result, contents, release: () => act(async () => release()) }
+  }
+
+  it('ignores a slow answer for the previous filter', async () => {
+    const { result, contents, release } = await withSlowWholeFeed()
+
+    act(() => result.current.toggleOnlyMyPosts())
+    await waitFor(() => expect(contents()).toEqual(['Meu post']))
+    act(() => result.current.toggleOnlyMyPosts())
+    act(() => result.current.toggleOnlyMyPosts())
+    await waitFor(() => expect(contents()).toEqual(['Meu post']))
+    await release()
+
+    expect(contents()).toEqual(['Meu post'])
+    expect(result.current.loading).toBe(false)
+  })
+
+  it('reloads with the current filter when it changed while a post was being published', async () => {
+    let publish = () => {}
+    onTable('posts', () => new Promise((resolve) => (publish = () => resolve({}))))
+    const { result, contents } = await withSlowWholeFeed()
+
+    let publishing: Promise<void> | undefined
+    act(() => void (publishing = result.current.createPost('x')))
+    act(() => result.current.toggleOnlyMyPosts())
+    await waitFor(() => expect(contents()).toEqual(['Meu post']))
+    await act(async () => {
+      publish()
+      await publishing
+    })
+
+    expect(contents()).toEqual(['Meu post'])
   })
 
   it('publishes a new post and returns to the feed', async () => {
