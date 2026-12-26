@@ -22,6 +22,8 @@
 }
 
 button.mini-badge {
+  /* A button defaults to border-box, which would take the border out of the diameter. */
+  box-sizing: content-box;
   padding: 0;
 }
 

@@ -56,6 +56,8 @@ export const RecordControls = ({ period, setPeriod, date, setDate }: RecordContr
               ref={dateInputRef}
               type="date"
               aria-label="Escolher data"
+              // A pointer must not focus the field, or the keyboard outline would stay after picking.
+              onMouseDown={(e) => e.preventDefault()}
               onClick={openDatePicker}
               className="native-date-input"
               onChange={handleDateChange}

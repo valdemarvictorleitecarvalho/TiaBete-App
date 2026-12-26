@@ -90,6 +90,14 @@ describe('keyboard access', () => {
     expect(screen.getByLabelText('Escolher data')).toBe(bySelector('input[type="date"]'))
   })
 
+  it('does not let a pointer focus the date field, so no outline is left on it', () => {
+    render(<RecordControls period="1D" setPeriod={() => {}} date={new Date(2026, 2, 10)} setDate={() => {}} />)
+
+    const notPrevented = fireEvent.mouseDown(screen.getByLabelText('Escolher data'))
+
+    expect(notPrevented).toBe(false)
+  })
+
   it('closes the help with Escape, focused on it and giving the focus back afterwards', () => {
     vi.useFakeTimers()
     const onClose = vi.fn()

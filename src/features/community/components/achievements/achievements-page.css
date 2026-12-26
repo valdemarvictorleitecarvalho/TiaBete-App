@@ -96,6 +96,8 @@
 }
 
 button.equipped-badge {
+  /* A button defaults to border-box, which would take the border out of the diameter. */
+  box-sizing: content-box;
   padding: 0;
   font: inherit;
 }
@@ -173,6 +175,11 @@ button.equipped-badge {
   border-radius: inherit;
   background: transparent;
   cursor: pointer;
+}
+
+/* The global press effect would shrink the area under the finger and lose taps near the edges. */
+.achievement-toggle:active {
+  transform: none;
 }
 
 .achievement-card:active {
