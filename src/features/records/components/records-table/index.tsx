@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { format } from "date-fns";
 import { 
   DropIcon, 
@@ -119,9 +119,8 @@ export const RecordsTable = (props: RecordsTableProps) => {
                 const mealData = row.type === 'meal' ? (row.data as MealEntry) : null;
 
                 return (
-                  <>
+                  <Fragment key={row.id}>
                     <tr 
-                        key={row.id} 
                         className={`row-${row.type} ${isClickable ? 'clickable-row' : ''} ${isExpanded ? 'expanded' : ''}`}
                         onClick={() => toggleRow(row.id, row.type)}
                     >
@@ -194,7 +193,7 @@ export const RecordsTable = (props: RecordsTableProps) => {
                             </td>
                         </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>

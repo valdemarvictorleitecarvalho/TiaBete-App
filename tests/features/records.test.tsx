@@ -228,8 +228,6 @@ describe('RecordsPage', () => {
   const metric = (label: string) => screen.getByText(label).closest('.metric-card')!
 
   const openTimeline = () => {
-    // React warns about the missing key on the row fragment.
-    vi.spyOn(console, 'error').mockImplementation(() => {})
     fireEvent.click(screen.getByRole('button', { name: 'Timeline de Registros' }))
     return screen.getAllByRole('row').slice(1)
   }
@@ -790,8 +788,6 @@ describe('record controls', () => {
 
 describe('records table', () => {
   function open(glucoseData: GlucoseEntry[], insulinData: InsulinEntry[], mealData: MealEntry[]) {
-    // React warns about the missing key on the row fragment.
-    vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<RecordsTable glucoseData={glucoseData} insulinData={insulinData} mealData={mealData} />)
     fireEvent.click(screen.getByRole('button', { name: 'Timeline de Registros' }))
     return screen.getAllByRole('row').slice(1)
