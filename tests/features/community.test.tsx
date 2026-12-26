@@ -348,7 +348,7 @@ describe('post item', () => {
     expect(screen.queryByText('C1')).not.toBeInTheDocument()
   })
 
-  it('only logs reports and ignores blank replies', async () => {
+  it('does nothing on a report yet and ignores blank replies', async () => {
     const spies = handlers()
     render(<PostItem post={{ ...post, isReplying: true }} {...spies} />)
 
@@ -356,7 +356,7 @@ describe('post item', () => {
     await userEvent.click(screen.getByTitle('Denunciar comentário'))
     await userEvent.type(screen.getByRole('textbox'), '   ')
 
-    expect(console.log).toHaveBeenCalledTimes(2)
+    for (const spy of Object.values(spies)) expect(spy).not.toHaveBeenCalled()
     expect(bySelector<HTMLButtonElement>('.send-comment-btn')).toBeDisabled()
   })
 

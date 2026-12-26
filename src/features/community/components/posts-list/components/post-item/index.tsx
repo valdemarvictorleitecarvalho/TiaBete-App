@@ -51,12 +51,9 @@ export const PostItem = ({
     }
   };
 
+  /** Reporting posts and comments is not implemented yet, so the buttons do nothing. */
   const handleReport = () => {
-    console.log("Denunciar post:", post.id);
-  };
-
-  const handleReportComment = (commentId: string) => {
-    console.log("Denunciar comentário:", commentId);
+    // Intentionally empty.
   };
 
   return (
@@ -180,7 +177,7 @@ export const PostItem = ({
                       type="button" 
                       className="post-report-btn" 
                       title="Denunciar comentário"
-                      onClick={() => handleReportComment(comment.id)}
+                      onClick={handleReport}
                     >
                       <FlagIcon size={14} weight="regular" />
                     </button>

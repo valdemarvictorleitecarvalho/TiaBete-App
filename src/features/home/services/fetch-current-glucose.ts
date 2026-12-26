@@ -15,7 +15,6 @@ async function fetchSensorGlucose(): Promise<HomeGlucose | null> {
     if (error) {
       console.error("Erro na Edge Function:", error);
     } else if (data && typeof data.value === "number") {
-      console.log("Valor encontrado no Sensor:", data.value);
       return { value: data.value, source: "sensor", measuredAt: parseSensorTimestamp(data.date) };
     }
   } catch (err) {

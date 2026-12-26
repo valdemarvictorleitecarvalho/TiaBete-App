@@ -47,7 +47,6 @@ export function useHomeData() {
         const reading = await fetchCurrentGlucose();
 
         if (!reading) {
-          console.log("Nenhum dado de glicose encontrado (nem sensor, nem manual).");
           return;
         }
 
