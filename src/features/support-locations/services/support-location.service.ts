@@ -1,6 +1,6 @@
 import type { SupportLocation } from "@features/support-locations/@types";
 import { supabase } from "@shared/services/supabase";
-import { mapCategoryToType } from "./utils";
+import { mapCategoryToType, toContainsFilterValue } from "./utils";
 
 /**
  * Partners first, searching `name` and `address`. A query error is logged and returns an empty list,
@@ -16,7 +16,8 @@ export async function getSupportLocations(query: string = ""): Promise<SupportLo
 
 
   if (query.trim()) {
-    builder = builder.or(`name.ilike.%${query}%,address.ilike.%${query}%`);
+    const pattern = toContainsFilterValue(query);
+    builder = builder.or(`name.ilike.${pattern},address.ilike.${pattern}`);
   }
 
   const { data, error } = await builder;

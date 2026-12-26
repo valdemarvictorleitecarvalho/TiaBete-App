@@ -17,3 +17,15 @@ export function mapCategoryToType(
       return "OTHER";
   }
 }
+
+/**
+ * Value of a "contains `text`" `ilike` condition inside a PostgREST `or` filter, which supabase-js sends
+ * as written. LIKE wildcards are escaped first, so they match themselves; the result is then double-quoted,
+ * so commas and parentheses do not end the condition. PostgREST reads every `*` as `%` with no way to
+ * escape it, so `*` is searched as `_` (any one character).
+ */
+export function toContainsFilterValue(text: string) {
+  const literal = text.replace(/[\\%_]/g, "\\$&").replace(/\*/g, "_");
+  const quoted = `%${literal}%`.replace(/[\\"]/g, "\\$&");
+  return `"${quoted}"`;
+}

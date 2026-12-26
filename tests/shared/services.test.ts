@@ -517,8 +517,23 @@ describe('support location service', () => {
   it('searches name and address', async () => {
     await getSupportLocations('centro')
 
-    // The text goes unescaped into the PostgREST filter: a comma or parenthesis breaks it.
-    expect(argsOf(queries[0], 'or')).toEqual(['name.ilike.%centro%,address.ilike.%centro%'])
+    expect(argsOf(queries[0], 'or')).toEqual(['name.ilike."%centro%",address.ilike."%centro%"'])
+  })
+
+  // Two layers: LIKE escapes "\", "%" and "_"; then the quoted PostgREST value escapes "\" and '"'.
+  // PostgREST turns every "*" into "%" and offers no escape for it, so it is searched as "any one character".
+  it.each([
+    ['a comma', 'Rua A, 10', 'Rua A, 10'],
+    ['parentheses and dots', 'Centro (Sul) n.1:2', 'Centro (Sul) n.1:2'],
+    ['a quote', 'Bar "Zé"', String.raw`Bar \"Zé\"`],
+    ['a backslash', String.raw`a\b`, String.raw`a\\\\b`],
+    ['a percent sign', '100%', String.raw`100\\%`],
+    ['an underscore', 'a_b', String.raw`a\\_b`],
+    ['an asterisk', 'a*b', 'a_b'],
+  ])('takes %s as part of the searched text', async (_, query, value) => {
+    await getSupportLocations(query)
+
+    expect(argsOf(queries[0], 'or')).toEqual([`name.ilike."%${value}%",address.ilike."%${value}%"`])
   })
 
   it('returns no locations when the query fails', async () => {
