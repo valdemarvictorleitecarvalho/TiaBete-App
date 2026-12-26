@@ -11,6 +11,7 @@ export function useMealFoods() {
   const [searchQuery, setSearchQuery] = useState("");
   const [addedFoods, setAddedFoods] = useState<AddedFood[]>([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     searchFoods("").then(setDbFoods);
@@ -79,9 +80,17 @@ export function useMealFoods() {
   };
 
   const registerMeal = async () => {
+    setError(null);
     setSaving(true);
-    await saveMeal({ items: addedFoods });
-    navigate("/records");
+
+    try {
+      await saveMeal({ items: addedFoods });
+      navigate("/records");
+    } catch {
+      setError("Não foi possível registrar a refeição");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const totalCalories = useMemo(
@@ -99,6 +108,7 @@ export function useMealFoods() {
     cyclePortion,
     registerMeal,
     saving,
+    error,
     totalCalories
   };
 }

@@ -242,14 +242,14 @@ describe('register meal', () => {
     })
   })
 
-  // BUG: registerMeal has no error handling; `saving` stays true and the button stays disabled.
-  it.fails('allows trying again when saving fails', async () => {
+  it('allows trying again when saving fails', async () => {
     supabase.rpc.mockResolvedValue({ data: null, error: { message: 'x' } })
     const { result } = renderAppHook(useMealFoods, { user: fakeUser() })
 
     await act(() => result.current.registerMeal().catch(() => {}))
 
     expect(result.current.saving).toBe(false)
+    expect(result.current.error).toBe('Não foi possível registrar a refeição')
   })
 
   it('filters by name and warns when nothing matches', async () => {
