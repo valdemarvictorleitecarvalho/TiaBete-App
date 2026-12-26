@@ -1,5 +1,6 @@
 import logging
 
+import httpx
 import pytest
 
 from conftest import completion, connection_error, status_error, stream_chunk
@@ -92,7 +93,7 @@ def test_unfinished_thinking_gives_no_text(generate, completions):
 
 
 @pytest.mark.parametrize(
-    "error", [status_error(429), status_error(404), status_error(503), connection_error()]
+    "error", [status_error(429), status_error(404), status_error(503), connection_error(), httpx.ReadTimeout("slow")]
 )
 def test_falls_back_to_the_smaller_model(generate, completions, error):
     completions.errors = {PRIMARY: error}
@@ -125,10 +126,14 @@ def test_invalid_key_does_not_try_the_other_model(generate, llm, completions):
     assert models(completions) == [PRIMARY]
 
 
-def test_failure_in_the_middle_of_the_stream_is_reported(llm, completions):
+@pytest.mark.parametrize(
+    "error",
+    [connection_error(), httpx.ReadTimeout("slow"), httpx.RemoteProtocolError("closed")],
+)
+def test_failure_in_the_middle_of_the_stream_is_reported(llm, completions, error):
     def chunks():
         yield stream_chunk("Ol")
-        raise connection_error()
+        raise error
 
     completions.chunks = chunks()
     stream = llm.stream_llm(MESSAGES)

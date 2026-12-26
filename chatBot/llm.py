@@ -4,6 +4,7 @@ from collections.abc import Iterable, Iterator
 from functools import lru_cache
 
 import groq
+import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -17,6 +18,11 @@ MODELS = (
 )
 MAX_COMPLETION_TOKENS = 1024
 TIMEOUT_SECONDS = 20
+
+
+# The SDK wraps network errors only until the response starts: a timeout in the
+# middle of a stream comes straight from httpx.
+SERVICE_ERRORS = (groq.APIError, httpx.HTTPError)
 
 
 class ModelUnavailable(Exception):
@@ -55,7 +61,7 @@ def _stream_content(messages: list[dict]) -> Iterator[str]:
             delta = chunk.choices[0].delta if chunk.choices else None
             if delta and delta.content:
                 yield delta.content
-    except groq.APIError as error:
+    except SERVICE_ERRORS as error:
         logger.warning("stream interrupted: %s", type(error).__name__)
         raise ModelUnavailable from error
 
@@ -72,7 +78,7 @@ def _create(messages: list[dict], **options):
                 **_reasoning_options(model),
                 **options,
             )
-        except groq.APIError as error:
+        except SERVICE_ERRORS as error:
             status = getattr(error, "status_code", None)
             logger.warning("%s failed: %s (%s)", model, type(error).__name__, status)
             rate_limited = rate_limited or status == 429

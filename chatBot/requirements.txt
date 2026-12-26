@@ -4,6 +4,7 @@ pydantic>=2.14
 uvicorn>=0.58
 python-dotenv>=1.2
 groq
+httpx
 # RAG and PDF ingestion
 faiss-cpu>=1.16
 numpy
