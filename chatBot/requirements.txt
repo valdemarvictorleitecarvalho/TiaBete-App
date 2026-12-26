@@ -9,7 +9,3 @@ faiss-cpu>=1.16
 numpy
 pypdf>=7.4
 sentence-transformers
-# Local model experiment (model.py)
-torch
-transformers
-accelerate

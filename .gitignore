@@ -27,3 +27,8 @@ coverage
 
 # Python virtualenv
 .venv
+
+# Python and Supabase CLI output
+__pycache__/
+*.pyc
+supabase/.temp/

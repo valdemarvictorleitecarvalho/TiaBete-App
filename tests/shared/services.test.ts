@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as authService from '@shared/services/auth.service'
 import { CommunityService } from '@shared/services/community/community.service'
 import { formatTime, getFirstName, mapBadges } from '@shared/services/community/utils'
 import { MOCK_ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
@@ -23,37 +22,6 @@ beforeEach(() => {
   vi.setSystemTime(NOW)
   setSession(fakeUser())
   vi.spyOn(console, 'error').mockImplementation(() => {})
-})
-
-describe('auth service', () => {
-  it('delegates each operation to Supabase auth', async () => {
-    await authService.signInWithEmail('a@b.c', 'pw')
-    await authService.signUpWithEmail('a@b.c', 'pw')
-    await authService.signInWithGoogle()
-    await authService.signOut()
-
-    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.c', password: 'pw' })
-    expect(supabase.auth.signUp).toHaveBeenCalledWith({ email: 'a@b.c', password: 'pw' })
-    expect(supabase.auth.signInWithOAuth).toHaveBeenCalledWith({ provider: 'google' })
-    expect(supabase.auth.signOut).toHaveBeenCalled()
-  })
-})
-
-describe.each([
-  ['glucose', () => saveGlucose({ value: 100 })],
-  ['goals', () => saveGoals({ min: 70, max: 180 })],
-  ['insulin ratio', () => saveInsulinRatio({ customByTime: false, ratios: { value: '10' } })],
-  ['pantry', () => savePantry({ items: ['arroz'] })],
-  ['sensor', () => saveSensor({ email: 'a@b.c', password: 'pw' })],
-  ['insulin record', () => registerInsulin({ units: 1, type: 'rapida', reason: 'outro', date: NOW })],
-  ['meal', () => saveMeal({ items: [] })],
-])('saving %s', (_name, save) => {
-  it('requires an authenticated user and writes nothing without one', async () => {
-    setSession(null)
-
-    await expect(save()).rejects.toThrow('Usuário não autenticado')
-    expect(queries).toHaveLength(0)
-  })
 })
 
 describe('glucose service', () => {

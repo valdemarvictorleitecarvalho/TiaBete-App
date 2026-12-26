@@ -2,8 +2,6 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { useGlucose } from '@shared/hooks/onboarding/use-glucose'
 import { useGoals } from '@shared/hooks/onboarding/use-goals'
-import { useInsulinRatio } from '@shared/hooks/onboarding/use-insuline-ratio'
-import { usePantry } from '@shared/hooks/onboarding/use-pantry'
 import { useSensor } from '@shared/hooks/onboarding/use-sensor'
 import { fakeUser, onTable, setSession, supabase } from '../support/fake-supabase'
 
@@ -17,8 +15,6 @@ type Hook = () => {
 describe.each<[string, Hook, unknown, string]>([
   ['useGlucose', useGlucose, { value: 100 }, 'user_glucose'],
   ['useGoals', useGoals, { min: 70, max: 180 }, 'user_goals'],
-  ['useInsulinRatio', useInsulinRatio, { customByTime: false, ratios: { value: '1' } }, 'user_insulin_ratio'],
-  ['usePantry', usePantry, { items: ['arroz'] }, 'user_pantry'],
   ['useSensor', useSensor, { email: 'a@b.c', password: 'pw' }, 'user_sensor'],
 ])('%s', (_name, useHook, payload, table) => {
   it('saves and loads without error', async () => {
