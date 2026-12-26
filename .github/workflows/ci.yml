@@ -78,7 +78,7 @@ jobs:
       - run: npx supabase test db
 
   android:
-    name: Android APK
+    name: Android build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -92,16 +92,7 @@ jobs:
           java-version: 21
           cache: gradle
       - run: npm ci
-      # Without these repository variables the APK builds, but cannot reach the backend.
       - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
       - run: npx cap sync android
       - run: ./gradlew assembleDebug
         working-directory: android
-      - uses: actions/upload-artifact@v7
-        with:
-          name: tiabete-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
