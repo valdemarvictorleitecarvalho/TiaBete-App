@@ -6,6 +6,7 @@ import { getMyGoals } from "@shared/services/onboarding/goals/goals.service";
 import { getSmartRecipes } from "@shared/services/recipes/recipe.service"; 
 import { useAuth } from "@shared/hooks/use-auth";
 import type { HomeGlucose } from "./@types";
+import { parseSensorTimestamp } from "../domain/describe-reading";
 import type { GlucoseStatus } from "../components/glucose-card/@types";
 import type { Recipe } from "@shared/@types";
 
@@ -14,10 +15,22 @@ const CACHE_KEY_STATUS = "@tiabete:last_status";
 const CACHE_KEY_RECIPES = "@tiabete:smart_recipes"; 
 const CACHE_KEY_LAST_FETCH = "@tiabete:last_sensor_fetch_time"; 
 
+const CACHE_KEY_OWNER = "@tiabete:cache_owner";
+
 const SENSOR_COOLDOWN = 1000 * 60 * 5; 
+
+/** The cache holds health data, so it is only reused by the account that wrote it. */
+function claimCache(userId: string) {
+  if (localStorage.getItem(CACHE_KEY_OWNER) === userId) return false;
+  [CACHE_KEY_GLUCOSE, CACHE_KEY_STATUS, CACHE_KEY_RECIPES, CACHE_KEY_LAST_FETCH].forEach((key) => localStorage.removeItem(key));
+  localStorage.setItem(CACHE_KEY_OWNER, userId);
+  return true;
+}
 
 export function useHomeData() {
   const { user } = useAuth();
+  // Runs before the states below read the cache.
+  useState(() => user && claimCache(user.id));
 
   const [glucose, setGlucose] = useState<HomeGlucose | null>(() => {
     const cached = localStorage.getItem(CACHE_KEY_GLUCOSE);
@@ -46,6 +59,12 @@ export function useHomeData() {
 
   const fetchData = useCallback(async (force = false) => {
     if (!user) return;
+    // The states may have been filled before the user was known.
+    if (claimCache(user.id)) {
+      setGlucose(null);
+      setStatus("normal");
+      setRecipes([]);
+    }
 
     const now = Date.now();
     const lastFetch = Number(localStorage.getItem(CACHE_KEY_LAST_FETCH) || 0);
@@ -66,6 +85,7 @@ export function useHomeData() {
 
         let currentGlucoseValue: number | null = null;
         let currentSource: "sensor" | "manual" = "manual";
+        let measuredAt: string | undefined;
 
         try {
             const sensor = await getMySensor();
@@ -86,6 +106,7 @@ export function useHomeData() {
                     console.log("Valor encontrado no Sensor:", data.value);
                     currentGlucoseValue = data.value;
                     currentSource = "sensor";
+                    measuredAt = parseSensorTimestamp(data.date);
                 }
             }
         } catch (err) {
@@ -98,6 +119,7 @@ export function useHomeData() {
           if (manual && manual.length > 0) {
             currentGlucoseValue = manual[0].value;
             currentSource = "manual";
+            measuredAt = manual[0].measured_at;
           }
         }
 
@@ -107,6 +129,7 @@ export function useHomeData() {
           const newGlucose: HomeGlucose = {
             value: currentGlucoseValue,
             source: currentSource,
+            measuredAt,
           };
 
           let newStatus: GlucoseStatus = "normal";

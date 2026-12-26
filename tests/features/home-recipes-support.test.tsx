@@ -47,6 +47,15 @@ describe('home data', () => {
     expect(result.current).toMatchObject({ glucose: { value, source: 'manual' }, status })
   })
 
+  it('keeps the time of each reading', async () => {
+    withSensor()
+    supabase.functions.invoke.mockResolvedValue({ data: { value: 140, date: '3/10/2026 5:05:00 PM' }, error: null })
+
+    const { result } = await load()
+
+    expect(result.current.glucose?.measuredAt).toBe('2026-03-10T17:05:00.000Z')
+  })
+
   it('classifies with the goals of the user', async () => {
     onTable('user_goals', { data: { min_glucose: 100, max_glucose: 120 } })
     manual(130)
@@ -129,9 +138,7 @@ describe('home data', () => {
     expect(result.current).toMatchObject({ glucose: null, recipes: [expect.objectContaining({ id: 'r1' })] })
   })
 
-  // BUG: the cache keys are not scoped to the user and are not cleared on logout,
-  // so the next account on the same device sees the previous person's glucose.
-  it.fails('does not show the glucose of another account', async () => {
+  it('does not show the glucose of another account', async () => {
     manual(100)
     ;(await load()).unmount()
     onTable('user_glucose', { data: [] })

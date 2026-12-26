@@ -1,11 +1,16 @@
+import { useState } from "react";
+import { describeReading } from "../../domain/describe-reading";
 import { statusConfig } from "../recipe-list/components/recipe-card/@constants";
 import type { GlucoseCardProps } from "./@types";
 
 import "./glucose-card.css";
 
-export function GlucoseCard({ value, status, className = "" }: Readonly<GlucoseCardProps>) {
+export function GlucoseCard({ value, status, source, measuredAt, className = "" }: Readonly<GlucoseCardProps>) {
   const config = statusConfig[status];
   const Icon = config.icon;
+
+  const [now] = useState(() => Date.now());
+  const reading = describeReading({ source, measuredAt }, now);
 
   const classes = `glucose-card ${config.cardClass} ${className}`.trim();
 
@@ -19,6 +24,8 @@ export function GlucoseCard({ value, status, className = "" }: Readonly<GlucoseC
           </div>
 
           <p className="glucose-label">{config.label}</p>
+          <p className="glucose-reading-time">{reading.text}</p>
+          {reading.stale && <p className="glucose-stale">Leitura antiga. Meça de novo antes de decidir qualquer coisa.</p>}
         </div>
 
         <div className="glucose-icon-wrapper">
