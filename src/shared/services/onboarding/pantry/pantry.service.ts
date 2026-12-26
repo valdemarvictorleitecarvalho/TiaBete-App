@@ -3,27 +3,11 @@ import { supabase } from "@shared/services/supabase";
 import type { SavePantryDTO } from "./@types";
 
 export async function savePantry(data: SavePantryDTO) {
-  const user = await requireUser();
+  await requireUser();
 
-  const { error: deleteError } = await supabase
-    .from("user_pantry")
-    .delete()
-    .eq("user_id", user.id);
+  const { error } = await supabase.rpc("save_pantry", { items: data.items });
 
-  if (deleteError) throw deleteError;
-
-  if (data.items.length === 0) return;
-
-  const rows = data.items.map((item) => ({
-    user_id: user.id,
-    item,
-  }));
-
-  const { error: insertError } = await supabase
-    .from("user_pantry")
-    .insert(rows);
-
-  if (insertError) throw insertError;
+  if (error) throw error;
 }
 
 export async function getMyPantry() {

@@ -149,7 +149,7 @@ describe('pantry settings', () => {
     await finish()
 
     await goneBack()
-    expect(saved('user_pantry', 'insert')).toEqual([{ user_id: 'user-1', item: 'ovos' }])
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('save_pantry', { items: ['ovos'] })
   })
 
   it('reports a loading failure', async () => {
@@ -160,14 +160,14 @@ describe('pantry settings', () => {
   })
 
   it('does not erase the stored pantry after a failed load', async () => {
-    onTable('user_pantry', (q) => (q.ops[0].method === 'select' ? { data: null, error: { message: 'x' } } : { error: null }))
+    onTable('user_pantry', { data: null, error: { message: 'x' } })
     open(<ConfigPantryPage />)
     await screen.findByText('Não foi possível carregar os itens da despensa')
 
     await finish()
 
     expect(screen.getByRole('button', { name: 'Finalizar' })).toBeDisabled()
-    expect(queriesFor('user_pantry', 'delete')).toHaveLength(0)
+    expect(supabase.rpc).not.toHaveBeenCalled()
     expect(location()).toBe('/test')
   })
 
@@ -178,11 +178,11 @@ describe('pantry settings', () => {
 
     await act(() => result.current.save())
 
-    expect(queriesFor('user_pantry', 'delete')).toHaveLength(0)
+    expect(supabase.rpc).not.toHaveBeenCalled()
   })
 
   it('reports a saving failure and stays', async () => {
-    onTable('user_pantry', (q) => ({ data: [], error: q.ops[0].method === 'delete' ? { message: 'x' } : null }))
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: 'x' } })
     open(<ConfigPantryPage />)
     await ready()
 

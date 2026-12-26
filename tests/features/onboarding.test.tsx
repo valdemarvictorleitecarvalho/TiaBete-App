@@ -250,11 +250,11 @@ describe('pantry step', () => {
     await click('Continuar')
 
     await goesTo('/onboarding/insulin-ratio')
-    expect(argsOf(queriesFor('user_pantry', 'insert')[0], 'insert')?.[0]).toEqual([{ user_id: 'user-1', item: 'ovos' }])
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('save_pantry', { items: ['ovos'] })
   })
 
   it('stays when saving fails', async () => {
-    onTable('user_pantry', failing)
+    supabase.rpc.mockResolvedValue(failing)
     await open(<OnBoardingPantryPage />)
 
     await click('Continuar')

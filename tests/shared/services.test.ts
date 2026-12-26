@@ -169,6 +169,7 @@ describe('signed out', () => {
 
     await expect(save()).rejects.toThrow('Usuário não autenticado')
     expect(queries).toHaveLength(0)
+    expect(supabase.rpc).not.toHaveBeenCalled()
     expect(supabase.functions.invoke).not.toHaveBeenCalled()
   })
 })
@@ -183,7 +184,6 @@ describe('database errors', () => {
     ['user_sensor', () => getMySensor()],
     ['user_insulin_ratio', () => saveInsulinRatio({ customByTime: false, ratios: { value: '1' } })],
     ['user_insulin_ratio', () => getMyInsulinRatio()],
-    ['user_pantry', () => savePantry({ items: [] })],
     ['user_pantry', () => getMyPantry()],
     ['insulin_records', () => registerInsulin({ units: 1, type: 'basal', reason: 'other', date: NOW })],
     ['posts_feed', () => CommunityService.getPosts()],
@@ -215,25 +215,21 @@ describe('meal registration errors', () => {
 })
 
 describe('pantry service', () => {
-  it('replaces the whole pantry of the user', async () => {
+  it('replaces the whole pantry in a single database call', async () => {
     await savePantry({ items: ['arroz', 'ovos'] })
 
-    expect(argsOf(queriesFor('user_pantry', 'delete')[0], 'eq')).toEqual(['user_id', 'user-1'])
-    expect(argsOf(queriesFor('user_pantry', 'insert')[0], 'insert')?.[0]).toEqual([
-      { user_id: 'user-1', item: 'arroz' },
-      { user_id: 'user-1', item: 'ovos' },
-    ])
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('save_pantry', { items: ['arroz', 'ovos'] })
+    expect(queriesFor('user_pantry')).toHaveLength(0)
   })
 
-  it('only deletes when the new pantry is empty', async () => {
+  it('sends an empty list to clear the pantry', async () => {
     await savePantry({ items: [] })
 
-    expect(queriesFor('user_pantry', 'delete')).toHaveLength(1)
-    expect(queriesFor('user_pantry', 'insert')).toHaveLength(0)
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('save_pantry', { items: [] })
   })
 
-  it('propagates a failure to insert the new items', async () => {
-    onTable('user_pantry', (q) => ({ error: q.ops[0].method === 'insert' ? failure : null }))
+  it('propagates the error of save_pantry', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: failure })
 
     await expect(savePantry({ items: ['arroz'] })).rejects.toBe(failure)
   })
