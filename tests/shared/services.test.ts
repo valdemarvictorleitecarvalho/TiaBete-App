@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommunityService } from '@features/community/services/community.service'
-import { formatTime, getFirstName, mapBadges } from '@features/community/services/utils'
+import { formatTime, getFirstName } from '@features/community/domain/post-format'
+import { mapBadges } from '@features/community/services/utils'
 import { MOCK_ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
 import { getMyGlucose, saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { getMyGoals, saveGoals } from '@shared/services/onboarding/goals/goals.service'

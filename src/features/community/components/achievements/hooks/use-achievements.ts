@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import { MOCK_ACHIEVEMENTS } from "../@constants";
-import type { Achievement, Tier } from "../@types";
+import type { Achievement } from "../@types";
+import { getTierColor, getTierLabel } from "@features/community/domain/tier";
+import { getAchievementCatalog } from "@features/community/services/achievement-catalog";
 import { useAuth } from "@shared/hooks/use-auth";
 import { supabase } from "@shared/services/supabase";
 
 export function useAchievements() {
   const { user } = useAuth();
   
-  const [achievements, setAchievements] = useState<Achievement[]>(MOCK_ACHIEVEMENTS);
+  const [achievements, setAchievements] = useState<Achievement[]>(getAchievementCatalog);
   
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +28,7 @@ export function useAchievements() {
         const unlockedIds: string[] = meta.unlocked_badges || [];
         const equippedIds: string[] = meta.equipped_badges || [];
 
-        setAchievements(MOCK_ACHIEVEMENTS.map(ach => ({
+        setAchievements(getAchievementCatalog().map(ach => ({
           ...ach,
           isUnlocked: unlockedIds.includes(ach.id),
           isEquipped: equippedIds.includes(ach.id)
@@ -69,25 +70,6 @@ export function useAchievements() {
     }
     setAchievements(newAchievements);
     await persistEquippedBadges(newAchievements);
-  };
-
-  const getTierColor = (tier: Tier): string => {
-    switch (tier) {
-      case "IRON": return "#718096"; 
-      case "BRONZE": return "#B7791F"; 
-      case "SILVER": return "#A0AEC0"; 
-      case "GOLD": return "#D69E2E";
-      case "PLATINUM": return "#38B2AC"; 
-      case "DIAMOND": return "#805AD5"; 
-      case "MASTER": return "#E53E3E"; 
-      case "UNIQUE": return "#02A0DB"; 
-      default: return "#CBD5E0";
-    }
-  };
-
-  const getTierLabel = (tier: Tier): string => {
-    if (tier === "UNIQUE") return "Especial";
-    return tier; 
   };
 
   return {

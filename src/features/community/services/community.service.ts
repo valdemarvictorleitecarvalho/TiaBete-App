@@ -1,8 +1,27 @@
 
 import type { Post, Comment } from "@features/community/@types";
 import { supabase } from "@shared/services/supabase";
-import { formatTime, getFirstName, mapBadges } from "./utils";
+import { formatTime, getFirstName } from "@features/community/domain/post-format";
+import { mapBadges } from "./utils";
 import type { CommentFeedDB, PostFeedDB } from "./@types";
+
+function toPost(p: PostFeedDB): Post {
+  return {
+    id: p.id,
+    author: getFirstName(p.author_name),
+    avatar: p.author_avatar || "",
+    time: formatTime(p.created_at),
+    content: p.content,
+    likes: p.likes_count || 0,
+    commentsCount: p.comments_count || 0,
+    isLiked: p.is_liked_by_user,
+    hasCommented: p.has_commented_by_user,
+    isReplying: false,
+    showComments: false,
+    commentsList: [],
+    badges: mapBadges(p.author_badges)
+  };
+}
 
 export const CommunityService = {
   async getPosts(): Promise<Post[]> {
@@ -13,21 +32,7 @@ export const CommunityService = {
 
     if (error) throw error;
 
-    return data.map((p) => ({
-      id: p.id,
-      author: getFirstName(p.author_name),
-      avatar: p.author_avatar || "",
-      time: formatTime(p.created_at),
-      content: p.content,
-      likes: p.likes_count || 0,
-      commentsCount: p.comments_count || 0,
-      isLiked: p.is_liked_by_user,
-      hasCommented: p.has_commented_by_user, 
-      isReplying: false,
-      showComments: false,
-      commentsList: [],
-      badges: mapBadges(p.author_badges)
-    }));
+    return data.map(toPost);
   },
 
   async getMyPosts(userId: string): Promise<Post[]> {
@@ -39,21 +44,7 @@ export const CommunityService = {
 
     if (error) throw error;
 
-    return data.map((p) => ({
-      id: p.id,
-      author: getFirstName(p.author_name),
-      avatar: p.author_avatar || "",
-      time: formatTime(p.created_at),
-      content: p.content,
-      likes: p.likes_count || 0,
-      commentsCount: p.comments_count || 0,
-      isLiked: p.is_liked_by_user,
-      hasCommented: p.has_commented_by_user,
-      isReplying: false,
-      showComments: false,
-      commentsList: [],
-      badges: mapBadges(p.author_badges)
-    }));
+    return data.map(toPost);
   },
 
   async getComments(postId: string): Promise<Comment[]> {
