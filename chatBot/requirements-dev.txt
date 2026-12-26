@@ -1,0 +1,12 @@
+# Everything the test suite needs. It deliberately skips requirements.txt:
+# groq, sentence-transformers and torch are stubbed in tests/conftest.py.
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.29.0
+
+fastapi==0.168.5
+pydantic==2.14.4
+python-dotenv==1.2.5
+faiss-cpu==1.16.1
+numpy==2.5.5
+pypdf==7.4.2
