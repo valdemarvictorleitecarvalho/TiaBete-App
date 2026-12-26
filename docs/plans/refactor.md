@@ -17,8 +17,8 @@ All slices are delegated.
 - [x] F2: move services and types to the feature that owns them (R2)
 - [ ] F3: records: `calculateClinicalStats` and `buildChartData` as pure functions, `getRecords(range)` hides the sample generator
 - [ ] F4: home: `resolveGlucoseStatus`, `fetchCurrentGlucose`, `homeCache`
-- [ ] F5: community: one post mapper, one tier table, `getAchievementCatalog()` and `getAds()`
-- [ ] F6: support network: `contactsRepository` (in memory) and `notifyContact`
+- [x] F5: community: one post mapper, one tier table, `getAchievementCatalog()` and `getAds()`
+- [x] F6: support network: `contactsRepository` (in memory) and `notifyContact`
 - [ ] F7: onboarding: `requireUser` in the services, one hook for the save/load state
 - [ ] F8: libre-reader: split login, terms and reading into `libre-client.ts`
 - [x] F9: chatbot: `ask_llm` and `stream_llm` share `build_messages(question, context=None)`, same prompts as today
