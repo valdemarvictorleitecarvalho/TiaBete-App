@@ -14,5 +14,6 @@ export type SmartRecipeRow = {
 export type RecipeIngredientRow = {
   name: string;
   quantity: string;
-  section: string | null;
+  /** Never null in the database, where it defaults to "main". */
+  section: string;
 };

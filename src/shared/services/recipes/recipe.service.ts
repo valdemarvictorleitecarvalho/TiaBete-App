@@ -61,7 +61,7 @@ export async function getRecipeDetails(
 
   (recipe.recipe_ingredients as RecipeIngredientRow[]).forEach(
     (item) => {
-      const section = item.section ?? "Principal";
+      const { section } = item;
 
       if (!ingredientsGrouped[section]) {
         ingredientsGrouped[section] = [];

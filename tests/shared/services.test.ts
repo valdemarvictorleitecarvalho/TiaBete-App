@@ -289,16 +289,16 @@ describe('recipe service', () => {
     await expect(getSmartRecipes()).resolves.toEqual([])
   })
 
-  it('groups ingredients by section, defaulting to "Principal"', async () => {
+  it('groups ingredients by section, keeping the key of the database', async () => {
     onTable('recipes', {
       data: {
         ...row,
         description: 'd',
         preparation: 'p',
         recipe_ingredients: [
-          { name: 'arroz', quantity: '1 xícara', section: null },
+          { name: 'arroz', quantity: '1 xícara', section: 'main' },
           { name: 'salsa', quantity: '2 colheres', section: 'sauce' },
-          { name: 'sal', quantity: '1 pitada', section: null },
+          { name: 'sal', quantity: '1 pitada', section: 'main' },
         ],
       },
     })
@@ -308,7 +308,7 @@ describe('recipe service', () => {
       calories: 200,
       matchPercentage: 0,
       preparation: 'p',
-      ingredients: { Principal: ['1 xícara arroz', '1 pitada sal'], sauce: ['2 colheres salsa'] },
+      ingredients: { main: ['1 xícara arroz', '1 pitada sal'], sauce: ['2 colheres salsa'] },
     })
     expect(argsOf(queries[0], 'eq')).toEqual(['id', 'r1'])
   })
