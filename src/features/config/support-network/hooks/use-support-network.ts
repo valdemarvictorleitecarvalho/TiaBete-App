@@ -1,14 +1,11 @@
 import { useState } from "react";
-import type { SupportContact } from "./@types";
-
-// wa.me only takes digits with the country code. A Brazilian number with area code has 10 or 11 digits.
-function toWhatsAppNumber(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length <= 11 ? `55${digits}` : digits;
-}
+import type { SupportContact } from "../@types";
+import { createContactsRepository } from "../services/contacts-repository";
+import { notifyContact } from "../services/notify-contact";
 
 export function useSupportNetwork() {
-  const [contacts, setContacts] = useState<SupportContact[]>([]);
+  const [contactsRepository] = useState(createContactsRepository);
+  const [contacts, setContacts] = useState<SupportContact[]>(contactsRepository.list);
 
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -22,14 +19,8 @@ export function useSupportNetwork() {
     
     setLoading(true);
     setTimeout(() => {
-      const newContact: SupportContact = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: newName,
-        phone: newPhone, 
-        address: newAddress,
-      };
-
-      setContacts((prev) => [...prev, newContact]);
+      contactsRepository.add({ name: newName, phone: newPhone, address: newAddress });
+      setContacts(contactsRepository.list());
       setNewName("");
       setNewPhone("");
       setNewAddress("");
@@ -39,13 +30,8 @@ export function useSupportNetwork() {
   };
 
   const removeContact = (id: string) => {
-    setContacts((prev) => prev.filter((c) => c.id !== id));
-  };
-
-  const sendEmergencyMessage = (contact: SupportContact) => {
-    const message = `SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${contact.address ? "casa/trabalho" : "uma emergência"}.`;
-    const url = `https://wa.me/${toWhatsAppNumber(contact.phone)}?text=${encodeURIComponent(message)}`;
-    globalThis.open(url, "_blank");
+    contactsRepository.remove(id);
+    setContacts(contactsRepository.list());
   };
 
   return {
@@ -60,6 +46,6 @@ export function useSupportNetwork() {
     },
     addContact,
     removeContact,
-    sendEmergencyMessage
+    sendEmergencyMessage: notifyContact
   };
 }

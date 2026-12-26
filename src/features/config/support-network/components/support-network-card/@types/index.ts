@@ -1,4 +1,4 @@
-import type { SupportContact } from "@features/config/support-network/hooks/@types";
+import type { SupportContact } from "@features/config/support-network/@types";
 
 export interface SupportNetworkCardProps {
   contact: SupportContact;
