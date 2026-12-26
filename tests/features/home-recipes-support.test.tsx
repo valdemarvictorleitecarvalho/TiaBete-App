@@ -203,6 +203,17 @@ describe('HomePage', () => {
     expect(await screen.findByText('Hiperglicemia')).toBeInTheDocument()
   })
 
+  it('warns on the card when the reading is old, and only then', () => {
+    const warning = /Leitura antiga/
+    const { rerender } = render(<GlucoseCard value={1} status="normal" source="manual" measuredAt={new Date().toISOString()} />)
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+
+    rerender(<GlucoseCard value={1} status="normal" source="manual" measuredAt="2020-01-01T12:00:00Z" />)
+
+    expect(screen.getByText(warning)).toBeInTheDocument()
+    expect(screen.getByText(/Informado por você, 01\/01/)).toBeInTheDocument()
+  })
+
   it.each([
     ['low', 'Hipoglicemia'], ['normal', 'Dentro da Meta'], ['high', 'Hiperglicemia'],
   ] as const)('labels a %s status as "%s"', (status, label) => {
