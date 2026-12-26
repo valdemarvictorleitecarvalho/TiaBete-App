@@ -1,6 +1,9 @@
+export type InsulinType = "basal" | "rapid" | "mixed";
+export type InsulinReason = "meal" | "correction" | "other";
+
 export interface RegisterInsulinDTO {
   units: number;
-  type: string;
-  reason: string;
+  type: InsulinType;
+  reason: InsulinReason;
   date: Date; 
 }

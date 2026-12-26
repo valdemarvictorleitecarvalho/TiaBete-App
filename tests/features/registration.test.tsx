@@ -56,7 +56,7 @@ describe('register insulin', () => {
 
     await waitFor(() => expect(location()).toBe('/records'))
     expect(argsOf(queriesFor('insulin_records')[0], 'insert')?.[0]).toMatchObject({
-      units: 1, type: 'rapida', reason: 'refeicao',
+      units: 1, type: 'rapid', reason: 'meal',
     })
   })
 
@@ -68,7 +68,21 @@ describe('register insulin', () => {
     await user().click(plus())
     await confirm()
 
-    expect(argsOf(queriesFor('insulin_records')[0], 'insert')?.[0]).toMatchObject({ type: 'basal', reason: 'correcao' })
+    expect(argsOf(queriesFor('insulin_records')[0], 'insert')?.[0]).toMatchObject({ type: 'basal', reason: 'correction' })
+  })
+
+  it.each([
+    ['Rápida', 'Refeição', 'rapid', 'meal'],
+    ['Mista', 'Outro', 'mixed', 'other'],
+  ])('stores %s / %s with the values the database accepts', async (typeLabel, reasonLabel, type, reason) => {
+    await open()
+
+    await user().click(screen.getByRole('button', { name: typeLabel }))
+    await user().click(screen.getByRole('button', { name: reasonLabel }))
+    await user().click(plus())
+    await confirm()
+
+    expect(argsOf(queriesFor('insulin_records')[0], 'insert')?.[0]).toMatchObject({ type, reason })
   })
 
   it('stays on the page when saving fails', async () => {

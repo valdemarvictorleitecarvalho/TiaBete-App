@@ -7,17 +7,18 @@ import {
   BandaidsIcon,
 } from "@phosphor-icons/react";
 import type { HelpSection } from "@shared/components/help-modal/@types";
+import type { InsulinReason, InsulinType } from "@shared/services/register-insulin/@types";
 
-export const typeOptions = [
-  { value: "rapida", label: "Rápida", icon: <SyringeIcon size={21} /> },
+export const typeOptions: { value: InsulinType; label: string; icon: React.ReactNode }[] = [
+  { value: "rapid", label: "Rápida", icon: <SyringeIcon size={21} /> },
   { value: "basal", label: "Basal", icon: <PillIcon size={21} /> },
-  { value: "mista", label: "Mista", icon: <ArrowsLeftRightIcon size={21} /> },
+  { value: "mixed", label: "Mista", icon: <ArrowsLeftRightIcon size={21} /> },
 ];
 
-export const reasonOptions = [
-  { value: "refeicao", label: "Refeição", icon: <BowlFoodIcon size={21} /> },
-  { value: "correcao", label: "Correção", icon: <ChartLineUpIcon size={21} /> },
-  { value: "outro", label: "Outro", icon: <BandaidsIcon size={21} /> },
+export const reasonOptions: { value: InsulinReason; label: string; icon: React.ReactNode }[] = [
+  { value: "meal", label: "Refeição", icon: <BowlFoodIcon size={21} /> },
+  { value: "correction", label: "Correção", icon: <ChartLineUpIcon size={21} /> },
+  { value: "other", label: "Outro", icon: <BandaidsIcon size={21} /> },
 ];
 
 export const INSULIN_GUIDE_DATA: HelpSection[] = [

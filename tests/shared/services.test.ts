@@ -128,7 +128,7 @@ describe('database errors', () => {
     ['user_insulin_ratio', () => getMyInsulinRatio()],
     ['user_pantry', () => savePantry({ items: [] })],
     ['user_pantry', () => getMyPantry()],
-    ['insulin_records', () => registerInsulin({ units: 1, type: 'basal', reason: 'outro', date: NOW })],
+    ['insulin_records', () => registerInsulin({ units: 1, type: 'basal', reason: 'other', date: NOW })],
     ['meal_records', () => saveMeal({ items: [] })],
     ['posts_feed', () => CommunityService.getPosts()],
     ['posts_feed', () => CommunityService.getMyPosts('user-1')],
@@ -226,10 +226,10 @@ describe('recipe service', () => {
 
 describe('insulin and meal records', () => {
   it('stores the insulin application with its moment', async () => {
-    await registerInsulin({ units: 4, type: 'rapida', reason: 'correcao', date: NOW })
+    await registerInsulin({ units: 4, type: 'rapid', reason: 'correction', date: NOW })
 
     expect(argsOf(queries[0], 'insert')?.[0]).toEqual({
-      user_id: 'user-1', units: 4, type: 'rapida', reason: 'correcao', created_at: NOW.toISOString(),
+      user_id: 'user-1', units: 4, type: 'rapid', reason: 'correction', applied_at: NOW.toISOString(),
     })
   })
 

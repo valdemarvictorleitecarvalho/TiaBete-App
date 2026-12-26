@@ -11,7 +11,7 @@ export async function registerInsulin(data: RegisterInsulinDTO) {
     units: data.units,
     type: data.type,
     reason: data.reason,
-    created_at: data.date.toISOString(),
+    applied_at: data.date.toISOString(),
   });
 
   if (error) throw error;

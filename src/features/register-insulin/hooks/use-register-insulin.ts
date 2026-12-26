@@ -1,4 +1,5 @@
 import { registerInsulin } from "@shared/services/register-insulin/register-insuline.service";
+import type { InsulinReason, InsulinType } from "@shared/services/register-insulin/@types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -6,8 +7,8 @@ export function useRegisterInsulin() {
   const navigate = useNavigate();
   
   const [units, setUnits] = useState(0);
-  const [insulinType, setInsulinType] = useState("rapida");
-  const [reason, setReason] = useState("refeicao");
+  const [insulinType, setInsulinType] = useState<InsulinType>("rapid");
+  const [reason, setReason] = useState<InsulinReason>("meal");
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

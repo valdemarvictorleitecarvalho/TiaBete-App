@@ -1,8 +1,9 @@
+import type { InsulinReason, InsulinType } from "@shared/services/register-insulin/@types";
+
 export type RecordPeriod = "1D" | "7D" | "30D";
 
 export type GlucoseSource = "sensor" | "manual";
-export type InsulinType = "basal" | "rapid" | "mixed";
-export type InsulinReason = "meal" | "correction" | "other";
+export type { InsulinReason, InsulinType };
 
 export interface GlucoseEntry {
   id: string;
