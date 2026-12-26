@@ -426,8 +426,7 @@ describe('support locations', () => {
     expect(screen.getByText('Local Inexistente')).toBeInTheDocument()
   })
 
-  // BUG: responses are not sequenced; a slow older search overwrites the newer one.
-  it.fails('shows the results of the latest search', async () => {
+  it('shows the results of the latest search', async () => {
     let releaseFirst!: (value: { data: unknown }) => void
     onTable('support_locations_ranked', () => new Promise((resolve) => (releaseFirst = resolve)))
     await open()

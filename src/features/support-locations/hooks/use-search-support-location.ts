@@ -14,19 +14,24 @@ export function useSearchSupportLocation() {
   }
   
   useEffect(() => {
+    // A slow response to an older query must not replace a newer one.
+    let superseded = false;
     const timeoutId = setTimeout(async () => {
       try {
         setLoading(true);
         const data = await getSupportLocations(searchQuery);
-        setLocations(data);
+        if (!superseded) setLocations(data);
       } catch (error) {
         console.error(error);
       } finally {
-        setLoading(false);
+        if (!superseded) setLoading(false);
       }
     }, 500);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      superseded = true;
+      clearTimeout(timeoutId);
+    };
   }, [searchQuery]);
 
   return {
