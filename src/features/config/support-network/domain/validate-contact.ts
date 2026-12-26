@@ -1,9 +1,10 @@
 import type { NewSupportContact } from "../@types";
+import { toPhoneDigits } from "./emergency-message";
 
 // 10 or 11 digits for Brazil with area code, up to 15 with the country code (E.164).
-// The database holds the same rule.
+// The database holds the same rule, but counts the leading zeros too.
 function isValidPhone(phone: string) {
-  const digits = phone.replace(/\D/g, "").length;
+  const digits = toPhoneDigits(phone).length;
   return /^\+?[\d() .-]+$/.test(phone) && digits >= 10 && digits <= 15;
 }
 

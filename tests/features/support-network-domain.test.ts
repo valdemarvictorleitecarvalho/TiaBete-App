@@ -11,6 +11,9 @@ describe('emergency message', () => {
     ['1133334444', '551133334444'],
     ['+55 11 91111-2222', '5511911112222'],
     ['+1 415 555-2671', '14155552671'],
+    ['(083) 99999-8888', '5583999998888'],
+    ['083 3333-4444', '558333334444'],
+    ['0055 83 99999-8888', '5583999998888'],
   ])('dials %s as %s', (phone, number) => {
     expect(toWhatsAppNumber(phone)).toBe(number)
   })
@@ -38,11 +41,11 @@ describe('emergency message', () => {
 describe('contact validation', () => {
   const valid = { name: 'Carla', phone: '11911112222', address: '' }
 
-  it.each(['1133334444', '(11) 91111-2222', '+55 11 91111-2222', '+351 912 345 678 901'])('accepts %s', (phone) => {
+  it.each(['1133334444', '(11) 91111-2222', '+55 11 91111-2222', '+351 912 345 678 901', '(083) 99999-8888', '083 3333-4444'])('accepts %s', (phone) => {
     expect(findContactProblem({ ...valid, phone })).toBeNull()
   })
 
-  it.each(['', '123', '911112222', '1234567890123456', '11911112222 ramal 3', '11+911112222'])(
+  it.each(['', '123', '911112222', '1234567890123456', '11911112222 ramal 3', '11+911112222', '083 999-8888'])(
     'refuses "%s"',
     (phone) => {
       expect(findContactProblem({ ...valid, phone })).toMatch('telefone')
