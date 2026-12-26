@@ -1,10 +1,11 @@
 import { useLayoutEffect } from 'react'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommunityPage } from '@features/community/community-page'
 import { useCommunity } from '@features/community/hooks/use-community'
 import { FeaturedAds } from '@features/community/components/featured-ads'
+import { useSwipeCarousel } from '@features/community/components/featured-ads/hooks/use-swipe-carousel'
 import { NewPostPage } from '@features/community/components/new-post-page'
 import { BadgeWithTooltip } from '@features/community/components/posts-list/components/badge-with-tooltip'
 import { PostItem } from '@features/community/components/posts-list/components/post-item'
@@ -412,6 +413,36 @@ describe('featured carousel', () => {
     fireEvent.touchEnd(card(), { changedTouches: [{ clientX: 100 }] })
 
     expect(screen.getByText('Loja A')).toBeInTheDocument()
+  })
+
+  // After a tap, touch browsers replay it as mouse events for pages that only know the mouse.
+  const tap = (element: Element) => {
+    fireEvent.touchStart(element, { touches: [{ clientX: 100 }] })
+    fireEvent.touchEnd(element, { changedTouches: [{ clientX: 100 }] })
+    fireEvent.mouseMove(element, { clientX: 100 })
+    fireEvent.mouseDown(element, { clientX: 100 })
+    fireEvent.mouseUp(element, { clientX: 100 })
+  }
+
+  it('opens the map once on a touch tap', () => {
+      const onClick = vi.fn()
+    const { result } = renderHook(() => useSwipeCarousel({ onSwipeLeft: vi.fn(), onSwipeRight: vi.fn(), onClick }))
+    render(<div data-testid="surface" {...result.current.bind} />)
+
+    tap(screen.getByTestId('surface'))
+
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes a mouse click again after a touch', () => {
+    fireEvent.touchStart(card(), { touches: [{ clientX: 100 }] })
+    fireEvent.touchEnd(card(), { changedTouches: [{ clientX: 200 }] })
+    fireEvent.click(screen.getByRole('button', { name: 'Slide 1' }))
+    act(() => void vi.advanceTimersByTime(1000))
+
+    swipe(100, 100)
+
+    expect(location()).toBe('/community/support-location')
   })
 
   it('opens the map on a tap, not on a drag, a dot or an ad', () => {
