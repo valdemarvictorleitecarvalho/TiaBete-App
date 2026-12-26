@@ -2,6 +2,7 @@ import json
 import runpy
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -116,11 +117,33 @@ def test_replaces_a_dose_written_by_the_model(ask, load, completions):
 
 
 def test_stream_stops_at_the_dose(client, load, completions):
-    reply(completions, "Vamos lá. Aplique 4 unidades de insulina. Depois coma.")
+    reply(completions, "Vamos lá. É assim. Aplique 4 unidades de insulina. Depois coma.")
 
     body = client.post("/chat/stream", json={"question": "oi"}).text
 
+    # The sentence right before the dose is held back too.
     assert "".join(sse_tokens(body)) == "Vamos lá. \n\n" + load("security").DOSE_REFUSAL
+
+
+@pytest.mark.parametrize("error", [connection_error(), httpx.ReadTimeout("slow")])
+def test_stream_cut_in_the_middle_ends_with_a_message(client, load, completions, error):
+    def chunks():
+        yield stream_chunk("Primeira frase. Segunda fra")
+        raise error
+
+    completions.chunks = chunks()
+
+    body = client.post("/chat/stream", json={"question": "oi"}).text
+
+    text = "".join(sse_tokens(body))
+    assert text.startswith("Primeira frase. ")
+    assert text.endswith("\n\n" + load("assistant").UNAVAILABLE)
+
+
+def test_timeout_becomes_a_message(ask, load, completions):
+    completions.error = httpx.ReadTimeout("slow")
+
+    assert ask("O que é diabetes?") == load("assistant").UNAVAILABLE
 
 
 def test_both_routes_send_the_same_messages(client, completions):

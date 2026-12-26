@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator
 from llm import ModelRateLimited, ModelUnavailable, ask_llm, stream_llm
 from prompt import build_context, build_messages
 from rag import guidelines, title
-from security import DOSE_REFUSAL, is_dose_request, sanitize, suggests_dose
+from security import DOSE_REFUSAL, has_dosing, is_dose_request, sanitize, suggests_dose
 
 MAX_CHARS = 1000
 TOO_LONG = "Por favor, envie uma pergunta mais curta."
@@ -45,17 +45,26 @@ def stream_answer(question: str) -> Iterator[str]:
 
     messages, sources = _prepare(question)
     sent = ""
+    # One sentence waits for the next: "4" is harmless until "unidades" comes on another line.
+    held = ""
     try:
         for sentence in _sentences(stream_llm(messages)):
-            if suggests_dose(sent + sentence):
+            if suggests_dose(sent + held + sentence):
                 yield _after(sent, DOSE_REFUSAL)
                 return
-            sent += sentence
-            yield sentence
+            if held.strip() and sentence.strip():
+                yield held
+                sent += held
+                held = ""
+            held += sentence
     except ModelUnavailable as error:
-        yield _after(sent, _failure_message(error))
+        if held:
+            yield held
+        yield _after(sent + held, _failure_message(error))
         return
-    if not sent.strip():
+    if held:
+        yield held
+    if not (sent + held).strip():
         yield EMPTY
     elif sources:
         yield sources
@@ -73,7 +82,7 @@ def _prepare(question: str) -> tuple[list[dict], str]:
     """The messages for the model, and the list of documents to add to its answer."""
     question = sanitize(question)
     # Some documents have dosing examples, which the model must not repeat.
-    found = [doc for doc in guidelines().search(question) if not suggests_dose(doc["text"])]
+    found = [doc for doc in guidelines().search(question) if not has_dosing(doc["text"])]
     context = build_context([(title(doc), doc["text"]) for doc in found])
     titles = dict.fromkeys(title(doc) for doc in found)
     sources = "\n\n**Trechos consultados**\n" + "\n".join(f"- {name}" for name in titles)
