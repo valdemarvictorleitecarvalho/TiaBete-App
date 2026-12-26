@@ -392,6 +392,16 @@ describe('community service', () => {
     expect(argsOf(queries[0], 'eq')).toEqual(['post_id', 'p1'])
   })
 
+  it.each([
+    ['all posts', 'posts_feed', () => CommunityService.getPosts(), false],
+    ['my posts', 'posts_feed', () => CommunityService.getMyPosts('user-1'), false],
+    ['comments', 'comments_feed', () => CommunityService.getComments('p1'), true],
+  ])('orders %s by creation date', async (_name, table, load, ascending) => {
+    await load()
+
+    expect(argsOf(queriesFor(table)[0], 'order')).toEqual(['created_at', { ascending }])
+  })
+
   it('creates posts and comments for the user', async () => {
     await CommunityService.createPost('novo', 'user-1')
     await CommunityService.addComment('p1', 'resposta', 'user-1')

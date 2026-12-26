@@ -28,6 +28,7 @@ export const CommunityService = {
     const { data, error } = await supabase
       .from('posts_feed') 
       .select('*')
+      .order('created_at', { ascending: false })
       .overrideTypes<PostFeedDB[], { merge: false }>();
 
     if (error) throw error;
@@ -40,6 +41,7 @@ export const CommunityService = {
       .from('posts_feed')
       .select('*')
       .eq('user_id', userId)
+      .order('created_at', { ascending: false })
       .overrideTypes<PostFeedDB[], { merge: false }>();
 
     if (error) throw error;
@@ -52,6 +54,7 @@ export const CommunityService = {
       .from('comments_feed')
       .select('*')
       .eq('post_id', postId)
+      .order('created_at', { ascending: true })
       .overrideTypes<CommentFeedDB[], { merge: false }>();
 
     if (error) throw error;
