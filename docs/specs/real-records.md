@@ -11,7 +11,7 @@ Mostrar e exportar em CSV somente o que o usuário registrou, sem nenhum número
 ## Fora de escopo
 - Gravar o histórico do sensor, editar ou apagar registros.
 - Sugerir ou calcular dose de insulina.
-- PDF, envio ao médico ou exportação no app nativo (ver P2).
+- PDF ou envio direto ao médico.
 
 ## Requisitos
 - **R1** A tela lê glicose, insulina e refeições do usuário no período escolhido. O gerador de amostras e o aviso de demonstração saem.
@@ -23,7 +23,7 @@ Mostrar e exportar em CSV somente o que o usuário registrou, sem nenhum número
 - **R7** `basalBolusRatio` e `avgCarbs` são removidos: nenhuma tela os usa, e dose do tipo `mixed` não permite separar basal de rápida.
 - **R8** O gráfico de 30 dias agrupa e rotula pelo dia local, não por UTC.
 - **R9** As métricas clínicas seguem a tabela abaixo. GMI fica oculto, porque só há leituras digitadas (P1). CV exige ao menos 2 leituras.
-- **R10** O botão Exportar baixa o período visível. Cada linha tem 4 colunas, com escape de vírgula, aspas e quebra de linha; `#` e acentos são preservados; a data não contém vírgula; tipo e motivo da insulina saem em português. Sem registros, o botão fica desabilitado.
+- **R10** O botão Exportar gera o CSV do período visível: no navegador baixa o arquivo; no app nativo grava no cache e abre o compartilhamento. Cada linha tem 4 colunas, com escape de vírgula, aspas e quebra de linha; `#` e acentos são preservados; a data não contém vírgula; tipo e motivo da insulina saem em português. Sem registros, o botão fica desabilitado.
 - **R11** O guia da tela deixa de prometer "ajustes seguros" e "ajustes de doses" e descreve as métricas como ficaram.
 
 | Métrica | Regra | Fonte |
@@ -58,5 +58,5 @@ O consenso recomenda 14 dias de sensor com 70% dos dados ativos. As fontes foram
 
 ## Riscos e perguntas em aberto
 - **P1** GMI e tempo no alvo foram definidos para sensor contínuo. Padrão adotado: ocultar GMI e trocar "Tempo no Alvo (TIR)" por "Leituras no alvo". Confirmar com um profissional de saúde.
-- **P2** O download por link não foi testado no WebView do Capacitor, e o projeto não tem plugins de arquivo ou compartilhamento. Padrão adotado: exportar no navegador; no app nativo, botão desabilitado com explicação.
+- **P2** Decidido: exportar também no app nativo com `@capacitor/filesystem` e `@capacitor/share`. Os testes substituem os plugins; nada foi testado em aparelho. Antes de publicar no iOS, o plugin de arquivos pede a declaração em `PrivacyInfo.xcprivacy`. O CSV com dados de saúde fica no cache do app até o sistema limpar.
 - O separador é vírgula, como nos testes atuais. O Excel em português pode exigir "importar dados".

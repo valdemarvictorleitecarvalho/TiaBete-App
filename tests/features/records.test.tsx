@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core'
+import { Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { cloneElement, type ReactElement } from 'react'
@@ -23,6 +26,18 @@ import { fakeUser, onTable, queriesFor } from '../support/fake-supabase'
 import { givenRecords, glucoseRow, insulinRow, mealItem, mealRow } from '../support/records'
 import { renderApp, renderAppHook } from '../support/render'
 
+// The native plugins only exist on a device: they are replaced here, so none of this ran on one.
+vi.mock('@capacitor/core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@capacitor/core')>()
+  return { ...actual, Capacitor: { ...actual.Capacitor, isNativePlatform: vi.fn(() => false) } }
+})
+vi.mock('@capacitor/filesystem', () => ({
+  Directory: { Cache: 'CACHE' },
+  Encoding: { UTF8: 'utf8' },
+  Filesystem: { writeFile: vi.fn() },
+}))
+vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
+
 // jsdom has no layout: give the charts a fixed size so they draw.
 vi.mock('recharts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('recharts')>()),
@@ -47,6 +62,9 @@ const date = (hour: number, minute = 0, day = 10) => new Date(2026, 2, day, hour
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW })
+  vi.mocked(Capacitor.isNativePlatform).mockReset().mockReturnValue(false)
+  vi.mocked(Filesystem.writeFile).mockReset().mockResolvedValue({ uri: 'file:///cache/export.csv' })
+  vi.mocked(Share.share).mockReset().mockResolvedValue({})
   // A day of records, plus one reading on each of the two days before it.
   givenRecords({
     glucose: [
@@ -285,6 +303,61 @@ describe('RecordsPage', () => {
     expect(openTimeline()).toHaveLength(1)
   })
 
+  const exportButton = () => screen.getByRole('button', { name: /Exportar/ })
+
+  it('exports the records of the period on screen', async () => {
+    const links = captureDownloads()
+    await renderPage()
+    await load()
+    fireEvent.click(screen.getByRole('button', { name: 'Visão Geral' }))
+    expect(exportButton()).toBeDisabled()
+    await load()
+
+    await act(async () => void fireEvent.click(exportButton()))
+
+    expect(rowsOf(downloaded(links[0])).slice(1).map((row) => row.slice(0, 3))).toEqual([
+      ['Glicose', '08/03/2026 08:00', '95'],
+      ['Glicose', '09/03/2026 08:00', '105'],
+      ['Glicose', '10/03/2026 08:00', '100'],
+      ['Glicose', '10/03/2026 12:00', '190'],
+      ['Glicose', '10/03/2026 14:00', '65'],
+      ['Insulina', '10/03/2026 12:10', '6'],
+      ['Refeição', '10/03/2026 12:15', '40'],
+    ])
+    expect(exportButton()).toBeEnabled()
+  })
+
+  it('cannot export a period without records', async () => {
+    givenRecords({})
+    await renderPage()
+    await load()
+
+    expect(exportButton()).toBeDisabled()
+  })
+
+  it('cannot export records that could not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    onTable('meals', { data: null, error: new Error('offline') })
+    await renderPage()
+    await load()
+
+    expect(exportButton()).toBeDisabled()
+  })
+
+  it('says when the native app could not export', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+    vi.mocked(Share.share).mockRejectedValueOnce(new Error('no app to share with'))
+    await renderPage()
+    await load()
+
+    await act(async () => void fireEvent.click(exportButton()))
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível exportar')
+
+    await act(async () => void fireEvent.click(exportButton()))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('has a guide that never suggests adjusting doses', async () => {
     await renderPage()
     fireEvent.click(screen.getByRole('button', { name: /Guia do Prontuário Digital/ }))
@@ -304,59 +377,129 @@ describe('RecordsPage', () => {
   })
 })
 
-describe('CSV export', () => {
-  function exportCsv(data: Parameters<typeof exportRecordCSV>[0]) {
-    let link: HTMLAnchorElement | undefined
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      link = this
-    })
-    exportRecordCSV(data)
-    const href = link!.getAttribute('href')!
-    return {
-      link: link!,
-      href,
-      lines: decodeURI(href.replace('data:text/csv;charset=utf-8,', '')).split('\n'),
-    }
+/** Reads CSV as a spreadsheet would: quoted cells may hold commas, quotes and line breaks. */
+function parseCsv(text: string) {
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (quoted) {
+      if (char !== '"') cell += char
+      else if (text[i + 1] === '"') cell += text[++i]
+      else quoted = false
+    } else if (char === '"' && cell === '') quoted = true
+    else if (char === ',' || char === '\n') {
+      row.push(cell)
+      cell = ''
+      if (char === '\n') {
+        rows.push(row)
+        row = []
+      }
+    } else cell += char
   }
-  const local = (iso: string) => new Date(iso).toLocaleString()
+  return [...rows, [...row, cell]]
+}
 
-  it('writes a header and one line per glucose, insulin and meal record', () => {
-    const { lines, link } = exportCsv({
+/** Captures the browser download, which is a click on a temporary link. */
+function captureDownloads() {
+  const links: HTMLAnchorElement[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    links.push(this)
+  })
+  return links
+}
+
+const downloaded = (link: HTMLAnchorElement) => {
+  const href = link.getAttribute('href')!
+  expect(href.startsWith('data:text/csv;charset=utf-8,')).toBe(true)
+  return decodeURIComponent(href.slice(href.indexOf(',') + 1))
+}
+
+/** As the app writes it: a byte order mark, so spreadsheets read the accents. */
+const rowsOf = (csv: string) => {
+  expect(csv.startsWith('\uFEFF')).toBe(true)
+  return parseCsv(csv.slice(1))
+}
+
+describe('CSV export', () => {
+  async function exportCsv(data: Parameters<typeof exportRecordCSV>[0]) {
+    const links = captureDownloads()
+    await exportRecordCSV(data)
+    const href = links[0].getAttribute('href')!
+    return { link: links[0], href, rows: rowsOf(downloaded(links[0])) }
+  }
+
+  it('writes a header and one line per glucose, insulin and meal record', async () => {
+    const { rows, link } = await exportCsv({
       rawData: [glucose(100), glucose(90, at(9), 'manual')],
-      insulinData: [insulin()],
-      mealData: [meal({ description: 'Almoço' }), meal({ id: 'm2', description: undefined })],
+      insulinData: [insulin(), insulin({ type: 'basal', reason: 'other' }), insulin({ type: 'mixed', reason: 'correction' })],
+      mealData: [meal({ description: 'Arroz branco, Feijão' })],
     })
 
-    expect(lines).toEqual([
-      'Tipo,Data/Hora,Valor,Detalhes',
-      `Glicose,${local(at(8))},100,Sensor`,
-      `Glicose,${local(at(9))},90,Manual`,
-      `Insulina,${local(at(12))},6,rapid (meal)`,
-      `Refeição,${local(at(12, 30))},40,Almoço`,
-      `Refeição,${local(at(12, 30))},40,10g Prot • 5g Gord`,
+    expect(rows).toEqual([
+      ['Tipo', 'Data/Hora', 'Valor', 'Detalhes'],
+      ['Glicose', '10/03/2026 08:00', '100', 'Sensor'],
+      ['Glicose', '10/03/2026 09:00', '90', 'Manual'],
+      ['Insulina', '10/03/2026 12:00', '6', 'Rápida (Refeição)'],
+      ['Insulina', '10/03/2026 12:00', '6', 'Basal (Outro)'],
+      ['Insulina', '10/03/2026 12:00', '6', 'Mista (Correção)'],
+      ['Refeição', '10/03/2026 12:30', '40', 'Arroz branco, Feijão'],
     ])
-    expect(link.getAttribute('download')).toBe(`prontuario_${NOW.toISOString()}.csv`)
+    expect(link.getAttribute('download')).toBe('prontuario_2026-03-10_15-00-00.csv')
     expect(link).not.toBeInTheDocument()
+    expect(Filesystem.writeFile).not.toHaveBeenCalled()
   })
 
-  it('writes only the header without data', () => {
-    const { lines } = exportCsv({ rawData: [], insulinData: [], mealData: [] })
+  it('writes only the header without data', async () => {
+    const { rows } = await exportCsv({ rawData: [], insulinData: [], mealData: [] })
 
-    expect(lines).toEqual(['Tipo,Data/Hora,Valor,Detalhes'])
+    expect(rows).toEqual([['Tipo', 'Data/Hora', 'Valor', 'Detalhes']])
   })
 
-  // BUG: cells are not quoted; the localized date itself contains a comma, shifting every column.
-  it.fails('keeps four columns per row', () => {
-    const { lines } = exportCsv({ rawData: [glucose(100)], insulinData: [], mealData: [] })
+  it('keeps four columns and the exact text of any cell', async () => {
+    const description = 'Arroz, "feijão" #2\r\npão\nàs 100%'
+    const { rows, href } = await exportCsv({ rawData: [], insulinData: [], mealData: [meal({ description })] })
 
-    expect(lines[1].split(',')).toHaveLength(4)
-  })
-
-  // BUG: encodeURI leaves "#" as is, so the browser cuts the file at the first "#".
-  it.fails('keeps text after a "#"', () => {
-    const { href } = exportCsv({ rawData: [], insulinData: [], mealData: [meal({ description: 'Prato #2' })] })
-
+    expect(rows.map((row) => row.length)).toEqual([4, 4])
+    expect(rows[1][3]).toBe(description)
+    // The browser cuts a data link at the first "#".
     expect(href).not.toContain('#')
+  })
+
+  describe('in the native app', () => {
+    beforeEach(() => {
+      vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+    })
+
+    it('writes the file to the cache and offers it to other apps', async () => {
+      const links = captureDownloads()
+
+      await exportRecordCSV({ rawData: [glucose(100)], insulinData: [], mealData: [] })
+
+      const [[file]] = vi.mocked(Filesystem.writeFile).mock.calls
+      expect(file).toMatchObject({ path: 'prontuario_2026-03-10_15-00-00.csv', directory: 'CACHE', encoding: 'utf8' })
+      expect(rowsOf(file.data as string)[1]).toEqual(['Glicose', '10/03/2026 08:00', '100', 'Sensor'])
+      expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ files: ['file:///cache/export.csv'] }))
+      expect(links).toEqual([])
+    })
+
+    it.each(['Share canceled', 'Share cancelled'])('accepts that the user gave up (%s)', async (message) => {
+      vi.mocked(Share.share).mockRejectedValue(new Error(message))
+
+      await expect(exportRecordCSV({ rawData: [], insulinData: [], mealData: [] })).resolves.toBeUndefined()
+    })
+
+    it.each([
+      ['writing', () => vi.mocked(Filesystem.writeFile).mockRejectedValue(new Error('disk full'))],
+      ['sharing', () => vi.mocked(Share.share).mockRejectedValue(new Error('disk full'))],
+    ])('fails when %s the file fails', async (_step, breakIt) => {
+      breakIt()
+
+      await expect(exportRecordCSV({ rawData: [], insulinData: [], mealData: [] })).rejects.toThrow('disk full')
+    })
   })
 })
 

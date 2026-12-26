@@ -13,6 +13,7 @@ import {
 import type { GlucoseEntry, InsulinEntry, MealEntry, MealFoodItem } from "@features/records/@types";
 import type { RecordsTableProps, UnifiedRow } from "./@types";
 import { useRecordsTable } from "./hooks/use-records-table"; 
+import { INSULIN_REASON_LABELS, INSULIN_TYPE_LABELS } from "../../@constants";
 
 import "./records-table.css";
 
@@ -62,20 +63,8 @@ export const RecordsTable = (props: RecordsTableProps) => {
     if (row.type === "insulin") {
       const d = row.data as InsulinEntry;
       
-      const typeMap: Record<string, string> = {
-        basal: "Basal",
-        rapid: "Rápida",
-        mixed: "Mista"
-      };
-
-      const reasonMap: Record<string, string> = {
-        meal: "(Refeição)",
-        correction: "(Correção)",
-        other: "(Outro)"
-      };
-
-      const typeLabel = typeMap[d.type] || d.type; 
-      const reasonLabel = reasonMap[d.reason] || "";
+      const typeLabel = INSULIN_TYPE_LABELS[d.type] || d.type; 
+      const reasonLabel = INSULIN_REASON_LABELS[d.reason] ? `(${INSULIN_REASON_LABELS[d.reason]})` : "";
 
       return <span className="detail-text fw-bold">{typeLabel} {reasonLabel}</span>;
     }

@@ -1,4 +1,17 @@
 import type { HelpSection } from "@shared/components/help-modal/@types";
+import type { InsulinReason, InsulinType } from "../@types";
+
+export const INSULIN_TYPE_LABELS: Record<InsulinType, string> = {
+  basal: "Basal",
+  rapid: "Rápida",
+  mixed: "Mista",
+};
+
+export const INSULIN_REASON_LABELS: Record<InsulinReason, string> = {
+  meal: "Refeição",
+  correction: "Correção",
+  other: "Outro",
+};
 
 export const RECORDS_GUIDE_DATA: HelpSection[] = [
   {
@@ -32,11 +45,11 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
     items: [
         {
         label: "Botão de Exportar CSV",
-        desc: "O botão 'Exportar' permite baixar todos os seus registros de glicose, insulina e refeições em um arquivo de planilha. Isso facilita compartilhar informações com seu médico ou manter um backup do histórico."
+        desc: "O botão 'Exportar' gera um arquivo de planilha com os registros de glicose, insulina e refeições do período na tela. Isso facilita levar as informações à sua equipe de saúde ou guardar uma cópia."
         },
         {
         label: "Como usar",
-        desc: "Basta clicar no botão ao lado do '?' na tela do prontuário digital. O arquivo será gerado imediatamente, contendo os dados do período selecionado (dia específico ou visão geral de 7/30 dias)."
+        desc: "Toque em Exportar. No navegador o arquivo é baixado; no aplicativo, abre a tela de compartilhamento. O arquivo contém dados de saúde: envie só para quem você confia."
         }
     ]
   },
