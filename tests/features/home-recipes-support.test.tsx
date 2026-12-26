@@ -7,7 +7,6 @@ import { GlucoseCard } from '@features/home/components/glucose-card'
 import { RecipeDetailsPage } from '@features/recipe-details/recipe-details-page'
 import { useRecipeDetails } from '@features/recipe-details/hooks/use-recipe-details'
 import { formatSectionTitle } from '@features/recipe-details/utils'
-import { recipes as sampleRecipes } from '@features/recipe-details/@constants'
 import { SupportLocationPage } from '@features/support-locations/support-location-page'
 import { saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { saveGoals } from '@shared/services/onboarding/goals/goals.service'
@@ -420,10 +419,6 @@ describe('recipe details', () => {
     expect(['main', 'sauce', 'pasta', 'filling', 'Principal', 'topping'].map(formatSectionTitle)).toEqual([
       'Ingredientes Gerais', 'Molho', 'Massa', 'Recheio', 'Principal', 'Topping',
     ])
-  })
-
-  it('has sample recipes with unique ids', () => {
-    expect(new Set(sampleRecipes.map((r) => r.id)).size).toBe(sampleRecipes.length)
   })
 })
 

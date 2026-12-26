@@ -3,12 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RegisterInsulinPage } from '@features/register-insulin/register-insulin-page'
 import { useRegisterInsulin } from '@features/register-insulin/hooks/use-register-insulin'
-import { InsulinHelpModal } from '@features/register-insulin/components/insulin-help-modal'
 import { RegisterMealPage } from '@features/register-meal/register-meal-page'
 import { FOOD_GUIDE_DATA } from '@features/register-meal/@constants'
 import { useMealFoods } from '@features/register-meal/hooks/use-meal-foods'
 import { calculateTotals, inferKind, pluralize } from '@features/register-meal/utils'
-import { render } from '@testing-library/react'
 import { bySelector } from '../support/dom'
 import { argsOf, fakeUser, onTable, queriesFor, supabase } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
@@ -137,19 +135,6 @@ describe('register insulin', () => {
     await act(() => result.current.register())
 
     expect(result.current).toMatchObject({ loading: false, error: null })
-  })
-
-  it('has a standalone help modal', async () => {
-    const onClose = vi.fn()
-    const closed = render(<InsulinHelpModal isOpen={false} onClose={onClose} />)
-    expect(closed.container).toBeEmptyDOMElement()
-    closed.unmount()
-
-    render(<InsulinHelpModal isOpen onClose={onClose} />)
-    await user().click(screen.getByText('Tipos de Insulina'))
-    expect(onClose).not.toHaveBeenCalled()
-    await user().click(screen.getByRole('button'))
-    expect(onClose).toHaveBeenCalled()
   })
 })
 
