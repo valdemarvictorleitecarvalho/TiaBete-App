@@ -93,11 +93,13 @@ def isolated_environment(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "dotenv", _module("dotenv", load_dotenv=lambda *a, **k: False))
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
 
-    # rag.py and ingest_pdfs.py use paths relative to the cwd.
+    # Nothing may depend on the cwd.
     monkeypatch.chdir(tmp_path)
 
     for name in APP_MODULES:
         sys.modules.pop(name, None)
+    # DATA_DIR is absolute: without this the suite would write to the real index.
+    monkeypatch.setattr(importlib.import_module("rag"), "DATA_DIR", tmp_path / "data")
     yield
     for name in APP_MODULES:
         sys.modules.pop(name, None)

@@ -1,10 +1,10 @@
+import importlib
 import json
+import sys
 from pathlib import Path
 
 import faiss
 import pytest
-
-from conftest import vector_for
 
 CHATBOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -19,105 +19,140 @@ def rag(rag_module):
     return rag_module.DiabetesRAG()
 
 
-def seed(rag, *texts):
-    """Fill index and documents directly, because add_document loses the text."""
-    for text in texts:
-        rag.index.add(vector_for(text).reshape(1, -1))
-        rag.documents.append({"text": text, "metadata": {}})
+def document(text, source="a.pdf"):
+    return {"text": text, "metadata": {"source": source, "chunk_id": 0}}
 
 
-def test_starts_empty_and_creates_data_dir(rag, tmp_path):
-    assert rag.embedder.model_name == "sentence-transformers/all-MiniLM-L6-v2"
+def texts(results):
+    return [result["text"] for result in results]
+
+
+def test_starts_empty_with_the_multilingual_model(rag):
+    assert rag.embedder.model_name == "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     assert rag.index.ntotal == 0
     assert rag.index.d == 384
     assert rag.documents == []
-    assert (tmp_path / "data").is_dir()
 
 
-def test_add_document_indexes_a_normalized_embedding(rag):
-    rag.add_document("insulin", {"source": "a.pdf"})
+def test_add_documents_keeps_text_metadata_and_one_normalized_vector_each(rag):
+    rag.add_documents([document("insulin"), document("carbs", "b.pdf")])
 
-    assert rag.index.ntotal == 1
-    assert rag.embedder.calls == [(["insulin"], True)]
-
-
-def test_embed_returns_a_single_row_matrix(rag):
-    assert rag.embed("insulin").shape == (1, 384)
-    assert rag.embedder.calls == [("insulin", True)]
+    assert rag.index.ntotal == 2
+    assert rag.documents == [document("insulin"), document("carbs", "b.pdf")]
+    assert rag.embedder.calls == [(["insulin", "carbs"], True)]
 
 
-def test_search_joins_close_documents_nearest_first(rag):
-    seed(rag, "alpha", "beta", "gamma")
+def test_add_no_documents(rag):
+    rag.add_documents([])
 
-    results = rag.search("beta", max_distance=10).split("\n")
+    assert rag.index.ntotal == 0
 
-    assert results[0] == "beta"
-    assert sorted(results) == ["alpha", "beta", "gamma"]
+
+def test_search_returns_close_documents_nearest_first(rag):
+    rag.add_documents([document("alpha"), document("beta"), document("gamma")])
+
+    results = rag.search("beta", max_distance=10)
+
+    assert results[0] == document("beta")
+    assert sorted(texts(results)) == ["alpha", "beta", "gamma"]
 
 
 def test_search_respects_k(rag):
-    seed(rag, "alpha", "beta", "gamma")
+    rag.add_documents([document("alpha"), document("beta"), document("gamma")])
 
-    assert rag.search("gamma", k=1) == "gamma"
+    assert texts(rag.search("gamma", k=1, max_distance=10)) == ["gamma"]
 
 
 def test_search_drops_results_beyond_max_distance(rag):
-    seed(rag, "alpha", "beta", "gamma")
+    rag.add_documents([document("alpha"), document("beta")])
 
-    # Random unit vectors are about 2.0 apart, above the 1.2 default.
-    assert rag.search("alpha") == "alpha"
-    assert rag.search("alpha", max_distance=0) == ""
-
-
-def test_search_on_empty_index_returns_empty_string(rag):
-    assert rag.search("anything") == ""
+    # Random unit vectors are about 2.0 apart, above the default.
+    assert texts(rag.search("alpha")) == ["alpha"]
+    assert rag.search("alpha", max_distance=0) == []
 
 
-def test_search_ignores_vectors_without_a_document(rag):
-    rag.add_document("orphan", {})
+@pytest.fixture
+def rag_with_distances(rag, monkeypatch):
+    """`rag_with_distances({text: distance})`: the vector search returns these distances."""
 
-    assert rag.search("orphan") == ""
+    def build(distances):
+        rag.add_documents([document(text) for text in distances])
+        values = list(distances.values())
+        order = sorted(range(len(values)), key=values.__getitem__)
+        monkeypatch.setattr(
+            rag.index, "search", lambda _, k: ([[values[i] for i in order[:k]]], [order[:k]])
+        )
+        return rag
+
+    return build
 
 
-def test_save_and_reload_round_trip(rag_module, rag, tmp_path):
-    seed(rag, "alpha")
+def test_search_rescues_a_rare_word_that_the_model_does_not_know(rag_with_distances):
+    rag = rag_with_distances({"conceito geral": 1.0, "conhecida como “diabulimia”": 1.25})
+
+    assert texts(rag.search("O que é Diabulimia?")) == [
+        "conhecida como “diabulimia”",
+        "conceito geral",
+    ]
+
+
+def test_search_does_not_rescue_a_rare_word_in_an_unrelated_text(rag_with_distances):
+    rag = rag_with_distances({"insulina no porta-luvas do automóvel": 1.55})
+
+    assert rag.search("Como trocar o pneu do automóvel?") == []
+
+
+def test_search_gives_no_bonus_to_common_or_short_words(rag_with_distances):
+    common = {f"insulina {n}": 1.25 for n in range(6)}
+    rag = rag_with_distances({**common, "carro": 1.25})
+
+    assert rag.search("insulina no carro") == []
+
+
+def test_search_on_empty_index_returns_nothing(rag):
+    assert rag.search("anything", max_distance=10) == []
+
+
+def test_save_and_load_round_trip(rag_module, rag):
+    rag.add_documents([document("atenção")])
     rag.save()
 
-    reloaded = rag_module.DiabetesRAG()
+    loaded = rag_module.DiabetesRAG.load()
 
-    assert reloaded.index.ntotal == 1
-    assert reloaded.documents == [{"text": "alpha", "metadata": {}}]
-    assert reloaded.search("alpha") == "alpha"
-    assert json.loads((tmp_path / "data" / "documents.json").read_text()) == reloaded.documents
+    assert loaded.documents == [document("atenção")]
+    assert texts(loaded.search("atenção")) == ["atenção"]
 
 
 @pytest.mark.parametrize("filename", ["faiss.index", "documents.json"])
-def test_starts_empty_when_only_one_data_file_exists(rag_module, rag, tmp_path, filename):
-    seed(rag, "alpha")
+def test_load_fails_clearly_when_a_file_is_missing(rag_module, rag, filename):
+    rag.add_documents([document("alpha")])
     rag.save()
-    (tmp_path / "data" / filename).unlink()
+    (rag_module.DATA_DIR / filename).unlink()
 
-    fresh = rag_module.DiabetesRAG()
-
-    assert fresh.index.ntotal == 0
-    assert fresh.documents == []
+    with pytest.raises(rag_module.IndexDataError, match="ingest_pdfs.py"):
+        rag_module.DiabetesRAG.load()
 
 
-@pytest.mark.xfail(strict=True, reason="BUG rag.py:24-29 - add_document discards text and metadata")
-def test_add_document_stores_text_and_metadata(rag):
-    rag.add_document("insulin", {"source": "a.pdf"})
+def test_load_fails_clearly_when_counts_differ(rag_module, rag):
+    rag.add_documents([document("alpha"), document("beta")])
+    rag.documents.pop()
+    rag.save()
 
-    assert rag.documents == [{"text": "insulin", "metadata": {"source": "a.pdf"}}]
-
-
-@pytest.mark.xfail(strict=True, reason="BUG rag.py:6 - data dir depends on the current directory")
-def test_data_dir_does_not_depend_on_cwd(rag_module):
-    assert Path(rag_module.DATA_DIR).resolve() == CHATBOT_DIR / "data"
+    with pytest.raises(rag_module.IndexDataError, match="2 vetores.*1 documentos"):
+        rag_module.DiabetesRAG.load()
 
 
-@pytest.mark.xfail(strict=True, reason="BUG data/ - 3556 vectors but only 1899 documents")
-def test_committed_index_matches_committed_documents():
+def test_data_dir_does_not_depend_on_cwd():
+    sys.modules.pop("rag")
+
+    assert importlib.import_module("rag").DATA_DIR == CHATBOT_DIR / "data"
+
+
+def test_committed_index_matches_committed_documents_and_covers_every_pdf():
     index = faiss.read_index(str(CHATBOT_DIR / "data" / "faiss.index"))
     documents = json.loads((CHATBOT_DIR / "data" / "documents.json").read_text(encoding="utf-8"))
+    pdfs = {path.name for path in (CHATBOT_DIR / "data" / "pdfs").glob("*.pdf")}
 
-    assert index.ntotal == len(documents)
+    assert index.ntotal == len(documents) > 0
+    assert len(pdfs) == 7
+    assert {document["metadata"]["source"] for document in documents} == pdfs

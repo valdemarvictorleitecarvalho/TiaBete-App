@@ -22,7 +22,7 @@ def fake_reader(*page_texts):
 def test_extract_pdf_text_joins_non_empty_pages(utils, monkeypatch):
     monkeypatch.setattr(utils, "PdfReader", fake_reader("one", "", None, "two"))
 
-    assert utils.extract_pdf_text("any.pdf") == "one\ntwo\n"
+    assert utils.extract_pdf_text("any.pdf") == "one two"
 
 
 def test_extract_pdf_text_reads_a_real_blank_pdf(utils, tmp_path):
@@ -33,39 +33,68 @@ def test_extract_pdf_text_reads_a_real_blank_pdf(utils, tmp_path):
     assert utils.extract_pdf_text(str(tmp_path / "blank.pdf")) == ""
 
 
+def test_extract_pdf_text_drops_lines_repeated_on_most_pages(utils, monkeypatch):
+    pages = [f"Diretriz da SBD | {n}\nconteudo {word}" for n, word in enumerate("abcde", 1)]
+    monkeypatch.setattr(utils, "PdfReader", fake_reader(*pages))
+
+    assert utils.extract_pdf_text("any.pdf") == "conteudo a conteudo b conteudo c conteudo d conteudo e"
+
+
+@pytest.mark.parametrize(
+    ("raw", "clean"),
+    [
+        ("carboi-\ndrato  e\n fibra", "carboidrato e fibra"),
+        ("signiﬁcant ﬂow", "significant flow"),
+        ("\uf0a7 Retinopatia", "Retinopatia"),
+        ("DDIIAAGGNNÓÓSSTTIICCOO  ação", "DIAGNÓSTICO ação"),
+        ("PASSO II da SBD, 10² mg", "PASSO II da SBD, 10² mg"),
+    ],
+)
+def test_clean_text_repairs_extraction_artifacts(utils, raw, clean):
+    assert utils.clean_text(raw) == clean
+
+
 @pytest.mark.parametrize(
     ("length", "expected_lengths"),
-    [(0, []), (1, [1]), (520, [520]), (600, [600, 80]), (1500, [600, 600, 460])],
+    [(0, []), (1, [1]), (360, [360]), (361, [360, 81]), (800, [360, 360, 240])],
 )
 def test_chunk_text_default_sizes(utils, length, expected_lengths):
     assert [len(chunk) for chunk in utils.chunk_text("x" * length)] == expected_lengths
 
 
 def test_chunk_text_overlaps_consecutive_chunks(utils):
-    assert utils.chunk_text("abcdefghij", chunk_size=4, overlap=1) == ["abcd", "defg", "ghij", "j"]
+    assert utils.chunk_text("abcdefghij", chunk_size=4, overlap=1) == ["abcd", "defg", "ghij"]
 
 
-@pytest.mark.xfail(strict=True, reason="BUG utils.py:16-19 - last chunk repeats the previous tail")
-def test_chunk_text_does_not_emit_a_redundant_tail(utils):
-    assert utils.chunk_text("x" * 600) == ["x" * 600]
+def test_chunk_text_does_not_cut_words(utils):
+    words = [f"palavra{n}" for n in range(200)]
+
+    chunks = utils.chunk_text(" ".join(words))
+
+    assert len(chunks) > 1
+    assert all(len(chunk) <= 360 for chunk in chunks)
+    assert {word for chunk in chunks for word in chunk.split()} == set(words)
 
 
-class SliceLimitedText(str):
-    """Fails after many slices, so that an endless loop cannot hang the suite."""
-
-    slices = 0
-
-    def __getitem__(self, key):
-        self.slices += 1
-        if self.slices > 1000:
-            raise RuntimeError("chunk_text never terminates")
-        return super().__getitem__(key)
-
-
-@pytest.mark.xfail(strict=True, reason="BUG utils.py:19 - overlap >= chunk_size loops forever")
-def test_chunk_text_rejects_overlap_not_smaller_than_chunk_size(utils):
+@pytest.mark.parametrize("overlap", [3, 4])
+def test_chunk_text_rejects_overlap_not_smaller_than_chunk_size(utils, overlap):
     with pytest.raises(ValueError):
-        utils.chunk_text(SliceLimitedText("abcdef"), chunk_size=3, overlap=3)
+        utils.chunk_text("abcdef", chunk_size=3, overlap=overlap)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Franz MJ et al. Diabetes Care 2003; 26: S51-S61. 17. Goveia G. J Pediatr 1991; 119: 531-7.", True),
+        ("Tight control. BMJ 317: 703-12, 1998. 5. Gaede P. Lancet 353: 617-622, 1999.", True),
+        ("Marzola E. BMC 2013 Nov 7;13:290. doi: 10.1186/1471. PMID: 24200367", True),
+        ("BRASIL. Diabetes. Disponível em: https://saude.gov.br. Acesso em: 21 set. 2020.", True),
+        ("Segundo Franz et al., a glicemia deve ficar entre 70-180 mg/dL na maior parte do dia.", False),
+        ("Hipoglicemia: tremor, suor frio, fome e confusão mental.", False),
+    ],
+)
+def test_is_reference_list(utils, text, expected):
+    assert utils.is_reference_list(text) is expected
 
 
 @pytest.mark.parametrize(
