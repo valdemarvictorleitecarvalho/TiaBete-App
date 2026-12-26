@@ -3,6 +3,7 @@ import { GlucoseGeneralForm } from '@shared/components/glucose-general-form';
 import { ReturnArrow } from '@shared/components/return-arrow';
 import { Header } from '@shared/components/header';
 import { useConfigGlucose } from './hooks/use-config-glucose';
+import { ErrorToast } from '@shared/components/error-toast';
 
 import './config-glucose-page.css';
 
@@ -11,7 +12,8 @@ export const ConfigGlucosePage = () => {
         value, 
         setValue, 
         save, 
-        saving 
+        saving, 
+        error 
     } = useConfigGlucose();
 
     return (
@@ -31,6 +33,8 @@ export const ConfigGlucosePage = () => {
                 <div className="continue-button-glucose-config">
                     <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving} />
                 </div>
+
+                {error && <ErrorToast message={error} />}
             </div>
         </div>
     );

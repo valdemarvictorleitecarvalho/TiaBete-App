@@ -41,15 +41,18 @@ describe('glucose settings', () => {
     expect(saved('user_glucose', 'insert')).toMatchObject({ value: 130 })
   })
 
-  it('rejects a reading of zero without saving', async () => {
-    const { result } = renderAppHook(useConfigGlucose, { user: fakeUser() })
+  it('does not save a reading of zero and says why', async () => {
+    open(<ConfigGlucosePage />)
+    await screen.findByRole('heading', { name: 'Glicemia' })
 
-    await expect(result.current.save()).rejects.toThrow('Valor de glicemia inválido')
+    await finish()
+
+    expect(await screen.findByText('Valor de glicemia inválido')).toBeInTheDocument()
     expect(queriesFor('user_glucose')).toHaveLength(0)
+    expect(location()).toBe('/test')
   })
 
-  // BUG: `finally` navigates back even when the reading was not saved, and no error is shown.
-  it.fails('stays on the page when saving fails', async () => {
+  it('stays on the page when saving fails', async () => {
     onTable('user_glucose', { error: { message: 'x' } })
     const { result } = renderAppHook(useConfigGlucose, { user: fakeUser() })
     act(() => result.current.setValue({ value: 100, measuredAt: '2026-01-01T00:00:00.000Z' }))
@@ -57,6 +60,18 @@ describe('glucose settings', () => {
     await act(() => result.current.save().catch(() => {}))
 
     expect(queriesFor('user_glucose')).toHaveLength(1)
+    expect(location()).toBe('/test')
+  })
+
+  it('shows an error when the database refuses an out-of-range reading', async () => {
+    onTable('user_glucose', { error: { code: '23514' } })
+    open(<ConfigGlucosePage />)
+    await screen.findByRole('heading', { name: 'Glicemia' })
+
+    type('Glicemia atual em mg/dL', '5000')
+    await finish()
+
+    expect(await screen.findByText('Não foi possível salvar a glicemia')).toBeInTheDocument()
     expect(location()).toBe('/test')
   })
 })
@@ -82,8 +97,7 @@ describe('goals settings', () => {
     expect(screen.getByPlaceholderText('Meta mínima em mg/dL')).toHaveValue(null)
   })
 
-  // BUG: unlike the onboarding, the settings screen saves an inverted or empty interval.
-  it.fails('does not save a minimum above the maximum', async () => {
+  it('does not save a minimum above the maximum', async () => {
     open(<ConfigGoalsPage />)
     await ready()
 
@@ -92,6 +106,31 @@ describe('goals settings', () => {
     await finish()
 
     expect(queriesFor('user_goals', 'upsert')).toHaveLength(0)
+    expect(screen.getByText('Intervalo de glicemia inválido')).toBeInTheDocument()
+    expect(location()).toBe('/test')
+  })
+
+  it('does not save empty goals', async () => {
+    open(<ConfigGoalsPage />)
+    await ready()
+
+    await finish()
+
+    expect(queriesFor('user_goals', 'upsert')).toHaveLength(0)
+    expect(screen.getByText('Intervalo de glicemia inválido')).toBeInTheDocument()
+    expect(location()).toBe('/test')
+  })
+
+  it('stays on the page and shows an error when the database refuses the goals', async () => {
+    onTable('user_goals', (q) =>
+      q.ops[0].method === 'upsert' ? { error: { code: '23514' } } : { data: { min_glucose: 80, max_glucose: 700 } })
+    open(<ConfigGoalsPage />)
+    await ready()
+
+    await finish()
+
+    expect(await screen.findByText('Não foi possível salvar as metas')).toBeInTheDocument()
+    expect(location()).toBe('/test')
   })
 })
 

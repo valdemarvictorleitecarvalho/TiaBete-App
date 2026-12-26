@@ -13,6 +13,7 @@ export const useConfigGoals = () => {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -32,7 +33,12 @@ export const useConfigGoals = () => {
   }, []);
 
   const save = async () => {
-    if (value.min == null || value.max == null) return;
+    setError(null);
+
+    if (value.min <= 0 || value.max <= 0 || value.min >= value.max) {
+      setError("Intervalo de glicemia inválido");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -40,9 +46,11 @@ export const useConfigGoals = () => {
         min: value.min,
         max: value.max,
       });
+      navigate(-1);
+    } catch {
+      setError("Não foi possível salvar as metas");
     } finally {
       setSaving(false);
-      navigate(-1);
     }
   };
 
@@ -52,5 +60,6 @@ export const useConfigGoals = () => {
     save,
     loading,
     saving,
+    error,
   };
 }
