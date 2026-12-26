@@ -121,6 +121,12 @@ describe('inputs', () => {
     expect(onChange).toHaveBeenLastCalledWith('31/12/2000')
   })
 
+  it('date field shows the placeholder it is given', () => {
+    render(<InputArea icon={null} type={InputAreaType.DATE} placeholder="Data da consulta" value="" onChange={() => {}} />)
+
+    expect(screen.getByPlaceholderText('Data da consulta')).toBeInTheDocument()
+  })
+
   it('glucose form reports the number and when it was measured, ignoring negatives', () => {
     vi.useFakeTimers({ now: new Date('2026-03-10T12:00:00Z') })
     const onChange = vi.fn()

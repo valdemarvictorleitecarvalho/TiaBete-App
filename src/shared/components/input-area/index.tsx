@@ -5,8 +5,8 @@ import { InputAreaType, type InputAreaProps } from "./@types";
 import "./input-area.css";
 
 /**
- * Input with a leading icon. `DATE` is a masked text field (dd/mm/yyyy) with a fixed
- * birth date placeholder; `PASSWORD` adds a visibility toggle.
+ * Input with a leading icon. `DATE` is a masked text field (dd/mm/yyyy) whose placeholder
+ * defaults to the birth date one; `PASSWORD` adds a visibility toggle.
  */
 export const InputArea = ({
   icon,
@@ -30,7 +30,7 @@ export const InputArea = ({
           value={value}
           unmask={false}
           onAccept={(v) => onChange(v)}
-          placeholder="Data de Nascimento"
+          placeholder={placeholder ?? "Data de Nascimento"}
           className="onboarding-input"
         />
       ) : (
