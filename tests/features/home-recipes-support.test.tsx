@@ -29,7 +29,7 @@ describe('home data', () => {
     return view
   }
   const manual = (value: number) => onTable('user_glucose', { data: [{ value }] })
-  const withSensor = () => onTable('user_sensor', { data: { email: 'a@b.c', password: 'pw' } })
+  const withSensor = () => onTable('user_sensor', { data: { email: 'a@b.c' } })
 
   it('greets by first name and exposes the avatar', async () => {
     const { result } = await load(fakeUser({ avatar_url: 'me.png' }))
@@ -73,10 +73,7 @@ describe('home data', () => {
     const { result } = await load()
 
     expect(result.current.glucose).toEqual({ value: 140, source: 'sensor' })
-    expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', {
-      body: { email: 'a@b.c', password: 'pw', region: 'ae' },
-      method: 'POST',
-    })
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { method: 'POST' })
     expect(queriesFor('user_glucose')).toHaveLength(0)
   })
 
@@ -209,7 +206,7 @@ describe('HomePage', () => {
   it.each([
     ['low', 'Hipoglicemia'], ['normal', 'Dentro da Meta'], ['high', 'Hiperglicemia'],
   ] as const)('labels a %s status as "%s"', (status, label) => {
-    render(<GlucoseCard value={1} status={status} />)
+    render(<GlucoseCard value={1} status={status} source="manual" />)
 
     expect(screen.getByText(label)).toBeInTheDocument()
   })

@@ -4,28 +4,49 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let handler: (req: Request) => Response | Promise<Response>
 
+const env: Record<string, string> = {
+  SUPABASE_URL: 'http://sb.test',
+  SUPABASE_ANON_KEY: 'anon',
+  SENSOR_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+}
+let rows: Record<string, string>[] = []
+let libre: ReturnType<typeof vi.fn<typeof fetch>>
+
 beforeAll(async () => {
   vi.stubGlobal('Deno', { serve: (h: typeof handler) => (handler = h) })
-  await import('../../supabase/functions/libre-reader/index')
+  await import('../../supabase/functions/libre-reader/index.ts')
 })
 
-beforeEach(() => {
+beforeEach(async () => {
   for (const method of ['log', 'warn', 'error'] as const) vi.spyOn(console, method).mockImplementation(() => {})
+  // Globals are restored between tests, and the function reads its settings on every request.
+  vi.stubGlobal('Deno', { env: { get: (name: string) => env[name] } })
+  rows = []
+  libre = vi.fn<typeof fetch>().mockRejectedValue(new Error('unexpected request'))
+  // Supabase answers from memory; everything else goes to the programmed LibreLinkUp answers.
+  vi.mocked(fetch).mockReset().mockImplementation(async (input, init) => {
+    const url = String(input)
+    if (url === 'http://sb.test/auth/v1/user') return Response.json({ id: 'user-1' })
+    if (!url.startsWith('http://sb.test/rest/v1/user_sensor')) return libre(input, init)
+    if (init?.method === 'POST') rows = [JSON.parse(String(init.body))]
+    return Response.json(rows)
+  })
+  await save('a@b.c', 'pw')
 })
 
 const api = 'https://api.libreview.io'
 const sha = (value: string) => createHash('sha256').update(value).digest('hex')
 
-/** Answers the outgoing requests in order, with the given JSON bodies. */
+/** Answers the requests to LibreLinkUp in order, with the given JSON bodies. */
 function libreAnswers(...bodies: unknown[]) {
-  const mock = vi.mocked(fetch)
-  mock.mockReset().mockRejectedValue(new Error('unexpected request'))
-  for (const body of bodies) mock.mockResolvedValueOnce(new Response(JSON.stringify(body)))
-  return mock
+  for (const body of bodies) libre.mockResolvedValueOnce(Response.json(body))
+  return libre
 }
 
-const call = (body: unknown = { email: 'a@b.c', password: 'pw' }) =>
-  handler(new Request('http://fn.test', { method: 'POST', body: JSON.stringify(body) }))
+const call = (body: unknown = {}, headers: Record<string, string> = { Authorization: 'Bearer jwt' }) =>
+  handler(new Request('http://fn.test', { method: 'POST', headers, body: JSON.stringify(body) }))
+
+const save = (email: string, password: string) => call({ action: 'save', email, password })
 
 const loggedIn = { status: 0, data: { authTicket: { token: 'tok' }, user: { id: 'uid' } } }
 const connections = { data: [{ patientId: 'pat', firstName: 'A', lastName: 'B' }] }
@@ -46,8 +67,45 @@ describe('libre-reader function', () => {
     expect(response.headers.get('Access-Control-Allow-Headers')).toContain('authorization')
   })
 
-  it.each([{}, { email: 'a@b.c' }, { password: 'pw' }])('requires e-mail and password (%j)', async (body) => {
-    expect(await errorOf(await call(body))).toBe('Email e senha obrigatórios')
+  it('requires the caller to be signed in', async () => {
+    expect(await errorOf(await call({}, {}))).toBe('Usuário não autenticado')
+  })
+
+  it.each([{ action: 'save' }, { action: 'save', email: 'a@b.c' }, { action: 'save', password: 'pw' }])(
+    'requires e-mail and password to save (%j)',
+    async (body) => {
+      expect(await errorOf(await call(body))).toBe('Email e senha obrigatórios')
+    },
+  )
+
+  it('stores the password encrypted and signs in with it as typed', async () => {
+    expect(rows[0]).toMatchObject({ user_id: 'user-1', email: 'a@b.c' })
+    expect(JSON.stringify(rows[0])).not.toContain('"pw"')
+    const mock = libreAnswers(loggedIn, connections, graph([measurement]))
+
+    await call()
+
+    expect(JSON.parse(String(mock.mock.calls[0][1]?.body))).toEqual({ email: 'a@b.c', password: 'pw' })
+  })
+
+  it('cannot decrypt a row moved to another account', async () => {
+    rows = [{ ...rows[0], password_encrypted: rows[0].password_encrypted.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) }]
+
+    expect((await call()).status).toBe(400)
+    expect(libre).not.toHaveBeenCalled()
+  })
+
+  it('says when there is no sensor', async () => {
+    rows = []
+
+    expect(await errorOf(await call())).toBe('Nenhum sensor cadastrado')
+  })
+
+  it.each(['https://evil.test', 'http://api-eu.libreview.io', 'evil.test/x'])('never sends the credentials to %s', async (region) => {
+    const mock = libreAnswers({ status: 0, data: { redirect: true, region } })
+
+    expect((await call()).status).toBe(400)
+    expect(mock).toHaveBeenCalledTimes(1)
   })
 
   it('logs in and returns the latest measurement', async () => {
@@ -67,7 +125,7 @@ describe('libre-reader function', () => {
 
   it.each([
     ['eu', 'https://api-eu.libreview.io'],
-    ['https://other.test', 'https://other.test'],
+    ['https://api-eu2.libreview.io', 'https://api-eu2.libreview.io'],
   ])('follows the redirect to region %s', async (region, base) => {
     const mock = libreAnswers({ status: 0, data: { redirect: true, region } }, loggedIn, connections, graph([measurement]))
 
@@ -108,7 +166,7 @@ describe('libre-reader function', () => {
   })
 
   it('reports non-Error failures as text', async () => {
-    vi.mocked(fetch).mockRejectedValue('offline')
+    libre.mockRejectedValue('offline')
 
     expect(await errorOf(await call())).toBe('offline')
   })

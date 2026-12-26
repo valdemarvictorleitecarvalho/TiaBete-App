@@ -5,7 +5,7 @@ import { useGoals } from '@shared/hooks/onboarding/use-goals'
 import { useInsulinRatio } from '@shared/hooks/onboarding/use-insuline-ratio'
 import { usePantry } from '@shared/hooks/onboarding/use-pantry'
 import { useSensor } from '@shared/hooks/onboarding/use-sensor'
-import { fakeUser, onTable, setSession } from '../support/fake-supabase'
+import { fakeUser, onTable, setSession, supabase } from '../support/fake-supabase'
 
 type Hook = () => {
   save: (data: never) => Promise<void>
@@ -35,6 +35,8 @@ describe.each<[string, Hook, unknown, string]>([
     setSession(fakeUser())
     const failure = new Error('db down')
     onTable(table, { data: null, error: failure })
+    // The sensor is saved through the function, not through the table.
+    supabase.functions.invoke.mockResolvedValue({ data: null, error: failure })
     const { result } = renderHook(useHook)
 
     await act(async () => await expect(result.current.save(payload as never)).rejects.toBe(failure))

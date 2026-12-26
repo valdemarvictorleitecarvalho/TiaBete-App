@@ -88,10 +88,17 @@ describe('goals, sensor and insulin ratio services', () => {
     expect(argsOf(queries[0], 'upsert')?.[0]).toEqual({ user_id: 'user-1', min_glucose: 80, max_glucose: 160 })
   })
 
-  it('upserts sensor credentials, storing null for missing fields', async () => {
-    await saveSensor({} as never)
+  it('hands the sensor account to the function, which is the one that stores it', async () => {
+    await saveSensor({ email: 'a@b.c', password: 'pw' })
 
-    expect(argsOf(queries[0], 'upsert')?.[0]).toEqual({ user_id: 'user-1', email: null, password: null })
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { body: { action: 'save', email: 'a@b.c', password: 'pw' } })
+    expect(queries).toHaveLength(0)
+  })
+
+  it('never reads the sensor password', async () => {
+    await getMySensor()
+
+    expect(argsOf(queries[0], 'select')).toEqual(['email'])
   })
 
   it('upserts one insulin ratio per user', async () => {
@@ -145,6 +152,7 @@ describe('database errors', () => {
     ['comments', () => CommunityService.addComment('p1', 'x', 'user-1')],
   ])('propagates the error of %s', async (table, call) => {
     onTable(table, { data: null, error: failure })
+    supabase.functions.invoke.mockResolvedValue({ data: null, error: failure })
 
     await expect(call()).rejects.toBe(failure)
   })

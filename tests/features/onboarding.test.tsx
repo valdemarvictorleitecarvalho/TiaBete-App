@@ -141,7 +141,7 @@ describe('sensor step', () => {
     await click('Conectar')
 
     await goesTo('/onboarding/goals')
-    expect(queriesFor('user_sensor', 'upsert')).toHaveLength(1)
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { body: expect.objectContaining({ action: 'save' }) })
   })
 
   it('requires both credentials', async () => {
@@ -153,7 +153,7 @@ describe('sensor step', () => {
   })
 
   it('stays when saving fails', async () => {
-    onTable('user_sensor', failing)
+    supabase.functions.invoke.mockResolvedValue({ data: null, error: new Error('x') })
     await open(<OnBoardingSensorPage />)
 
     fill()

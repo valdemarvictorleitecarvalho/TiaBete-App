@@ -22,7 +22,8 @@ export const useConfigSensor = () => {
         if (data) {
           setValue({
             emailLibreLinkUp: data.email,
-            passwordLibreLinkUp: data.password,
+            // The saved password never comes back to the browser.
+            passwordLibreLinkUp: "",
           });
         }
       } catch {

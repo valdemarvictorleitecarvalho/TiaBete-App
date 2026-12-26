@@ -1,3 +1,5 @@
+import { loadCredentials, saveCredentials } from "./credentials.ts";
+
 // Headers CORS para permitir requisições do seu front-end
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,9 +20,18 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   try {
-    const { email, password } = await req.json()
+    const authorization = req.headers.get('Authorization')
+    if (!authorization) throw new Error("Usuário não autenticado")
 
-    if (!email || !password) throw new Error("Email e senha obrigatórios")
+    const body = await req.json().catch(() => ({}))
+
+    if (body.action === 'save') {
+      if (!body.email || !body.password) throw new Error("Email e senha obrigatórios")
+      await saveCredentials(authorization, body.email, body.password)
+      return new Response(JSON.stringify({ saved: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const { email, password } = await loadCredentials(authorization)
 
     // C# Logic: public static string baseUrl = "https://api.libreview.io";
     // Começamos neutro. Se o usuário passar região, usamos, senão vai pro global.
@@ -41,12 +52,10 @@ Deno.serve(async (req) => {
     let userToken: string | null = null;
     let userId: string | null = null;
 
-    console.log(`[LibreFix] Iniciando processo em ${baseUrl}...`)
 
     // LOOP 1: LOGIN E REDIRECIONAMENTO DE REGIÃO
     // C#: while (true) { ... if (!userResponse?.Data?.Redirect) break; ... }
     while (true) {
-        console.log(`[LibreFix] POST Login para: ${baseUrl}/llu/auth/login`)
 
         const response = await fetch(`${baseUrl}/llu/auth/login`, {
             method: "POST",
@@ -60,22 +69,23 @@ Deno.serve(async (req) => {
         if (!loginData || !loginData.data) {
              // Se falhou sem dados, verifica se tem erro explícito
              if (loginData.status !== 0 && loginData.status !== 4) {
-                 throw new Error(`Erro API Login: ${JSON.stringify(loginData)}`);
+                 throw new Error(`Erro API Login: status ${loginData.status}`);
              }
         }
 
         // Lógica C#: if (!userResponse?.Data?.Redirect ?? false) break;
         if (loginData.data && loginData.data.redirect === true) {
             const newRegion = loginData.data.region;
-            console.warn(`[LibreFix] Redirect recebido para região: ${newRegion}`);
             
             if (newRegion) {
                 // C#: baseUrl = Uri.IsWellFormedUriString(...) ? ... : ...
-                if (newRegion.startsWith("http")) {
-                    baseUrl = newRegion;
-                } else {
-                    baseUrl = `https://api-${newRegion}.libreview.io`;
+                const next = newRegion.startsWith("http") ? newRegion : `https://api-${newRegion}.libreview.io`;
+                // The credentials are sent to this address, so it has to belong to LibreView.
+                const { protocol, hostname } = new URL(next);
+                if (protocol !== "https:" || !hostname.endsWith(".libreview.io")) {
+                    throw new Error("Redirecionamento para um endereço desconhecido");
                 }
+                baseUrl = next;
                 // Continua o while(true) com a nova URL
                 continue; 
             }
@@ -94,7 +104,6 @@ Deno.serve(async (req) => {
 
         if (!stepType) throw new Error("Status 4 sem step type");
         
-        console.log(`[LibreFix] Status 4 (Termos Pendentes: ${stepType}). Aceitando...`);
 
         // C#: GetSha(userResponse?.Data?.User?.ID)
         const accountIdHash = await sha256(tempId);
@@ -121,13 +130,11 @@ Deno.serve(async (req) => {
     userId = loginData.data?.user?.id;
 
     if (!userToken || !userId) {
-        console.error("DUMP FINAL:", JSON.stringify(loginData));
-        throw new Error("Login completado mas sem Token/ID. Verifique credenciais.");
+                throw new Error("Login completado mas sem Token/ID. Verifique credenciais.");
     }
 
     // C#: var sha = GetSha(userResponse?.Data?.User?.ID);
     const finalSha = await sha256(userId);
-    console.log(`[LibreFix] Autenticado! SHA: ${finalSha?.substring(0, 10)}...`);
 
     const authHeaders = {
         ...commonHeaders,
@@ -137,7 +144,6 @@ Deno.serve(async (req) => {
 
     // BUSCAR CONEXÕES E DADOS
     // C#: Get "llu/connections"
-    console.log("[LibreFix] Buscando conexões...")
     const connResp = await fetch(`${baseUrl}/llu/connections`, {
       headers: authHeaders
     });
@@ -150,13 +156,10 @@ Deno.serve(async (req) => {
     
     // Pega o primeiro paciente (comportamento padrão de scripts simples)
     const patientId = connData.data[0].patientId;
-    const patientName = `${connData.data[0].firstName} ${connData.data[0].lastName}`;
 
-    console.log(`[LibreFix] Paciente encontrado: ${patientName} (${patientId})`);
 
     // BUSCAR GRÁFICO
     // C#: Get "llu/connections/{userID}/graph"
-    console.log(`[LibreFix] Baixando gráfico...`)
     const graphResp = await fetch(`${baseUrl}/llu/connections/${patientId}/graph`, {
       headers: authHeaders
     });
@@ -170,7 +173,6 @@ Deno.serve(async (req) => {
 
     // Pega o último dado
     const latest = measurements[measurements.length - 1];
-    console.log("[LibreFix] SUCESSO! Valor:", latest.Value);
 
     return new Response(
       JSON.stringify({ 

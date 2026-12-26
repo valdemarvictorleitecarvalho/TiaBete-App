@@ -11,10 +11,9 @@ export async function saveSensor(data: SaveSensorDTO) {
     throw new Error("Usuário não autenticado");
   }
 
-  const { error } = await supabase.from("user_sensor").upsert({
-    user_id: user.id,
-    email: data.email ?? null,
-    password: data.password ?? null,
+  // The function encrypts the password. It is never written or read by the app itself.
+  const { error } = await supabase.functions.invoke("libre-reader", {
+    body: { action: "save", email: data.email, password: data.password },
   });
 
   if (error) throw error;
@@ -24,7 +23,7 @@ export async function saveSensor(data: SaveSensorDTO) {
 export async function getMySensor() {
   const { data, error } = await supabase
     .from("user_sensor")
-    .select("*")
+    .select("email")
     .single();
 
   if (error && error.code !== "PGRST116") {

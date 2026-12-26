@@ -261,16 +261,17 @@ describe('sensor settings', () => {
   const email = 'E-mail do LibreLinkUp'
 
   it('loads and saves the LibreLinkUp account', async () => {
-    onTable('user_sensor', { data: { email: 'a@b.c', password: 'pw' } })
+    onTable('user_sensor', { data: { email: 'a@b.c' } })
     open(<ConfigSensorPage />)
     await ready()
     expect(screen.getByPlaceholderText(email)).toHaveValue('a@b.c')
 
+    expect(screen.getByPlaceholderText('Senha')).toHaveValue('')
     type('Senha', 'new')
     await click('Conectar')
 
     await goneBack()
-    expect(saved('user_sensor')).toEqual({ user_id: 'user-1', email: 'a@b.c', password: 'new' })
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { body: { action: 'save', email: 'a@b.c', password: 'new' } })
   })
 
   it('requires both credentials', async () => {
@@ -288,6 +289,7 @@ describe('sensor settings', () => {
     open(<ConfigSensorPage />)
     expect(await screen.findByText('Credenciais Incorretas')).toBeInTheDocument()
 
+    supabase.functions.invoke.mockResolvedValue({ data: null, error: new Error('x') })
     type(email, 'a@b.c')
     type('Senha', 'pw')
     await click('Conectar')

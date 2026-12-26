@@ -90,15 +90,8 @@ export function useHomeData() {
         try {
             const sensor = await getMySensor();
             
-            if (sensor?.email && sensor?.password) {
-                const { data, error } = await supabase.functions.invoke('libre-reader', {
-                    body: { 
-                        email: sensor.email, 
-                        password: sensor.password,
-                        region: sensor.region || "ae" 
-                    },
-                    method: 'POST',
-                });
+            if (sensor?.email) {
+                const { data, error } = await supabase.functions.invoke('libre-reader', { method: 'POST' });
 
                 if (error) {
                     console.error("Erro na Edge Function:", error);
