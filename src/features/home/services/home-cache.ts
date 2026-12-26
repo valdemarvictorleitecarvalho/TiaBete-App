@@ -1,0 +1,54 @@
+import type { Recipe } from "@shared/@types";
+import type { GlucoseStatus, HomeGlucose } from "../@types";
+
+const GLUCOSE_KEY = "@tiabete:last_glucose";
+const STATUS_KEY = "@tiabete:last_status";
+const RECIPES_KEY = "@tiabete:smart_recipes";
+const LAST_FETCH_KEY = "@tiabete:last_sensor_fetch_time";
+const OWNER_KEY = "@tiabete:cache_owner";
+
+const SENSOR_COOLDOWN = 1000 * 60 * 5;
+
+function readJson<T>(key: string, fallback: T): T {
+  const cached = localStorage.getItem(key);
+  try {
+    return cached ? JSON.parse(cached) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const homeCache = {
+  /**
+   * The cache holds health data, so it is only reused by the account that wrote it.
+   * Returns true when another account's entries had to be dropped.
+   */
+  claim(userId: string) {
+    if (localStorage.getItem(OWNER_KEY) === userId) return false;
+    [GLUCOSE_KEY, STATUS_KEY, RECIPES_KEY, LAST_FETCH_KEY].forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem(OWNER_KEY, userId);
+    return true;
+  },
+
+  readGlucose: () => readJson<HomeGlucose | null>(GLUCOSE_KEY, null),
+
+  readStatus: () => (localStorage.getItem(STATUS_KEY) || "normal") as GlucoseStatus,
+
+  readRecipes: () => readJson<Recipe[]>(RECIPES_KEY, []),
+
+  /** True while the cached reading is recent enough to skip asking again. */
+  hasFreshGlucose(now: number) {
+    const lastFetch = Number(localStorage.getItem(LAST_FETCH_KEY) || 0);
+    return !!localStorage.getItem(GLUCOSE_KEY) && now - lastFetch < SENSOR_COOLDOWN;
+  },
+
+  saveGlucose(glucose: HomeGlucose, status: GlucoseStatus, fetchedAt: number) {
+    localStorage.setItem(GLUCOSE_KEY, JSON.stringify(glucose));
+    localStorage.setItem(STATUS_KEY, status);
+    localStorage.setItem(LAST_FETCH_KEY, fetchedAt.toString());
+  },
+
+  saveRecipes(recipes: Recipe[]) {
+    localStorage.setItem(RECIPES_KEY, JSON.stringify(recipes));
+  },
+};

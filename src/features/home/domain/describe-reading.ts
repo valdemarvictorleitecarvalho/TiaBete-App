@@ -1,4 +1,4 @@
-import type { HomeGlucose } from "../hooks/@types";
+import type { HomeGlucose } from "../@types";
 
 // The sensor sends a new value every few minutes, so anything older than this no longer describes "now".
 const STALE_AFTER_MS = 15 * 60 * 1000;

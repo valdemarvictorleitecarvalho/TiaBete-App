@@ -1,4 +1,4 @@
-import type { HomeGlucose } from "../../../hooks/@types";
+import type { GlucoseStatus, HomeGlucose } from "../../../@types";
 
 export interface GlucoseCardProps {
   value: number;
@@ -7,5 +7,3 @@ export interface GlucoseCardProps {
   measuredAt?: string;
   className?: string;
 }
-
-export type GlucoseStatus = "normal" | "low" | "high";
