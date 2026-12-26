@@ -14,7 +14,7 @@ All slices are delegated.
 
 - [x] F1: remove dead code and stop tracking generated files
       Test: npm run build && npm run test:cov && (cd chatBot && pytest)
-- [ ] F2: move services and types to the feature that owns them (R2)
+- [x] F2: move services and types to the feature that owns them (R2)
 - [ ] F3: records: `calculateClinicalStats` and `buildChartData` as pure functions, `getRecords(range)` hides the sample generator
 - [ ] F4: home: `resolveGlucoseStatus`, `fetchCurrentGlucose`, `homeCache`
 - [ ] F5: community: one post mapper, one tier table, `getAchievementCatalog()` and `getAds()`

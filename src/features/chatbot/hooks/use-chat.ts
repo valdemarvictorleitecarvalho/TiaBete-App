@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { sendMessage } from "../../chatbot-page/services/chat-api";
+import { sendMessage } from "../services/chat-api";
 import { useAutoResizeTextarea } from "./use-auto-resize-text-area";
 import { useAutoScroll } from "./use-auto-scroll";
 import { delay, isSafeMDToChatRender } from "../utils"; 

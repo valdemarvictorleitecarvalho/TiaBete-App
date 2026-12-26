@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SupportLocation } from "../@types";
-import { getSupportLocations } from "@shared/services/support-location/support-location.service";
+import { getSupportLocations } from "@features/support-locations/services/support-location.service";
 
 export function useSearchSupportLocation() {
   const [searchQuery, setSearchQuery] = useState("");

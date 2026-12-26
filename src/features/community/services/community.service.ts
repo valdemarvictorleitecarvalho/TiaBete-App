@@ -1,6 +1,6 @@
 
 import type { Post, Comment } from "@features/community/@types";
-import { supabase } from "../supabase";
+import { supabase } from "@shared/services/supabase";
 import { formatTime, getFirstName, mapBadges } from "./utils";
 import type { CommentFeedDB, PostFeedDB } from "./@types";
 

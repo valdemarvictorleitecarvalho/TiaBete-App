@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@shared/hooks/use-auth"; 
-import { CommunityService } from "@shared/services/community/community.service";
+import { CommunityService } from "@features/community/services/community.service";
 import type { Post, Comment } from "../@types";
 
 export function useCommunity() {

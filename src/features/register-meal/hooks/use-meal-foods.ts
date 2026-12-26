@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Food, AddedFood } from "../@types";
-import { searchFoods, saveMeal } from "@shared/services/register-meal/register-meal.service";
+import { searchFoods, saveMeal } from "@features/register-meal/services/register-meal.service";
 import { calculateTotals } from "../utils";
 
 export function useMealFoods() {

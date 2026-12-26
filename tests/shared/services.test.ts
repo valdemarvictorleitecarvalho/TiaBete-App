@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CommunityService } from '@shared/services/community/community.service'
-import { formatTime, getFirstName, mapBadges } from '@shared/services/community/utils'
+import { CommunityService } from '@features/community/services/community.service'
+import { formatTime, getFirstName, mapBadges } from '@features/community/services/utils'
 import { MOCK_ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
 import { getMyGlucose, saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { getMyGoals, saveGoals } from '@shared/services/onboarding/goals/goals.service'
@@ -9,9 +9,9 @@ import { getMyPantry, savePantry } from '@shared/services/onboarding/pantry/pant
 import { getMySensor, saveSensor } from '@shared/services/onboarding/sensor/sensor.service'
 import { getRecipeDetails, getSmartRecipes } from '@shared/services/recipes/recipe.service'
 import { registerInsulin } from '@shared/services/register-insulin/register-insuline.service'
-import { saveMeal, searchFoods } from '@shared/services/register-meal/register-meal.service'
-import { getSupportLocations } from '@shared/services/support-location/support-location.service'
-import { mapCategoryToType } from '@shared/services/support-location/utils'
+import { saveMeal, searchFoods } from '@features/register-meal/services/register-meal.service'
+import { getSupportLocations } from '@features/support-locations/services/support-location.service'
+import { mapCategoryToType } from '@features/support-locations/services/utils'
 import { argsOf, fakeUser, onTable, queries, queriesFor, setSession, supabase } from '../support/fake-supabase'
 
 const failure = { message: 'boom', code: 'X' }
