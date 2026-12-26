@@ -67,14 +67,14 @@ def test_stream_llm_calls_the_model_only_when_consumed(llm):
     assert llm.client.chat.completions.calls == []
 
 
-@pytest.mark.xfail(strict=True, reason="BUG llm.py:45 - content=None raises AttributeError")
+@pytest.mark.xfail(strict=True, reason="BUG llm.py:20 - content=None raises AttributeError")
 def test_ask_llm_handles_empty_content(llm):
     llm.client.chat.completions.response = completion(None)
 
     assert llm.ask_llm("q") == ""
 
 
-@pytest.mark.xfail(strict=True, reason="BUG llm.py:51 - streaming prompt drops the safety rules")
+@pytest.mark.xfail(strict=True, reason="BUG llm.py:26 - streaming prompt drops the safety rules")
 def test_stream_llm_forbids_medical_diagnosis(llm):
     list(llm.stream_llm("q"))
 

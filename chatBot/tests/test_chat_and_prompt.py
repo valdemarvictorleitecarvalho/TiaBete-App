@@ -60,3 +60,19 @@ def test_build_prompt_embeds_question_and_rules(prompt):
 @pytest.mark.xfail(strict=True, reason="BUG prompt.py:1-23 - build_prompt ignores its context")
 def test_build_prompt_includes_context(prompt):
     assert "retrieved guideline text" in prompt.build_prompt("retrieved guideline text", "q")
+
+
+@pytest.mark.parametrize("context", [None, ""])
+def test_build_messages_without_context(prompt, context):
+    assert prompt.build_messages("q", context, system_prompt="rules") == [
+        {"role": "system", "content": "rules"},
+        {"role": "user", "content": "q"},
+    ]
+
+
+def test_build_messages_sends_context_apart_from_rules_and_question(prompt):
+    assert prompt.build_messages("q", "guideline", system_prompt="rules") == [
+        {"role": "system", "content": "rules"},
+        {"role": "system", "content": "guideline"},
+        {"role": "user", "content": "q"},
+    ]
