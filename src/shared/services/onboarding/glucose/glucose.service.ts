@@ -1,15 +1,15 @@
+import { forgetHomeReading } from "@shared/services/home-reading-cache";
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveGlucoseDTO, Glucose } from "./@types";
 
+/**
+ * Adds a manual reading (mg/dL) and drops the cached home reading.
+ *
+ * @throws when unauthenticated or when the insert fails.
+ */
 export async function saveGlucose(data: SaveGlucoseDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const user = await requireUser();
 
   const { error } = await supabase.from("user_glucose").insert({
     user_id: user.id,
@@ -18,8 +18,10 @@ export async function saveGlucose(data: SaveGlucoseDTO) {
   });
 
   if (error) throw error;
+  forgetHomeReading();
 }
 
+/** All readings of the user (scoped by row level security), newest first. */
 export async function getMyGlucose(): Promise<Glucose[]> {
   const { data, error } = await supabase
     .from("user_glucose")

@@ -61,8 +61,8 @@ export const FOOD_GUIDE_DATA: HelpSection[] = [
         desc: "Toque sobre a quantidade exibida para alternar entre gramas e as medidas alternativas disponíveis.",
       },
       {
-        label: "Reinício automático",
-        desc: "Ao trocar a medida, a quantidade é redefinida automaticamente para o valor mínimo daquela medida.",
+        label: "O que acontece com a quantidade",
+        desc: "Ao passar para uma medida contada, como colher ou unidade, a quantidade volta para uma. Ao passar para uma medida em gramas, o peso atual é mantido.",
       },
     ],
   },

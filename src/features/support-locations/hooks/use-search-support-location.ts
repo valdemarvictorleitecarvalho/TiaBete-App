@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { SupportLocation } from "../@types";
-import { getSupportLocations } from "@shared/services/support-location/support-location.service";
+import { getSupportLocations } from "@features/support-locations/services/support-location.service";
 
+/** Search as you type, debounced by 500 ms. */
 export function useSearchSupportLocation() {
   const [searchQuery, setSearchQuery] = useState("");
   const [locations, setLocations] = useState<SupportLocation[]>([]);
@@ -14,19 +15,24 @@ export function useSearchSupportLocation() {
   }
   
   useEffect(() => {
+    // A slow response to an older query must not replace a newer one.
+    let superseded = false;
     const timeoutId = setTimeout(async () => {
       try {
         setLoading(true);
         const data = await getSupportLocations(searchQuery);
-        setLocations(data);
+        if (!superseded) setLocations(data);
       } catch (error) {
         console.error(error);
       } finally {
-        setLoading(false);
+        if (!superseded) setLoading(false);
       }
     }, 500);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      superseded = true;
+      clearTimeout(timeoutId);
+    };
   }, [searchQuery]);
 
   return {

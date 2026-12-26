@@ -2,6 +2,7 @@ import medicineAd from "@assets/medicinead.png";
 import insulineAd from '@assets/insulinead.png';
 import type { HelpSection } from "@shared/components/help-modal/@types";
 
+/** Placeholder ads: there is no ads backend. */
 export const mockAds = [
     {
       id: "1",

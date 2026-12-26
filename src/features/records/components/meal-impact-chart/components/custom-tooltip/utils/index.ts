@@ -1,3 +1,4 @@
+/** Turns the chart label into a Date, or null when it is not one. */
 export function normalizeDate(label: unknown): Date | null {
   if (label instanceof Date) {
     return label;

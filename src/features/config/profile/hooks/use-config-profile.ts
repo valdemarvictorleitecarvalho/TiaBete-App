@@ -1,8 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@shared/hooks/use-auth";
 import { useNavigate } from "react-router-dom";
 import type { ProfileFormData } from "@features/onboarding/profile/hooks/use-onboarding-profile/@types";
 
+/**
+ * Edits name, birth date and avatar. The avatar is uploaded first, so it stays saved even if the
+ * metadata update then fails. `email` and `password` of the form are not saved.
+ */
 export const useConfigProfile = () => {
   const navigate = useNavigate();
   const { user, updateUserMetadata, updateUserAvatar } = useAuth();
@@ -20,8 +24,12 @@ export const useConfigProfile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The user object is replaced by every update, including the avatar one in the middle of a save.
+  const filledFor = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!user) return;
+    if (!user || filledFor.current === user.id) return;
+    filledFor.current = user.id;
 
     setFormData({
       name: user.user_metadata?.name ?? "",
@@ -54,7 +62,7 @@ export const useConfigProfile = () => {
          throw new Error("Erro ao salvar os dados do perfil.");
       }
 
-      navigate(-1); 
+      void navigate(-1); 
     } catch (error: unknown) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : "Não foi possível salvar o perfil";

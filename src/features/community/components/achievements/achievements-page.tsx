@@ -12,7 +12,9 @@ export const AchievementsPage = () => {
     getTierColor, 
     getTierLabel,
     equippedCount,
-    loading 
+    loading,
+    hasError,
+    saveFailed
   } = useAchievements();
 
   const unlockedAchievements = achievements.filter(a => a.isUnlocked);
@@ -29,14 +31,28 @@ export const AchievementsPage = () => {
       <div className="achievements-content">
         <h1 className="achievements-page-title" style={{ '--i': 0 } as React.CSSProperties}>Minhas Conquistas</h1>
         
-        <section className="achievements-section" style={{ '--i': 1 } as React.CSSProperties}>
+        {hasError && (
+          <p className="achievements-error" role="alert">
+            Não foi possível carregar suas conquistas. Verifique a conexão e abra a tela de novo.
+          </p>
+        )}
+
+        {saveFailed && (
+          <p className="achievements-error" role="alert">
+            Não foi possível salvar sua escolha. Verifique a conexão e tente de novo.
+          </p>
+        )}
+
+        {!hasError && <section className="achievements-section" style={{ '--i': 1 } as React.CSSProperties}>
           <div className="equipped-panel">
             <p className="equipped-subtitle">Exibidos no Perfil ({equippedCount}/3)</p>
             
             <div className="equipped-slots">
               {!loading && achievements.filter(a => a.isEquipped).map((ach, index) => (
-                <div 
+                <button
+                  type="button"
                   key={ach.id} 
+                  aria-label={`Remover ${ach.title} do perfil`}
                   className="equipped-badge"
                   style={{ 
                     '--tier-color': getTierColor(ach.tier),
@@ -46,7 +62,7 @@ export const AchievementsPage = () => {
                 >
                   <ach.icon size={24} weight="fill" />
                   <span className="equipped-tier-label">{getTierLabel(ach.tier)}</span>
-                </div>
+                </button>
               ))}
               
               {[...Array(3 - (loading ? 0 : equippedCount))].map((_, i) => (
@@ -55,7 +71,7 @@ export const AchievementsPage = () => {
             </div>
             <p className="instruction-text">Toque em uma conquista desbloqueada para exibir</p>
           </div>
-        </section>
+        </section>}
 
         {!loading && unlockedAchievements.length > 0 && (
           <section className="achievements-section" style={{ '--i': 2 } as React.CSSProperties}>

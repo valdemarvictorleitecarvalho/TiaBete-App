@@ -4,6 +4,10 @@ import type { InsulinRatioByTime, SaveInsulinRatioDTO } from "@shared/services/o
 import { useNavigate } from "react-router-dom";
 import { InsulinRatioMeals } from "@shared/components/insulin-ratio-general-form/@constants";
 
+/**
+ * Edits the grams of carbohydrate covered by 1 unit of insulin, either a single value or one per meal.
+ * If loading fails, saving is blocked so the empty form cannot replace what is stored.
+ */
 export const useConfigInsulinRatio = () => {
   const navigate = useNavigate();
 
@@ -13,6 +17,8 @@ export const useConfigInsulinRatio = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The form is empty then: saving it would replace what is stored.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -26,27 +32,25 @@ export const useConfigInsulinRatio = () => {
           return;
         }
 
-        const isCustom = data.custom_by_time ?? false; 
-        
-        setCustomByTime(isCustom);
+        setCustomByTime(data.customByTime);
 
-        if (isCustom) {
-          setTimeRatios(data.ratios); 
-          setSingleRatio("0"); 
+        if (Array.isArray(data.ratios)) {
+          setTimeRatios(data.ratios);
+          setSingleRatio("0");
         } else {
-          setSingleRatio(data.ratios?.value ?? "0");
-          
+          setSingleRatio(data.ratios.value || "0");
           setTimeRatios(InsulinRatioMeals);
         }
       } catch (err) {
         console.error(err);
         setError("Não foi possível carregar a razão insulina/carboidrato");
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const toggleCustom = () => {
@@ -72,6 +76,8 @@ export const useConfigInsulinRatio = () => {
   };
 
   const save = async () => {
+    if (loadFailed) return;
+
     try {
       setSaving(true);
       setError(null);
@@ -82,7 +88,7 @@ export const useConfigInsulinRatio = () => {
       };
 
       await saveInsulinRatio(dto);
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar a razão insulina/carboidrato");
     } finally {
@@ -101,5 +107,6 @@ export const useConfigInsulinRatio = () => {
     loading,
     saving,
     error,
+    loadFailed,
   };
 };

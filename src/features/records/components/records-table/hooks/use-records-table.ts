@@ -2,6 +2,10 @@ import { useMemo } from "react";
 import type { RecordsTableProps, UnifiedRow } from "../@types";
 import type { MealEntry, MealFoodItem } from "@features/records/@types";
 
+/**
+ * Merges the three kinds of record into one list, newest first. Meals sharing the exact
+ * same timestamp become a single row with summed totals.
+ */
 export function useRecordsTable({ glucoseData, insulinData, mealData }: RecordsTableProps) {
   
   const unifiedData = useMemo(() => {

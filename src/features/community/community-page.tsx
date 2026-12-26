@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Header } from "@shared/components/header";
 import { BottomNav } from "@shared/components/bottom-nav"; 
-import { COMMUNITY_GUIDE_DATA, mockAds } from "./@constants";
+import { COMMUNITY_GUIDE_DATA } from "./@constants";
+import { getAds } from "./services/ads";
 import { FeaturedAds } from "./components/featured-ads";
 import { PostsList } from "./components/posts-list";
 import { useCommunity } from "./hooks/use-community";
@@ -49,7 +50,7 @@ export const CommunityPage = () => {
         <div style={{ '--i': 0 } as React.CSSProperties}>
         </div>
         <div>
-          <FeaturedAds ads={mockAds} />
+          <FeaturedAds ads={getAds()} />
         </div>
 
         <div className="community-guide">

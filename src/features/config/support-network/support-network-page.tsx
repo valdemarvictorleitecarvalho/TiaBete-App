@@ -1,7 +1,7 @@
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
 import { ConfirmButton } from "@shared/components/confirm-button";
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { ErrorToast } from "@shared/components/error-toast";
 import { SupportNetworkCard } from "./components/support-network-card";
 import { AddContactForm } from "./components/add-contact-form";
 import { useSupportNetwork } from "./hooks/use-support-network";
@@ -12,13 +12,16 @@ export const ConfigSupportNetworkPage = () => {
   const { 
     contacts, 
     isAdding, 
-    setIsAdding, 
+    openForm,
+    closeForm,
     loading,
+    loadFailed,
+    saving,
+    error,
     formState,
     addContact,
     removeContact,
-    sendEmergencyMessage,
-    alertAll
+    sendEmergencyMessage
   } = useSupportNetwork();
 
   if (isAdding) {
@@ -26,9 +29,7 @@ export const ConfigSupportNetworkPage = () => {
       <div className="support-network-page">
         <Header 
           leftComponent={
-            <button className="btn-back-clean" onClick={() => setIsAdding(false)}>
-              <ReturnArrow onClick={() => setIsAdding(false)} />
-            </button>
+            <ReturnArrow onClick={closeForm} />
           } 
           showProfileButton={false} 
         />
@@ -37,7 +38,7 @@ export const ConfigSupportNetworkPage = () => {
           <div className="support-network-content">
             <h1 className="support-network-title">Novo Contato</h1>
             <p className="support-network-description">
-              Cadastre as informações de quem receberá sua localização e pedido de ajuda em caso de emergência
+              Cadastre as informações de quem você poderá chamar no WhatsApp para pedir ajuda em caso de emergência
             </p>
 
             <AddContactForm 
@@ -51,9 +52,11 @@ export const ConfigSupportNetworkPage = () => {
             <ConfirmButton 
               onClick={addContact} 
               labelButton="Adicionar Contato"
-              disabled={loading} 
+              disabled={saving} 
             />
           </div>
+
+          {error && <ErrorToast message={error} />}
         </div>
       </div>
     );
@@ -70,17 +73,13 @@ export const ConfigSupportNetworkPage = () => {
             Crie sua lista de confiança. Adicione pessoas próximas que podem te ajudar em caso de emergência
           </p>
 
-          {contacts.length > 0 && (
-            <button className="emergency-alert-all-btn" onClick={alertAll}>
-              <div className="pulse-ring"></div>
-              <WarningCircleIcon size={32} weight="fill" />
-              <span>ALERTA DE EMERGÊNCIA (TODOS)</span>
-            </button>
-          )}
+          <p className="support-network-description">
+            Use o botão do WhatsApp de cada contato para pedir ajuda.
+          </p>
         </div>
 
         <div className="contacts-list-wrapper">
-          {contacts.length === 0 ? (
+          {contacts.length === 0 && !loading && !loadFailed ? (
             <div className="empty-contacts">
               <p>Você ainda não tem contatos de emergência cadastrados.</p>
             </div>
@@ -98,8 +97,10 @@ export const ConfigSupportNetworkPage = () => {
         </div>
 
         <div className="support-action-wrapper">
-          <ConfirmButton onClick={() => setIsAdding(true)} labelButton="Novo Contato" />
+          <ConfirmButton onClick={openForm} labelButton="Novo Contato" disabled={loading} />
         </div>
+
+        {error && <ErrorToast message={error} />}
       </div>
     </div>
   );

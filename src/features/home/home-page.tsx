@@ -53,7 +53,7 @@ export const HomePage = () => {
             <main className="home-main">
                 {glucose && (
                     <div style={{ '--i': 0 } as React.CSSProperties}>
-                        <GlucoseCard value={glucose.value} status={status} />
+                        <GlucoseCard value={glucose.value} status={status} source={glucose.source} measuredAt={glucose.measuredAt} />
                     </div>
                 )}
                 

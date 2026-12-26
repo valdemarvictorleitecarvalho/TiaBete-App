@@ -1,80 +1,106 @@
-import { useState } from "react";
-import type { SupportContact } from "./@types";
+import { useEffect, useRef, useState } from "react";
+import type { SupportContact } from "../@types";
+import { findContactProblem } from "../domain/validate-contact";
+import { addContact, listContacts, removeContact } from "../services/contacts-repository";
+import { notifyContact } from "../services/notify-contact";
 
+const LOAD_ERROR = "Não foi possível carregar os contatos";
+
+/**
+ * Emergency contacts of the signed-in user. Nothing is optimistic: the list only changes after the
+ * database confirms.
+ */
 export function useSupportNetwork() {
-  const [contacts, setContacts] = useState<SupportContact[]>([
-    {
-      id: "1",
-      name: "Mãe",
-      phone: "(11) 99999-9999",
-      address: "Rua das Flores, 123",
-    },
-    {
-      id: "2",
-      name: "Dr. João (Endócrino)",
-      phone: "(11) 98888-8888",
-      address: "Av. Paulista, 1000 - Sala 4",
-    },
-  ]);
+  const [contacts, setContacts] = useState<SupportContact[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [isAdding, setIsAdding] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // State only updates on the next render, too late to stop a double tap.
+  const savingRef = useRef(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newAddress, setNewAddress] = useState("");
 
-  const addContact = () => {
-    if (!newName || !newPhone) return;
-    
-    setLoading(true);
-    setTimeout(() => {
-      const newContact: SupportContact = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: newName,
-        phone: newPhone, 
-        address: newAddress,
-      };
+  useEffect(() => {
+    async function load() {
+      try {
+        setContacts(await listContacts());
+      } catch {
+        setError(LOAD_ERROR);
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
+      }
+    }
 
-      setContacts((prev) => [...prev, newContact]);
+    void load();
+  }, []);
+
+  const openForm = () => {
+    setError(null);
+    setIsAdding(true);
+  };
+
+  const closeForm = () => {
+    setError(loadFailed ? LOAD_ERROR : null);
+    setIsAdding(false);
+  };
+
+  const add = async () => {
+    if (savingRef.current) return;
+
+    const contact = { name: newName.trim(), phone: newPhone.trim(), address: newAddress.trim() };
+    const problem = findContactProblem(contact);
+    setError(problem);
+    if (problem) return;
+
+    try {
+      savingRef.current = true;
+      setSaving(true);
+      const saved = await addContact(contact);
+      setContacts((current) => [...current, saved]);
       setNewName("");
       setNewPhone("");
       setNewAddress("");
-      setIsAdding(false);
-      setLoading(false);
-    }, 500);
+      closeForm();
+    } catch {
+      setError("Não foi possível salvar o contato");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   };
 
-  const removeContact = (id: string) => {
-    setContacts((prev) => prev.filter((c) => c.id !== id));
-  };
-
-  const sendEmergencyMessage = (contact: SupportContact) => {
-    const message = `SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${contact.address ? "casa/trabalho" : "uma emergência"}.`;
-    const url = `https://wa.me/${contact.phone}?text=${encodeURIComponent(message)}`;
-    globalThis.open(url, "_blank");
-  };
-
-  const alertAll = () => {
-    if (contacts.length === 0) return;
-    
-    const names = contacts.map(c => c.name).join(", ");
-    console.log(`🚨 MOCK: Mensagem de emergência enviada para: ${names}`);
+  const remove = async (id: string) => {
+    try {
+      setError(null);
+      await removeContact(id);
+      setContacts((current) => current.filter((contact) => contact.id !== id));
+    } catch {
+      setError("Não foi possível remover o contato");
+    }
   };
 
   return {
     contacts,
-    isAdding,
-    setIsAdding,
     loading,
+    loadFailed,
+    isAdding,
+    openForm,
+    closeForm,
+    saving,
+    error,
     formState: {
       newName, setNewName,
       newPhone, setNewPhone,
       newAddress, setNewAddress
     },
-    addContact,
-    removeContact,
-    sendEmergencyMessage,
-    alertAll
+    addContact: add,
+    removeContact: remove,
+    sendEmergencyMessage: notifyContact
   };
 }

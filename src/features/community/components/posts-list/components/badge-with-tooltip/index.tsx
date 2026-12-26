@@ -1,11 +1,21 @@
+import { useRef } from "react";
+import { useEscapeKey } from "@shared/hooks/use-escape-key";
+import { useOutsidePress } from "@shared/hooks/use-outside-press";
 import type { BadgeWithTooltipProps } from "./@types";
 
 import "./badge-with-tooltip.css";
 
 export function BadgeWithTooltip({ badge, isOpen, onToggle, onClose }: Readonly<BadgeWithTooltipProps>) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  useEscapeKey(isOpen, onClose);
+  useOutsidePress(wrapperRef, isOpen, onClose);
+
   return (
-    <div className="badge-tooltip-wrapper">
-      <div 
+    <div className="badge-tooltip-wrapper" ref={wrapperRef}>
+      <button
+        type="button"
+        aria-label={badge.title}
+        aria-expanded={isOpen}
         className={`mini-badge ${isOpen ? "active" : ""}`}
         style={{ '--badge-color': badge.color } as React.CSSProperties}
         onClick={(e) => {
@@ -14,18 +24,9 @@ export function BadgeWithTooltip({ badge, isOpen, onToggle, onClose }: Readonly<
         }}
       >
         <badge.icon weight="fill" className="mini-badge-icon" />
-      </div>
+      </button>
 
       {isOpen && (
-        <>
-          <div 
-            className="tooltip-backdrop" 
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }} 
-          />
-          
           <div className="tiabete-tooltip">
             <div 
               className="tooltip-header" 
@@ -45,7 +46,6 @@ export function BadgeWithTooltip({ badge, isOpen, onToggle, onClose }: Readonly<
             </div>
             <div className="tooltip-arrow" />
           </div>
-        </>
       )}
     </div>
   );

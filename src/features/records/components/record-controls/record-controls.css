@@ -93,6 +93,11 @@
   background-color: #FFFFFF;
 }
 
+/* The input is invisible, so the field shows its focus. */
+.date-picker-wrapper:has(.native-date-input:focus-visible) .date-display {
+  outline: 2px solid #02A0DB;
+}
+
 .date-display span {
   text-transform: capitalize;
   flex: 1;

@@ -5,6 +5,7 @@ import type { GoalsFormProps } from "./@types";
 
 import "./goals-general-form.css";
 
+/** Target range inputs in mg/dL. 0 is shown as an empty field. Does not check that min < max. */
 export const GoalsGeneralForm = ({ value, onChange }: GoalsFormProps) => {
   return (
     <div className="goals-general-form">

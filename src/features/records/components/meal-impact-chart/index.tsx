@@ -52,7 +52,7 @@ export const MealImpactChart = (props: MealImpactChartProps) => {
                 tick={{fontSize: 10, fill: '#9CA3AF'}}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(value) => `${value} Ul`}
+                tickFormatter={(value) => `${value} mg/dL`}
             />
 
             <YAxis 

@@ -9,7 +9,7 @@ export const ReturnArrow = ({ onClick }: ReturnArrowProps) => {
 
     const handleReturn = () => {
         if (onClick) onClick();
-        else navigate(-1);
+        else void navigate(-1);
     };
 
     return (

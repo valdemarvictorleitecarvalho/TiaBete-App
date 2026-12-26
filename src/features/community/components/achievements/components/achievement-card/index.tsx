@@ -14,13 +14,21 @@ export const AchievementCard = ({
   return (
     <div 
       className={`achievement-card ${!achievement.isUnlocked ? "locked" : ""} ${achievement.isEquipped ? "active" : ""}`}
-      onClick={onToggle}
       style={{ 
         '--tier-color': color,
         '--i': index 
       } as React.CSSProperties} 
     >
-        
+      {achievement.isUnlocked && (
+        <button
+          type="button"
+          className="achievement-toggle"
+          aria-label={`Exibir ${achievement.title} no perfil`}
+          aria-pressed={achievement.isEquipped}
+          onClick={onToggle}
+        />
+      )}
+
       <div className="achievement-icon-wrapper">
         {achievement.isUnlocked ? (
           <achievement.icon size={32} weight={achievement.tier === "UNIQUE" ? "duotone" : "fill"} />
@@ -36,7 +44,9 @@ export const AchievementCard = ({
         </div>
         <p className="achievement-desc">{achievement.description}</p>
         
-        {achievement.tier !== "UNIQUE" && achievement.tier !== "MASTER" && (
+        {achievement.isGranted ? (
+          <p className="achievement-granted">Concedida pela equipe TiaBete</p>
+        ) : (
           <div className="progress-bar-container">
             <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
             <span className="progress-text">{achievement.currentProgress}/{achievement.maxProgress}</span>

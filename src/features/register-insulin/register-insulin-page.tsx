@@ -22,6 +22,7 @@ export const RegisterInsulinPage = () => {
     reason,
     dateStr,
     error,
+    loading,
     setInsulinType,
     setReason,
     incrementUnits,
@@ -70,11 +71,11 @@ export const RegisterInsulinPage = () => {
                 </div>
 
                 <div className="register-insuline-confirm-button" style={{ '--i': 4 } as React.CSSProperties}>
-                    <ConfirmButton labelButton={"Confirmar Aplicação"} onClick={register} />
+                    <ConfirmButton labelButton={"Confirmar Aplicação"} onClick={register} disabled={loading} />
                 </div>
 
                 <div className="register-insuline-error">
-                    {error && <ErrorToast message="Adicione ao menos uma unidade de insulina" />}
+                    {error && <ErrorToast message={error} />}
                 </div>
             </main>
         </div>

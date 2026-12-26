@@ -2,8 +2,9 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@shared/services/supabase';
 import { AuthContext } from './auth-context';
-import { uploadImageForUser } from './utils';
+import { removeReplacedAvatar, uploadImageForUser } from './utils';
 
+/** Holds the Supabase session for the app and exposes it through `AuthContext`. */
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -85,10 +86,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }, []);
 
   const updateUserMetadata = useCallback(async (data: Record<string, unknown>) => {
-    setLoading(true);
     const { data: result, error } = await supabase.auth.updateUser({ data });
     if (!error && result.user) setUser(result.user);
-    setLoading(false);
     return !error;
   }, []);
 
@@ -96,32 +95,19 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     async (file: File) => {
       if (!user) return false;
 
-      setLoading(true);
-
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-      const filePath = fileName;
-
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) {
+      let avatarUrl: string;
+      try {
+        avatarUrl = await uploadImageForUser(user.id, file);
+      } catch (uploadError) {
         console.error("ERRO NO UPLOAD:", uploadError);
-        setLoading(false);
         return false;
       }
-
-      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const avatarUrl = data.publicUrl;
 
       const { data: result, error: updateError } = await supabase.auth.updateUser({
         data: { avatar_url: avatarUrl },
       });
 
       if (updateError) {
-        setLoading(false);
         return false;
       }
 
@@ -130,7 +116,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
         await supabase.auth.refreshSession(); 
       }
 
-      setLoading(false);
+      await removeReplacedAvatar(user.id, user.user_metadata?.avatar_url);
+
       return true;
     },
     [user]

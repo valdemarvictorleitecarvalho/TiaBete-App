@@ -38,6 +38,20 @@
   }
 }
 
+.insulin-help-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The global press effect would shrink the area under the finger. */
+.insulin-help-backdrop:active {
+  transform: none;
+}
+
 .insulin-help-overlay.closing {
   animation: fadeOutOverlay 0.2s ease-in forwards;
 }
@@ -58,6 +72,13 @@
 }
 
 .insulin-help-card {
+  /* Undoes the browser's dialog box: the overlay places the sheet. */
+  position: relative;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
   width: 100%;
   max-width: 500px;
   max-height: 85dvh;

@@ -161,9 +161,21 @@ tr:last-child td {
   justify-content: space-between;
   cursor: pointer;
   user-select: none;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
 }
 
-.records-table-header h3 {
+.records-table-header:active {
+  transform: none;
+}
+
+.chart-title.records-table-title {
   margin: 0;
 }
 

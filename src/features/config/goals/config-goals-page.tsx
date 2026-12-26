@@ -3,6 +3,7 @@ import { GoalsGeneralForm } from "@shared/components/goals-general-form";
 import { ReturnArrow } from "@shared/components/return-arrow";
 import { Header } from "@shared/components/header";
 import { useConfigGoals } from "./hooks/use-config-goals";
+import { ErrorToast } from "@shared/components/error-toast";
 
 import './config-goals-page.css';
 
@@ -12,7 +13,9 @@ export const ConfigGoalsPage = () => {
         setValue, 
         save, 
         loading, 
-        saving 
+        saving, 
+        error,
+        loadFailed
     } = useConfigGoals();
 
     return (
@@ -30,8 +33,10 @@ export const ConfigGoalsPage = () => {
                 </div>
         
                 <div className="continue-button-goals-config">
-                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={loading || saving} />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={loading || saving || loadFailed} />
                 </div>
+
+                {error && <ErrorToast message={error} />}
             </div>
         </div>
     );

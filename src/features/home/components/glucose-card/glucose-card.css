@@ -50,3 +50,18 @@
   font-weight: 700;
 }
 
+
+.glucose-reading-time {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.glucose-stale {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #FFF4D6;
+  color: #6B4E00;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

@@ -19,6 +19,7 @@ export const ConfigInsulinRatioPage = () => {
         loading,
         saving,
         error,
+        loadFailed,
     } = useConfigInsulinRatio();
 
     return (
@@ -43,7 +44,7 @@ export const ConfigInsulinRatioPage = () => {
                 </div>
 
                 <div className="finish-button-insulin-ratio-config">
-                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving || loading} />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={saving || loading || loadFailed} />
                 </div>
 
                 {error && <ErrorToast message={error} />}

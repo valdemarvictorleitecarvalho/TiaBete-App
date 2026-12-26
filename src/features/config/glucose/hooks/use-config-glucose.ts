@@ -12,18 +12,24 @@ export function useConfigGlucose() {
   });
 
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
+    setError(null);
+
     if (value.value <= 0) {
-      throw new Error("Valor de glicemia inválido");
+      setError("Valor de glicemia inválido");
+      return;
     }
 
     try {
       setSaving(true);
       await saveGlucose(value);
+      void navigate(-1);
+    } catch {
+      setError("Não foi possível salvar a glicemia");
     } finally {
       setSaving(false);
-      navigate(-1);
     }
   };
 
@@ -32,5 +38,6 @@ export function useConfigGlucose() {
     setValue,
     save,
     saving,
+    error,
   };
 }

@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { UseSwipeCarouselProps } from "./@types";
 
+/** How long after a touch a mouse event is taken for the browser's replay of it, in ms. */
+const EMULATED_MOUSE_WINDOW = 500;
+
+/**
+ * Mouse and touch gestures of a carousel. A movement beyond `swipeThreshold` (px) is a swipe; a press
+ * that stays within 5 px and does not start on a button is a click. Autoplay calls `onSwipeLeft` every
+ * `interval` ms and pauses while pressed. The mouse events a browser emulates after a touch are ignored,
+ * so a tap clicks once.
+ */
 export function useSwipeCarousel({
   onSwipeLeft,
   onSwipeRight,
@@ -11,6 +20,7 @@ export function useSwipeCarousel({
 }: UseSwipeCarouselProps) {
   const startX = useRef<number | null>(null);
   const isDragging = useRef(false);
+  const lastTouchAt = useRef(-Infinity);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   
   const stopTimer = useCallback(() => {
@@ -40,7 +50,17 @@ export function useSwipeCarousel({
     return null;
   };
 
+  /** Also records when the last touch happened. */
+  const isEmulatedMouse = (e: React.TouchEvent | React.MouseEvent) => {
+    if (e.type.startsWith("touch")) {
+      lastTouchAt.current = Date.now();
+      return false;
+    }
+    return Date.now() - lastTouchAt.current < EMULATED_MOUSE_WINDOW;
+  };
+
   const onStart = (e: React.TouchEvent | React.MouseEvent) => {
+    if (isEmulatedMouse(e)) return;
     stopTimer(); 
     const x = getClientX(e);
     if (x !== null) {
@@ -50,6 +70,7 @@ export function useSwipeCarousel({
   };
 
   const onMove = (e: React.TouchEvent | React.MouseEvent) => {
+    if (isEmulatedMouse(e)) return;
     if (startX.current === null) return;
     
     const x = getClientX(e);
@@ -62,6 +83,7 @@ export function useSwipeCarousel({
   };
 
   const onEnd = (e: React.TouchEvent | React.MouseEvent) => {
+    if (isEmulatedMouse(e)) return;
     startTimer(); 
 
     if (startX.current === null) return;

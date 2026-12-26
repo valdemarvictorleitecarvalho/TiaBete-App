@@ -4,7 +4,7 @@ import { renderCustomizedLabel } from "./components/render-customized-label";
 
 import './tir-chart.css';
 
-export const TirChart = ({ tir }: { tir: ClinicalStats['tir'] }) => {
+export const TirChart = ({ tir }: { tir: NonNullable<ClinicalStats['tir']> }) => {
   const data = [
     { name: "Abaixo", value: tir.veryLow + tir.low, color: "#EF4444" },
     { name: "Meta", value: tir.target, color: "#10B981" },
@@ -13,7 +13,7 @@ export const TirChart = ({ tir }: { tir: ClinicalStats['tir'] }) => {
 
   return (
     <div className="chart-card tir-card">
-      <h3 className="chart-title">Tempo no Alvo (TIR)</h3>
+      <h3 className="chart-title">Leituras no alvo</h3>
       <div style={{ height: 220, width: '100%' }}>
         <ResponsiveContainer>
           <PieChart>

@@ -2,6 +2,12 @@
 import { useRef, useState, useEffect } from "react";
 import { useAuth } from "./use-auth"; 
 
+/**
+ * Avatar picker with a local preview.
+ *
+ * @param onFileSelect - When given, the file is only handed to the caller, who uploads it later
+ * (e.g. before the account exists). Otherwise it is uploaded as soon as it is picked.
+ */
 export function useProfileAvatar(onFileSelect?: (file: File) => void) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { updateUserAvatar, user } = useAuth();

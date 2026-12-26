@@ -1,13 +1,18 @@
 import { registerInsulin } from "@shared/services/register-insulin/register-insuline.service";
+import type { InsulinReason, InsulinType } from "@shared/services/register-insulin/@types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Form state of an insulin dose. The dose is stamped with the time of confirmation and needs
+ * at least one unit. Success navigates to the records; failure sets `error`.
+ */
 export function useRegisterInsulin() {
   const navigate = useNavigate();
   
   const [units, setUnits] = useState(0);
-  const [insulinType, setInsulinType] = useState("rapida");
-  const [reason, setReason] = useState("refeicao");
+  const [insulinType, setInsulinType] = useState<InsulinType>("rapid");
+  const [reason, setReason] = useState<InsulinReason>("meal");
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +37,7 @@ export function useRegisterInsulin() {
         date: new Date(),
       });
 
-      navigate("/records"); 
+      void navigate("/records"); 
       
     } catch (err) {
       console.error(err);

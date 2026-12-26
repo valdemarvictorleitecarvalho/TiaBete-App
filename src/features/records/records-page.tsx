@@ -1,6 +1,8 @@
 import { Header } from "@shared/components/header";
 import { BottomNav } from "@shared/components/bottom-nav";
 import { useRecordsData } from "./hooks/use-records-data";
+import { useExportRecords } from "./hooks/use-export-records";
+import { useRegisterRecordView } from "./hooks/use-register-record-view";
 import { RecordControls } from "./components/record-controls";
 import { ClinicalMetrics } from "./components/clinical-metrics";
 import { GlucoseHistoryChart } from "./components/glucose-history-chart";
@@ -13,14 +15,15 @@ import { useState } from "react";
 import { HelpModal } from "@shared/components/help-modal";
 import { RECORDS_GUIDE_DATA } from "./@constants";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
-import { exportRecordCSV } from "./scripts/export-record-csv";
 
 import "./records-page.css";
 
 export const RecordsPage = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  useRegisterRecordView();
 
   const { 
+    status,
     period, setPeriod, 
     specificDate, setSpecificDate,
     stats,
@@ -30,13 +33,11 @@ export const RecordsPage = () => {
     mealData,
   } = useRecordsData();
 
+  const { exporting, exportFailed, exportRecords } = useExportRecords();
+
   const isDayView = period === "1D";
   const hasChartData = chartData && chartData.length > 0;
   const hasRawData = rawData && rawData.length > 0;
-
-  const handleExport = () => {
-    exportRecordCSV({ rawData, insulinData, mealData });
-  };
 
   return (
     <div className="records-page">
@@ -58,13 +59,32 @@ export const RecordsPage = () => {
           
           <button 
             className="export-btn"
-            onClick={handleExport}
-            title="Exportar dados do prontuário"
+            type="button"
+            // Without stats there is nothing on screen: still loading, failed or an empty period.
+            disabled={!stats || exporting}
+            onClick={() => exportRecords({ rawData, insulinData, mealData })}
           >
             <DownloadSimpleIcon size={20} weight="bold" />
             <span>Exportar</span>
           </button>
         </div>
+
+        {exportFailed && (
+          <p className="records-status records-status-error" role="alert">
+            Não foi possível exportar. Tente novamente.
+          </p>
+        )}
+        {status === "loading" && (
+          <p className="records-status" role="status">Carregando seus registros...</p>
+        )}
+        {status === "error" && (
+          <p className="records-status records-status-error" role="alert">
+            Não foi possível carregar seus registros. Verifique sua conexão e abra a tela novamente.
+          </p>
+        )}
+        {status === "ready" && !stats && (
+          <p className="records-status" role="status">Nenhum registro neste período.</p>
+        )}
 
         {stats && (
           <div className="animate-up" style={{ '--i': 2 } as React.CSSProperties}>
@@ -84,9 +104,9 @@ export const RecordsPage = () => {
           </div>
         )}
         
-        {(stats || isDayView) && (
+        {(stats?.tir || isDayView) && (
           <div className="secondary-charts-grid animate-up" style={{ '--i': 5 } as React.CSSProperties}>
-            {stats && <TirChart tir={stats.tir} />}
+            {stats?.tir && <TirChart tir={stats.tir} />}
             
             {isDayView && (
               <MealImpactChart 
@@ -98,7 +118,7 @@ export const RecordsPage = () => {
           </div>
         )}
 
-        {isDayView && hasRawData && (
+        {isDayView && stats && (
           <div className="animate-up" style={{ '--i': 6 } as React.CSSProperties}>
             <RecordsTable 
                 glucoseData={rawData} 

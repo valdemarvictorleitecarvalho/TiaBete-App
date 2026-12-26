@@ -20,11 +20,10 @@ export const OnBoardingInsulinRatioPage = () => {
     error,
   } = useOnboardingInsulinRatio();
 
-  const { finishOnboarding } = useFinishOnboarding();
+  const { finishOnboarding, error: finishError } = useFinishOnboarding();
 
   const handleFinish = async () => {
-    await submit();
-    await finishOnboarding();
+    if (await submit()) await finishOnboarding();
   };
 
   return (
@@ -58,7 +57,7 @@ export const OnBoardingInsulinRatioPage = () => {
         />
       </div>
 
-      {error && <ErrorToast message={error} />}
+      {(error ?? finishError) && <ErrorToast message={(error ?? finishError)!} />}
     </div>
   );
 };

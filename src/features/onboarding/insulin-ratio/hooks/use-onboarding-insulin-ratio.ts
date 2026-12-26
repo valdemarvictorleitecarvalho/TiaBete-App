@@ -18,6 +18,7 @@ export function useOnboardingInsulinRatio() {
     });
   };
 
+  /** Returns false, with `error` set, instead of throwing. */
   const submit = async () => {
     setError(null);
 
@@ -32,8 +33,10 @@ export function useOnboardingInsulinRatio() {
         customByTime,
         ratios,
       });
+      return true;
     } catch {
       setError("Não foi possível salvar a razão de insulina");
+      return false;
     } finally {
       setLoading(false);
     }

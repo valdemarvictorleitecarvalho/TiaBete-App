@@ -4,6 +4,11 @@ import { useAuth } from "@shared/hooks/use-auth";
 
 const ONBOARDING_ROUTES_PREFIX = "/onboarding";
 
+/**
+ * Keeps a signed-in user on the right side of onboarding, based on the
+ * `onboarding_completed` user metadata: finished users leave `/onboarding/*` for `/home`,
+ * the others are sent to `/onboarding/sensor`. Signed-out visitors are left alone.
+ */
 export function OnboardingGuard() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -19,12 +24,12 @@ export function OnboardingGuard() {
       location.pathname.startsWith(ONBOARDING_ROUTES_PREFIX);
 
     if (onboardingCompleted && isOnboardingRoute) {
-      navigate("/home", { replace: true });
+      void navigate("/home", { replace: true });
       return;
     }
 
     if (!onboardingCompleted && !isOnboardingRoute) {
-      navigate("/onboarding/sensor", { replace: true });
+      void navigate("/onboarding/sensor", { replace: true });
     }
   }, [user, loading, location.pathname, navigate]);
 

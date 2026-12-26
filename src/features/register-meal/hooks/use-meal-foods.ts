@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Food, AddedFood } from "../@types";
-import { searchFoods, saveMeal } from "@shared/services/register-meal/register-meal.service";
+import type { Food, FoodPortion, AddedFood } from "../@types";
+import { searchFoods, saveMeal } from "@features/register-meal/services/register-meal.service";
 import { calculateTotals } from "../utils";
 
+/** Nutrients are stored per 100 g, so this measure is valid for any food. */
+const DEFAULT_PORTION: FoodPortion = { id: "default", label: "100 g", grams: 100, kind: "GRAM" };
+
+/**
+ * State of the meal being built. A food is added with one unit of its first portion, or by
+ * weight when it has none. Saving the meal
+ * navigates to the records.
+ */
 export function useMealFoods() {
   const navigate = useNavigate();
 
@@ -11,14 +19,16 @@ export function useMealFoods() {
   const [searchQuery, setSearchQuery] = useState("");
   const [addedFoods, setAddedFoods] = useState<AddedFood[]>([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    searchFoods("").then(setDbFoods);
+    void searchFoods("").then(setDbFoods);
   }, []);
 
   const addFood = (food: Food) => {
+    const portions = food.portions.length ? food.portions : [DEFAULT_PORTION];
     const portionIndex = 0;
-    const portion = food.portions[portionIndex];
+    const portion = portions[portionIndex];
 
     const grams = portion.grams;
 
@@ -26,6 +36,7 @@ export function useMealFoods() {
       ...prev,
       {
         ...food,
+        portions,
         grams,
         stepGrams: portion.grams,
         selectedPortionIndex: portionIndex,
@@ -34,6 +45,7 @@ export function useMealFoods() {
     ]);
   };
 
+  /** `delta` counts steps of the selected portion. The amount never drops to zero or below. */
   const updateGrams = (id: string, delta: number) => {
     setAddedFoods(prev =>
       prev.map(food => {
@@ -51,6 +63,10 @@ export function useMealFoods() {
     );
   };
 
+  /**
+   * Selects the next portion. A unit portion resets the amount to one of it; a gram portion
+   * keeps the current weight.
+   */
   const cyclePortion = (id: string) => {
     setAddedFoods(prev =>
       prev.map(food => {
@@ -79,9 +95,17 @@ export function useMealFoods() {
   };
 
   const registerMeal = async () => {
+    setError(null);
     setSaving(true);
-    await saveMeal({ items: addedFoods });
-    navigate("/records");
+
+    try {
+      await saveMeal({ items: addedFoods });
+      void navigate("/records");
+    } catch {
+      setError("Não foi possível registrar a refeição");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const totalCalories = useMemo(
@@ -99,6 +123,7 @@ export function useMealFoods() {
     cyclePortion,
     registerMeal,
     saving,
+    error,
     totalCalories
   };
 }

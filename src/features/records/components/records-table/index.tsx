@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { format } from "date-fns";
 import { 
   DropIcon, 
@@ -13,6 +13,7 @@ import {
 import type { GlucoseEntry, InsulinEntry, MealEntry, MealFoodItem } from "@features/records/@types";
 import type { RecordsTableProps, UnifiedRow } from "./@types";
 import { useRecordsTable } from "./hooks/use-records-table"; 
+import { INSULIN_REASON_LABELS, INSULIN_TYPE_LABELS } from "../../@constants";
 
 import "./records-table.css";
 
@@ -62,20 +63,8 @@ export const RecordsTable = (props: RecordsTableProps) => {
     if (row.type === "insulin") {
       const d = row.data as InsulinEntry;
       
-      const typeMap: Record<string, string> = {
-        basal: "Basal",
-        rapid: "Rápida",
-        mixed: "Mista"
-      };
-
-      const reasonMap: Record<string, string> = {
-        meal: "(Refeição)",
-        correction: "(Correção)",
-        other: "(Outro)"
-      };
-
-      const typeLabel = typeMap[d.type] || d.type; 
-      const reasonLabel = reasonMap[d.reason] || "";
+      const typeLabel = INSULIN_TYPE_LABELS[d.type] || d.type; 
+      const reasonLabel = INSULIN_REASON_LABELS[d.reason] ? `(${INSULIN_REASON_LABELS[d.reason]})` : "";
 
       return <span className="detail-text fw-bold">{typeLabel} {reasonLabel}</span>;
     }
@@ -98,19 +87,20 @@ export const RecordsTable = (props: RecordsTableProps) => {
 
   return (
     <div className="records-table-container">
-      <div 
-        className="records-table-header"
-        onClick={() => setIsOpen((prev) => !prev)}
-        role="button"
-        aria-expanded={isOpen}
-      >
-        <h3 className="chart-title">Timeline de Registros</h3>
-
-        <CaretDownIcon
-          size={20}
-          className={`chevron ${isOpen ? "open" : ""}`}
-        />
-      </div>
+      <h3 className="chart-title records-table-title">
+        <button
+          type="button"
+          className="records-table-header"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+        >
+          Timeline de Registros
+          <CaretDownIcon
+            size={20}
+            className={`chevron ${isOpen ? "open" : ""}`}
+          />
+        </button>
+      </h3>
 
       {isOpen && (
         <div className="table-wrapper">
@@ -130,9 +120,8 @@ export const RecordsTable = (props: RecordsTableProps) => {
                 const mealData = row.type === 'meal' ? (row.data as MealEntry) : null;
 
                 return (
-                  <>
+                  <Fragment key={row.id}>
                     <tr 
-                        key={row.id} 
                         className={`row-${row.type} ${isClickable ? 'clickable-row' : ''} ${isExpanded ? 'expanded' : ''}`}
                         onClick={() => toggleRow(row.id, row.type)}
                     >
@@ -205,7 +194,7 @@ export const RecordsTable = (props: RecordsTableProps) => {
                             </td>
                         </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>

@@ -1,16 +1,33 @@
 import type { HelpSection } from "@shared/components/help-modal/@types";
+import type { InsulinReason, InsulinType } from "../@types";
 
+export const INSULIN_TYPE_LABELS: Record<InsulinType, string> = {
+  basal: "Basal",
+  rapid: "Rápida",
+  mixed: "Mista",
+};
+
+export const INSULIN_REASON_LABELS: Record<InsulinReason, string> = {
+  meal: "Refeição",
+  correction: "Correção",
+  other: "Outro",
+};
+
+/**
+ * Help text of the records screen. It describes the calculations to the user, so keep it
+ * in step with them.
+ */
 export const RECORDS_GUIDE_DATA: HelpSection[] = [
   {
     title: "O que é este prontuário?",
     items: [
       {
         label: "Prontuário Digital",
-        desc: "Aqui você visualiza seu histórico completo de glicose, insulina e refeições, com gráficos, tabelas e métricas clínicas."
+        desc: "Aqui você vê a glicose que digitou, a insulina e as refeições registradas, com gráficos, tabela e métricas. As leituras do sensor não são gravadas e não aparecem aqui."
       },
       {
         label: "Objetivo",
-        desc: "Auxiliar no acompanhamento diário, identificando padrões e permitindo ajustes seguros com base nos dados."
+        desc: "Reunir o que você registrou para acompanhar o dia a dia e conversar com sua equipe de saúde. Não substitui orientação profissional."
       },
     ],
   },
@@ -32,11 +49,11 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
     items: [
         {
         label: "Botão de Exportar CSV",
-        desc: "O botão 'Exportar' permite baixar todos os seus registros de glicose, insulina e refeições em um arquivo de planilha. Isso facilita compartilhar informações com seu médico ou manter um backup do histórico."
+        desc: "O botão 'Exportar' gera um arquivo de planilha com os registros de glicose, insulina e refeições do período na tela. Isso facilita levar as informações à sua equipe de saúde ou guardar uma cópia."
         },
         {
         label: "Como usar",
-        desc: "Basta clicar no botão ao lado do '?' na tela do prontuário digital. O arquivo será gerado imediatamente, contendo os dados do período selecionado (dia específico ou visão geral de 7/30 dias)."
+        desc: "Toque em Exportar. No navegador o arquivo é baixado; no aplicativo, abre a tela de compartilhamento. O arquivo contém dados de saúde: envie só para quem você confia."
         }
     ]
   },
@@ -48,16 +65,12 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
         desc: "Mostra a média de todas as suas medições de glicose no período selecionado. Ajuda a entender seu controle geral."
       },
       {
-        label: "GMI (A1c estimado)",
-        desc: "O GMI é uma estimativa de como estaria seu A1c, que é o exame de sangue usado para avaliar o controle da glicose nos últimos 2 a 3 meses. Valores mais baixos indicam melhor controle da glicose ao longo do tempo."
-      },
-      {
         label: "Variabilidade (CV)",
-        desc: "Mostra o quanto sua glicose varia ao longo do período. Um CV abaixo de 36% é considerado normal (controle estável), enquanto acima de 36% indica grandes oscilações de glicose e maior risco de picos e quedas."
+        desc: "Mostra o quanto sua glicose varia ao longo do período. Um CV de até 36% é considerado estável; acima disso indica grandes oscilações de glicose e maior risco de picos e quedas. Precisa de pelo menos 2 leituras."
       },
       {
         label: "Insulina Total",
-        desc: "Quantidade média de insulina aplicada por dia, incluindo basal e rápida. Permite acompanhar seu consumo diário e comparar com padrões ideais."
+        desc: "Média de unidades por dia, somando basal, rápida e mista, contando só os dias com pelo menos uma dose registrada. O dia de hoje entra com o que foi registrado até agora."
       },
     ],
   },
@@ -73,8 +86,8 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
         desc: "Mapa de calor que indica horários com glicose baixa, dentro da meta ou alta, ajudando a identificar momentos críticos e ajustar hábitos."
       },
       {
-        label: "Tempo no Alvo (TIR)",
-        desc: "Indica a porcentagem de tempo que sua glicose esteve dentro da faixa ideal. Quanto maior a porcentagem, melhor o controle glicêmico."
+        label: "Leituras no alvo",
+        desc: "Porcentagem das leituras registradas que ficaram entre 70 e 180 mg/dL, abaixo ou acima dessa faixa. Conta leituras, não tempo."
       },
     ],
   },
@@ -83,7 +96,7 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
     items: [
       {
         label: "Gráfico de Impacto Alimentar",
-        desc: "Mostra como cada refeição impactou sua glicose e a insulina aplicada. Permite avaliar o efeito dos carboidratos, horários das refeições e ajustes de doses."
+        desc: "Mostra, no horário de cada registro, a glicose medida, os carboidratos das refeições e a insulina aplicada."
       },
     ],
   },

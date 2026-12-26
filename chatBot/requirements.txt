@@ -1,0 +1,12 @@
+# Runtime dependencies of the chat service and the RAG tooling.
+fastapi>=0.168
+pydantic>=2.14
+uvicorn>=0.58
+python-dotenv>=1.2
+groq
+httpx
+# RAG and PDF ingestion
+faiss-cpu>=1.16
+numpy
+pypdf>=7.4
+sentence-transformers

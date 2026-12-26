@@ -1,37 +1,21 @@
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SavePantryDTO } from "./@types";
 
+/**
+ * Replaces the whole pantry: items left out are removed.
+ *
+ * @throws when unauthenticated or when the RPC fails.
+ */
 export async function savePantry(data: SavePantryDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  await requireUser();
 
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const { error } = await supabase.rpc("save_pantry", { items: data.items });
 
-  const { error: deleteError } = await supabase
-    .from("user_pantry")
-    .delete()
-    .eq("user_id", user.id);
-
-  if (deleteError) throw deleteError;
-
-  if (data.items.length === 0) return;
-
-  const rows = data.items.map((item) => ({
-    user_id: user.id,
-    item,
-  }));
-
-  const { error: insertError } = await supabase
-    .from("user_pantry")
-    .insert(rows);
-
-  if (insertError) throw insertError;
+  if (error) throw error;
 }
 
+/** Ids of the items in the user's pantry. */
 export async function getMyPantry() {
   const { data, error } = await supabase
     .from("user_pantry")

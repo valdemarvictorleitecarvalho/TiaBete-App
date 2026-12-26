@@ -14,7 +14,7 @@ export const useOnboardingLogin = () => {
   const [error, setError] = useState<string | null>(null);
 
   const handleManualEntry = () => {
-    navigate("/onboarding/profile");
+    void navigate("/onboarding/profile");
   };
 
   const handleConnect = async () => {
@@ -30,7 +30,7 @@ export const useOnboardingLogin = () => {
       return false;
     }
 
-    navigate("/home");
+    void navigate("/home");
     return true;
   };
 

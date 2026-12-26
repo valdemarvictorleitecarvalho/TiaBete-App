@@ -4,6 +4,10 @@ import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { InputAreaType, type InputAreaProps } from "./@types";
 import "./input-area.css";
 
+/**
+ * Input with a leading icon. `DATE` is a masked text field (dd/mm/yyyy) whose placeholder
+ * defaults to the birth date one; `PASSWORD` adds a visibility toggle.
+ */
 export const InputArea = ({
   icon,
   type = InputAreaType.TEXT,
@@ -26,7 +30,7 @@ export const InputArea = ({
           value={value}
           unmask={false}
           onAccept={(v) => onChange(v)}
-          placeholder="Data de Nascimento"
+          placeholder={placeholder ?? "Data de Nascimento"}
           className="onboarding-input"
         />
       ) : (

@@ -7,6 +7,10 @@ function isHTMLInputElement(el: unknown): el is HTMLInputElement {
 
 type UseRecordControlsProps = Pick<RecordControlsProps, "period" | "setDate">;
 
+/**
+ * Date picker behaviour. The chosen date is built as local midnight, because parsing
+ * "yyyy-MM-dd" directly would read it as UTC.
+ */
 export function useRecordControls({ period, setDate }: UseRecordControlsProps) {
   const dateInputRef = useRef<HTMLInputElement | null>(null);
 

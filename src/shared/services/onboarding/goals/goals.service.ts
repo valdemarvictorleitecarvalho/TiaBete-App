@@ -1,15 +1,15 @@
+import { forgetHomeReading } from "@shared/services/home-reading-cache";
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveGoalsDTO } from "./@types";
 
+/**
+ * Replaces the user's target range and drops the cached home reading, whose status depends on it.
+ *
+ * @throws when unauthenticated or when the write fails.
+ */
 export async function saveGoals(data: SaveGoalsDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const user = await requireUser();
 
   const { error } = await supabase.from("user_goals").upsert({
     user_id: user.id,
@@ -18,8 +18,10 @@ export async function saveGoals(data: SaveGoalsDTO) {
   });
 
   if (error) throw error;
+  forgetHomeReading();
 }
 
+/** The user's target range, or `null` if none was saved. */
 export async function getMyGoals() {
   const { data, error } = await supabase
     .from("user_goals")

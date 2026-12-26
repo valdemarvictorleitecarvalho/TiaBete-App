@@ -30,6 +30,13 @@
   animation-delay: calc(var(--i, 0) * 150ms); 
 }
 
+.achievements-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #C53030;
+  text-align: center;
+}
+
 .section-title {
   font-size: 0.85rem;
   font-weight: 600;
@@ -86,6 +93,13 @@
   opacity: 0;
   animation: slideUpFade 0.3s ease-out forwards;
   animation-delay: calc(200ms + (var(--i) * 100ms)); 
+}
+
+button.equipped-badge {
+  /* A button defaults to border-box, which would take the border out of the diameter. */
+  box-sizing: content-box;
+  padding: 0;
+  font: inherit;
 }
 
 .equipped-badge:active {
@@ -149,6 +163,23 @@
   opacity: 0;
   animation: slideUpFade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   animation-delay: calc(250ms + (var(--i) * 100ms));
+}
+
+/* Covers the card: a button cannot contain the heading and the progress bar. */
+.achievement-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The global press effect would shrink the area under the finger and lose taps near the edges. */
+.achievement-toggle:active {
+  transform: none;
 }
 
 .achievement-card:active {
@@ -293,4 +324,10 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.achievement-granted {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #6b7280;
 }

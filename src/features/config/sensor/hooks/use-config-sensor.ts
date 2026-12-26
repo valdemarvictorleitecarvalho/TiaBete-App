@@ -3,6 +3,7 @@ import { saveSensor, getMySensor } from "@shared/services/onboarding/sensor/sens
 import type { SensorFormValues } from "@shared/components/sensor-general-form/@types";
 import { useNavigate } from "react-router-dom";
 
+/** Edits the LibreLinkUp account. Only the e-mail is read back; the password must be typed again to save. */
 export const useConfigSensor = () => {
   const navigate = useNavigate();
 
@@ -22,7 +23,8 @@ export const useConfigSensor = () => {
         if (data) {
           setValue({
             emailLibreLinkUp: data.email,
-            passwordLibreLinkUp: data.password,
+            // The saved password never comes back to the browser.
+            passwordLibreLinkUp: "",
           });
         }
       } catch {
@@ -32,7 +34,7 @@ export const useConfigSensor = () => {
       }
     }
 
-    load();
+    void load();
   }, []);
 
   const save = async () => {
@@ -50,7 +52,7 @@ export const useConfigSensor = () => {
         password: value.passwordLibreLinkUp,
       });
 
-      navigate(-1);
+      void navigate(-1);
     } catch {
       setError("Não foi possível salvar o sensor");
     } finally {

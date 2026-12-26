@@ -1,57 +1,40 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@shared/services/supabase"; 
-import { getMySensor } from "@shared/services/onboarding/sensor/sensor.service";
-import { getMyGlucose } from "@shared/services/onboarding/glucose/glucose.service";
 import { getMyGoals } from "@shared/services/onboarding/goals/goals.service";
 import { getSmartRecipes } from "@shared/services/recipes/recipe.service"; 
 import { useAuth } from "@shared/hooks/use-auth";
-import type { HomeGlucose } from "./@types";
-import type { GlucoseStatus } from "../components/glucose-card/@types";
+import type { GlucoseStatus, HomeGlucose } from "../@types";
+import { resolveGlucoseStatus } from "../domain/resolve-glucose-status";
+import { fetchCurrentGlucose } from "../services/fetch-current-glucose";
+import { homeCache } from "../services/home-cache";
 import type { Recipe } from "@shared/@types";
 
-const CACHE_KEY_GLUCOSE = "@tiabete:last_glucose";
-const CACHE_KEY_STATUS = "@tiabete:last_status";
-const CACHE_KEY_RECIPES = "@tiabete:smart_recipes"; 
-const CACHE_KEY_LAST_FETCH = "@tiabete:last_sensor_fetch_time"; 
-
-const SENSOR_COOLDOWN = 1000 * 60 * 5; 
-
+/**
+ * Data of the Home screen. Shows the cache first; while the cached reading is fresh nothing
+ * is fetched, recipes included. `refresh` skips that cooldown.
+ */
 export function useHomeData() {
   const { user } = useAuth();
+  // Runs before the states below read the cache.
+  useState(() => user && homeCache.claim(user.id));
 
-  const [glucose, setGlucose] = useState<HomeGlucose | null>(() => {
-    const cached = localStorage.getItem(CACHE_KEY_GLUCOSE);
-    try {
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [status, setStatus] = useState<GlucoseStatus>(() => {
-    const cached = localStorage.getItem(CACHE_KEY_STATUS);
-    return cached ? (cached as GlucoseStatus) : "normal";
-  });
-
-  const [recipes, setRecipes] = useState<Recipe[]>(() => {
-    const cached = localStorage.getItem(CACHE_KEY_RECIPES);
-    try {
-      return cached ? JSON.parse(cached) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [glucose, setGlucose] = useState<HomeGlucose | null>(homeCache.readGlucose);
+  const [status, setStatus] = useState<GlucoseStatus>(homeCache.readStatus);
+  const [recipes, setRecipes] = useState<Recipe[]>(homeCache.readRecipes);
 
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async (force = false) => {
     if (!user) return;
+    // The states may have been filled before the user was known.
+    if (homeCache.claim(user.id)) {
+      setGlucose(null);
+      setStatus("normal");
+      setRecipes([]);
+    }
 
     const now = Date.now();
-    const lastFetch = Number(localStorage.getItem(CACHE_KEY_LAST_FETCH) || 0);
-    const hasCachedData = !!localStorage.getItem(CACHE_KEY_GLUCOSE);
 
-    if (!force && hasCachedData && (now - lastFetch < SENSOR_COOLDOWN)) {
+    if (!force && homeCache.hasFreshGlucose(now)) {
       setLoading(false);
       return;
     }
@@ -60,66 +43,19 @@ export function useHomeData() {
       setLoading(true);
 
       const fetchGlucoseData = async () => {
-        const goalsData = await getMyGoals();
-        const minGoal = goalsData?.min_glucose ?? 70;
-        const maxGoal = goalsData?.max_glucose ?? 180;
+        const goals = await getMyGoals();
+        const reading = await fetchCurrentGlucose();
 
-        let currentGlucoseValue: number | null = null;
-        let currentSource: "sensor" | "manual" = "manual";
-
-        try {
-            const sensor = await getMySensor();
-            
-            if (sensor?.email && sensor?.password) {
-                const { data, error } = await supabase.functions.invoke('libre-reader', {
-                    body: { 
-                        email: sensor.email, 
-                        password: sensor.password,
-                        region: sensor.region || "ae" 
-                    },
-                    method: 'POST',
-                });
-
-                if (error) {
-                    console.error("Erro na Edge Function:", error);
-                } else if (data && typeof data.value === 'number') {
-                    console.log("Valor encontrado no Sensor:", data.value);
-                    currentGlucoseValue = data.value;
-                    currentSource = "sensor";
-                }
-            }
-        } catch (err) {
-            console.error("Erro ao processar sensor:", err);
+        if (!reading) {
+          console.log("Nenhum dado de glicose encontrado (nem sensor, nem manual).");
+          return;
         }
 
-        if (currentGlucoseValue === null) {
-          const manual = await getMyGlucose();
+        const newStatus = resolveGlucoseStatus(reading.value, goals);
 
-          if (manual && manual.length > 0) {
-            currentGlucoseValue = manual[0].value;
-            currentSource = "manual";
-          }
-        }
-
-        if (currentGlucoseValue === null) {
-           console.log("Nenhum dado de glicose encontrado (nem sensor, nem manual).");
-        } else {
-          const newGlucose: HomeGlucose = {
-            value: currentGlucoseValue,
-            source: currentSource,
-          };
-
-          let newStatus: GlucoseStatus = "normal";
-          if (currentGlucoseValue < minGoal) newStatus = "low";
-          else if (currentGlucoseValue > maxGoal) newStatus = "high";
-
-          setGlucose(newGlucose);
-          setStatus(newStatus);
-
-          localStorage.setItem(CACHE_KEY_GLUCOSE, JSON.stringify(newGlucose));
-          localStorage.setItem(CACHE_KEY_STATUS, newStatus);
-          localStorage.setItem(CACHE_KEY_LAST_FETCH, now.toString());
-        }
+        setGlucose(reading);
+        setStatus(newStatus);
+        homeCache.saveGlucose(reading, newStatus, now);
       };
 
       const fetchRecipesData = async () => {
@@ -127,7 +63,7 @@ export function useHomeData() {
             const smartRecipes = await getSmartRecipes();
             if (smartRecipes) {
               setRecipes(smartRecipes);
-              localStorage.setItem(CACHE_KEY_RECIPES, JSON.stringify(smartRecipes));
+              homeCache.saveRecipes(smartRecipes);
             }
         } catch (e) {
             console.error("Erro ao buscar receitas", e);
@@ -144,7 +80,7 @@ export function useHomeData() {
   }, [user]);
 
   useEffect(() => {
-    fetchData(false);
+    void fetchData(false);
   }, [fetchData]); 
 
   const fullName = user?.user_metadata?.name ?? "";

@@ -23,7 +23,7 @@ export function useOnboardingPantry() {
     try {
       setLoading(true);
       await savePantry({ items });
-      navigate("/onboarding/insulin-ratio");
+      void navigate("/onboarding/insulin-ratio");
     } catch {
       setError("Não foi possível salvar sua despensa");
     } finally {

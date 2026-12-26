@@ -2,6 +2,13 @@ import type { Recipe } from "@shared/@types";
 import { supabase } from "@shared/services/supabase";
 import type { RecipeIngredientRow, SmartRecipeRow } from "./@types";
 
+const toNullableNumber = (value: number | string | null) =>
+  value === null ? null : Number(value);
+
+/**
+ * Recipes sharing at least one ingredient with the user's pantry, best match first.
+ * Never throws: a failure is logged and returns an empty list.
+ */
 export async function getSmartRecipes(): Promise<Recipe[]> {
   const { data, error } = await supabase.rpc("get_smart_recipes");
 
@@ -19,12 +26,16 @@ export async function getSmartRecipes(): Promise<Recipe[]> {
     calories: Number(r.calories),
     carbs: Number(r.carbs),
     protein: Number(r.protein),
-    fat: Number(r.fat),
-    fiber: Number(r.fiber),
+    fat: toNullableNumber(r.fat),
+    fiber: toNullableNumber(r.fiber),
     matchPercentage: Math.round(r.match_percentage),
   }));
 }
 
+/**
+ * Recipe with its ingredients and preparation, or `null` if it is missing or the query fails.
+ * `matchPercentage` is not computed here and is always 0.
+ */
 export async function getRecipeDetails(
   id: string
 ): Promise<Recipe | null> {
@@ -41,6 +52,7 @@ export async function getRecipeDetails(
       `
     )
     .eq("id", id)
+    .order("position", { referencedTable: "recipe_ingredients" })
     .single();
 
   if (error || !recipe) return null;
@@ -49,7 +61,7 @@ export async function getRecipeDetails(
 
   (recipe.recipe_ingredients as RecipeIngredientRow[]).forEach(
     (item) => {
-      const section = item.section ?? "Principal";
+      const { section } = item;
 
       if (!ingredientsGrouped[section]) {
         ingredientsGrouped[section] = [];
@@ -69,8 +81,8 @@ export async function getRecipeDetails(
     calories: Number(recipe.calories),
     carbs: Number(recipe.carbs),
     protein: Number(recipe.protein),
-    fat: Number(recipe.fat),
-    fiber: Number(recipe.fiber),
+    fat: toNullableNumber(recipe.fat),
+    fiber: toNullableNumber(recipe.fiber),
     matchPercentage: 0,
     preparation: recipe.preparation,
     ingredients: ingredientsGrouped,

@@ -25,6 +25,7 @@ export const RegisterMealPage = () => {
     cyclePortion,
     registerMeal,
     saving,
+    error,
     totalCalories,
   } = useMealFoods();
 
@@ -75,6 +76,8 @@ export const RegisterMealPage = () => {
           />
         </div>
       )}
+
+      {error && <ErrorToast message={error} />}
 
       <HelpModal
         isOpen={showHelp}

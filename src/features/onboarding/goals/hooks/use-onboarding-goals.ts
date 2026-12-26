@@ -22,7 +22,7 @@ export function useOnboardingGoals() {
 
     try {
       await save(formData);
-      navigate("/onboarding/pantry");
+      void navigate("/onboarding/pantry");
     } catch {
       setError("Não foi possível salvar as metas");
     }

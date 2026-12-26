@@ -13,7 +13,7 @@ export const ConfirmButton = ({ urlToNavigate, labelButton, onClick, disabled }:
         }
 
         if (urlToNavigate) {
-        navigate(urlToNavigate);
+        void navigate(urlToNavigate);
         }
     };
 

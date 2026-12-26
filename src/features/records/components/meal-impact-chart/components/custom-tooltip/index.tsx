@@ -9,6 +9,8 @@ import {
 import type { CustomTooltipProps, MacroItemProps } from "./@types";
 import { normalizeDate } from "./utils";
 
+const REASON_LABELS = { meal: "Refeição", correction: "Correção", other: "Outro motivo" };
+
 export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
 
@@ -29,9 +31,11 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
     fiber = 0,
     calories = 0,
     insulin = 0,
+    mealInsulin = 0,
   } = data;
 
-  const ratio = insulin > 0 ? (carbs / insulin).toFixed(1) : "-";
+  // A correction dose treats high glucose, not the food, so it stays out of the ratio.
+  const ratio = mealInsulin > 0 ? (carbs / mealInsulin).toFixed(1) : null;
   const dateLabel = normalizeDate(label);
 
   if (!dateLabel) return null;
@@ -61,7 +65,7 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
             <div className="row-label">
               <span className="dot" style={{ background: "#8B5CF6" }} />
               <span>
-                Insulina ({data.insulinType === "correction" ? "Correção" : "Bolus"})
+                Insulina ({REASON_LABELS[data.insulinType ?? "other"]})
               </span>
             </div>
             <strong>{insulin} UI</strong>
@@ -85,7 +89,7 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
         </div>
       )}
 
-      {hasInsulin && carbs > 0 && (
+      {ratio && carbs > 0 && (
         <div className="tooltip-footer">
           <span>Razão I:C Efetiva</span>
           <strong>1 : {ratio}</strong>

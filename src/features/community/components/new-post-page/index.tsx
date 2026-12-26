@@ -3,7 +3,7 @@ import { LightbulbIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import type { NewPostPageProps } from "./@types";
 import { Header } from "@shared/components/header";
 import { ReturnArrow } from "@shared/components/return-arrow";
-import { postPrompts } from "./@constants"; // Importe a nova lista
+import { postPrompts } from "./@constants";
 
 import "./new-post-page.css";
 

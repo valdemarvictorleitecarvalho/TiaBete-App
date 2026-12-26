@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@shared/hooks/use-auth";
 import type { ProfileFormData } from "./@types";
 
+/** First onboarding step: creates the account. All fields but the avatar are required. */
 export function useOnBoardingProfile() {
   const navigate = useNavigate();
 
@@ -40,7 +41,7 @@ export function useOnBoardingProfile() {
       return;
     }
 
-    navigate("/onboarding/sensor");
+    void navigate("/onboarding/sensor");
   }
 
   return {

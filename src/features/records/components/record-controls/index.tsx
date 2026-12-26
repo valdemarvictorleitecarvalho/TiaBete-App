@@ -41,7 +41,7 @@ export const RecordControls = ({ period, setPeriod, date, setDate }: RecordContr
 
       <div className="controls-body">
         {isSingleDay ? (
-          <div className="date-picker-wrapper" onClick={openDatePicker}>
+          <div className="date-picker-wrapper">
             <div className="date-display">
               <CalendarIcon size={20} weight="duotone" />
               <span>
@@ -55,6 +55,10 @@ export const RecordControls = ({ period, setPeriod, date, setDate }: RecordContr
             <input
               ref={dateInputRef}
               type="date"
+              aria-label="Escolher data"
+              // A pointer must not focus the field, or the keyboard outline would stay after picking.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={openDatePicker}
               className="native-date-input"
               onChange={handleDateChange}
               value={format(date, "yyyy-MM-dd")}

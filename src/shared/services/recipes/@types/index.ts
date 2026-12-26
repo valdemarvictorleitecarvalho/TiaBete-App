@@ -1,3 +1,4 @@
+/** Row returned by the `get_smart_recipes` RPC. */
 export type SmartRecipeRow = {
   id: string;
   title: string;
@@ -5,13 +6,14 @@ export type SmartRecipeRow = {
   calories: number | string;
   carbs: number | string;
   protein: number | string;
-  fat: number | string;
-  fiber: number | string;
+  fat: number | string | null;
+  fiber: number | string | null;
   match_percentage: number;
 };
 
 export type RecipeIngredientRow = {
   name: string;
   quantity: string;
-  section: string | null;
+  /** Never null in the database, where it defaults to "main". */
+  section: string;
 };

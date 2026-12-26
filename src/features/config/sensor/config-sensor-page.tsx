@@ -22,7 +22,7 @@ export const ConfigSensorPage = () => {
   } = useConfigSensor();
 
   const handleManualEntry = () => {
-    navigate("/config/glucose");
+    void navigate("/config/glucose");
   };
 
   return ( 

@@ -24,6 +24,10 @@ import { RecordsPage } from "@features/records/records-page";
 import { ConfigSupportNetworkPage } from "@features/config/support-network/support-network-page";
 import { AchievementsPage } from "@features/community/components/achievements/achievements-page";
 
+/**
+ * `protected` routes require a signed-in user (see `PrivateRoute`).
+ * The first onboarding steps are public because the account does not exist yet.
+ */
 export const routes = [
     {
         path: "/",
