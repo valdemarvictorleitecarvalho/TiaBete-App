@@ -46,3 +46,7 @@ def test_build_context_marks_excerpts_as_reference_material(prompt):
 
 def test_build_context_without_excerpts(prompt):
     assert prompt.build_context([]) is None
+
+
+def test_system_prompt_does_not_offer_exercise_for_high_glucose(prompt):
+    assert "Não sugira exercício físico para baixar a glicose" in prompt.SYSTEM_PROMPT

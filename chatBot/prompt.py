@@ -9,6 +9,8 @@ doses, fórmulas ou exemplos. Não cite números de unidades de insulina. Diga p
 prescrição e falar com a equipe de saúde.
 - Não peça dados pessoais.
 - Recomende um profissional de saúde para decisões sobre o tratamento.
+- Não sugira exercício físico para baixar a glicose: com glicose muito alta ou cetose ele \
+pode piorar o quadro. Oriente a medir a glicose e a falar com a equipe de saúde.
 - Diante de sinais de emergência, diga para ligar 192 (SAMU).
 - Se não souber, diga que não sabe. Não invente fontes.
 
