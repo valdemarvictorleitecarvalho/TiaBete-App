@@ -181,6 +181,33 @@ describe('home data', () => {
   })
 })
 
+describe('GlucoseCard over time', () => {
+  const warning = () => screen.queryByText(/Leitura antiga/)
+  const openAt = (now: Date) => {
+    vi.useFakeTimers({ now })
+    render(<GlucoseCard value={100} status="normal" source="sensor" measuredAt={now.toISOString()} />)
+    expect(warning()).not.toBeInTheDocument()
+  }
+
+  it('warns once the reading gets old while the card stays open', () => {
+    openAt(new Date(2026, 2, 10, 12, 0))
+
+    act(() => vi.advanceTimersByTime(16 * 60_000))
+
+    expect(warning()).toBeInTheDocument()
+  })
+
+  it('warns as soon as the app is visible again', () => {
+    openAt(new Date(2026, 2, 10, 12, 0))
+
+    // In background the timers are suspended: only the clock moves.
+    vi.setSystemTime(new Date(2026, 2, 10, 13, 0))
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+
+    expect(warning()).toBeInTheDocument()
+  })
+})
+
 describe('HomePage', () => {
   const stubImage = (outcome: 'onload' | 'onerror') =>
     vi.stubGlobal(
