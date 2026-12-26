@@ -32,8 +32,10 @@ export function useOnboardingInsulinRatio() {
         customByTime,
         ratios,
       });
+      return true;
     } catch {
       setError("Não foi possível salvar a razão de insulina");
+      return false;
     } finally {
       setLoading(false);
     }

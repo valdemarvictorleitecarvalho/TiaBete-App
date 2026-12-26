@@ -23,8 +23,7 @@ export const OnBoardingInsulinRatioPage = () => {
   const { finishOnboarding } = useFinishOnboarding();
 
   const handleFinish = async () => {
-    await submit();
-    await finishOnboarding();
+    if (await submit()) await finishOnboarding();
   };
 
   return (

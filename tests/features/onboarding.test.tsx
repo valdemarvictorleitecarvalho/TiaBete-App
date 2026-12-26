@@ -291,8 +291,7 @@ describe('insulin ratio step', () => {
     expect(saved()).toMatchObject({ custom_by_time: false, single_ratio: 15 })
   })
 
-  // BUG: `submit` swallows the error, so the onboarding completes and the ratio is lost.
-  it.fails('does not finish the onboarding when saving fails', async () => {
+  it('does not finish the onboarding when saving fails', async () => {
     onTable('user_insulin_ratio', failing)
     await open(<OnBoardingInsulinRatioPage />)
 
