@@ -34,7 +34,7 @@ export const useRecordsData = () => {
     };
   }, [period, specificDate]);
 
-  const stats = useMemo(() => calculateClinicalStats(rawData), [rawData]);
+  const stats = useMemo(() => calculateClinicalStats(records), [records]);
 
   const chartData = useMemo(
     () => buildChartData(rawData, insulinData, mealData, period),

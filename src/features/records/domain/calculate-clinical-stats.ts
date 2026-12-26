@@ -1,37 +1,52 @@
-import type { ClinicalStats, GlucoseEntry } from "../@types";
+import { format } from "date-fns";
+import type { ClinicalStats, GlucoseEntry, InsulinEntry, Records } from "../@types";
 
-export function calculateClinicalStats(readings: GlucoseEntry[]): ClinicalStats | null {
-  if (!readings.length) return null;
+const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
+/** Ranges of the international time in range consensus (doi 10.2337/dci19-0028). */
+function shareByRange(values: number[]): ClinicalStats["tir"] {
+  const share = (fn: (v: number) => boolean) =>
+    (values.filter(fn).length / values.length) * 100;
+
+  return {
+    veryLow: share((v) => v < 54),
+    low: share((v) => v >= 54 && v < 70),
+    target: share((v) => v >= 70 && v <= 180),
+    high: share((v) => v > 180 && v <= 250),
+    veryHigh: share((v) => v > 250),
+  };
+}
+
+function summarizeGlucose(readings: GlucoseEntry[]) {
   const values = readings.map((d) => d.value);
-  const total = values.length;
-  const sum = values.reduce((a, b) => a + b, 0);
-  const avg = sum / total;
+  if (!values.length) {
+    return { averageGlucose: null, stdDev: null, cv: null, tir: null };
+  }
 
-  const stdDev = Math.sqrt(
-    values.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / total
-  );
-
-  const cv = (stdDev / avg) * 100;
-
-  const count = (fn: (v: number) => boolean) =>
-    values.filter(fn).length;
+  const avg = mean(values);
+  // A single reading has no variability to report.
+  const stdDev = values.length < 2 ? null : Math.sqrt(mean(values.map((v) => (v - avg) ** 2)));
 
   return {
     averageGlucose: Math.round(avg),
-    gmi: Number((3.31 + 0.02392 * avg).toFixed(1)),
-    stdDev: Math.round(stdDev),
-    cv: Math.round(cv),
-    tir: {
-      veryLow: (count((v) => v < 54) / total) * 100,
-      low: (count((v) => v >= 54 && v < 70) / total) * 100,
-      target: (count((v) => v >= 70 && v <= 180) / total) * 100,
-      high: (count((v) => v > 180 && v <= 250) / total) * 100,
-      veryHigh: (count((v) => v > 250) / total) * 100,
-    },
-    // Fixed placeholders: they are not computed from any record yet.
-    totalInsulinAvg: 29,
-    basalBolusRatio: "45/55",
-    avgCarbs: 235,
+    stdDev: stdDev === null ? null : Math.round(stdDev),
+    cv: stdDev === null ? null : Math.round((stdDev / avg) * 100),
+    tir: shareByRange(values),
   };
+}
+
+/** Days without a recorded dose are left out: the app cannot tell "none" from "not recorded". */
+function averageDailyInsulin(doses: InsulinEntry[]): number | null {
+  if (!doses.length) return null;
+
+  const days = new Set(doses.map((d) => format(new Date(d.timestamp), "yyyy-MM-dd")));
+  const units = doses.reduce((sum, d) => sum + d.units, 0);
+
+  return Math.round((units / days.size) * 10) / 10;
+}
+
+export function calculateClinicalStats({ glucose, insulin, meals }: Records): ClinicalStats | null {
+  if (!glucose.length && !insulin.length && !meals.length) return null;
+
+  return { ...summarizeGlucose(glucose), totalInsulinAvg: averageDailyInsulin(insulin) };
 }

@@ -8,7 +8,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { format } from "date-fns";
+import { format, isToday } from "date-fns";
 import type { GlucoseHistoryChartProps } from "./@types";
 
 import "./glucose-history-chart.css";
@@ -19,10 +19,13 @@ export const GlucoseHistoryChart = ({ data, period }: GlucoseHistoryChartProps) 
   const isDaily = period === "1D";
   const dateFormat = isDaily ? "HH:mm" : "dd/MM";
 
+  // Named after the day of the readings on screen, which may not be today.
+  const dayLabel = isToday(data[0].timestamp) ? "Hoje" : format(data[0].timestamp, "dd/MM");
+
   return (
     <div className="chart-container">
       <h3 className="chart-title">
-        {isDaily ? "Visão Geral (Hoje)" : "Tendência do Período"}
+        {isDaily ? `Visão Geral (${dayLabel})` : "Tendência do Período"}
       </h3>
       
       <div className="chart-wrapper">

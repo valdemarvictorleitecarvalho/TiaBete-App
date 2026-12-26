@@ -1,8 +1,7 @@
-import { differenceInMinutes } from "date-fns";
+import { differenceInMinutes, startOfDay } from "date-fns";
 import type {
   ChartDataPoint,
   GlucoseEntry,
-  GlucoseSource,
   InsulinEntry,
   MealEntry,
   RecordPeriod,
@@ -16,21 +15,21 @@ const isNear = (event: { timestamp: string }, reading: GlucoseEntry) =>
     differenceInMinutes(new Date(event.timestamp), new Date(reading.timestamp))
   ) < EVENT_WINDOW_MINUTES;
 
+/** One point per local calendar day, placed at its midnight. */
 function buildDailyAverages(readings: GlucoseEntry[]): ChartDataPoint[] {
-  const dailyMap = new Map<string, number[]>();
+  const dailyMap = new Map<number, number[]>();
 
   readings.forEach((d) => {
-    const day = d.timestamp.split("T")[0];
+    const day = startOfDay(new Date(d.timestamp)).getTime();
     dailyMap.set(day, [...(dailyMap.get(day) ?? []), d.value]);
   });
 
   return Array.from(dailyMap.entries())
-    .map(([dateStr, values]) => ({
-      timestamp: new Date(dateStr).getTime(),
+    .map(([timestamp, values]) => ({
+      timestamp,
       glucose: Math.round(
         values.reduce((a, b) => a + b, 0) / values.length
       ),
-      glucoseSource: "sensor" as GlucoseSource,
     }))
     .sort((a, b) => a.timestamp - b.timestamp);
 }

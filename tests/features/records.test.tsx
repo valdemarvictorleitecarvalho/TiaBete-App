@@ -81,10 +81,10 @@ async function statsFor(values: number[]) {
 }
 
 describe('clinical statistics', () => {
-  it('computes mean, GMI, deviation and variability', async () => {
+  it('computes mean, deviation and variability', async () => {
     const stats = await statsFor([100, 140, 180, 220])
 
-    expect(stats).toMatchObject({ averageGlucose: 160, gmi: 7.1, stdDev: 45, cv: 28 })
+    expect(stats).toMatchObject({ averageGlucose: 160, stdDev: 45, cv: 28 })
   })
 
   it.each([
@@ -147,21 +147,22 @@ describe('records period', () => {
     act(() => result.current.setPeriod('30D'))
     await load()
 
-    const days = new Set(result.current.rawData.map((r) => r.timestamp.slice(0, 10)))
-    expect(result.current.chartData).toHaveLength(days.size)
-    const first = result.current.rawData.filter((r) => r.timestamp.startsWith([...days][0]))
+    const localDay = (r: GlucoseEntry) => new Date(r.timestamp).toDateString()
+    const days = new Set(result.current.rawData.map(localDay))
+    expect(days.size).toBe(30)
+    expect(result.current.chartData).toHaveLength(30)
+    const first = result.current.rawData.filter((r) => localDay(r) === [...days][0])
     expect(result.current.chartData[0].glucose).toBe(Math.round(first.reduce((sum, r) => sum + r.value, 0) / first.length))
   })
 
-  // BUG: readings are grouped by UTC date, so west of Greenwich the evening
-  // readings are averaged into the following day.
-  it.fails('groups the 30-day chart by local calendar day', async () => {
+  it('groups the 30-day chart by local calendar day', async () => {
     givenReadingsAt([new Date(2026, 2, 9, 20), new Date(2026, 2, 9, 22)])
     const { result } = renderAppHook(useRecordsData)
     act(() => result.current.setPeriod('30D'))
     await load()
 
     expect(result.current.chartData).toHaveLength(1)
+    expect(result.current.chartData[0].timestamp).toBe(new Date(2026, 2, 9).getTime())
   })
 })
 
@@ -177,7 +178,7 @@ describe('RecordsPage', () => {
 
     await load()
 
-    for (const title of ['Glicose Média', 'Visão Geral (Hoje)', 'Tempo no Alvo (TIR)', 'Interação Alimentar', 'Timeline de Registros']) {
+    for (const title of ['Glicose Média', 'Visão Geral (Hoje)', 'Leituras no alvo', 'Interação Alimentar', 'Timeline de Registros']) {
       expect(screen.getByText(title)).toBeInTheDocument()
     }
     expect(screen.getByRole('heading', { name: /Padrões de Horários/ })).toBeInTheDocument()
@@ -272,19 +273,28 @@ describe('CSV export', () => {
 
 describe('ClinicalMetrics', () => {
   const stats = {
-    averageGlucose: 150, gmi: 6.9, stdDev: 30, cv: 35, totalInsulinAvg: 40, basalBolusRatio: '', avgCarbs: 0,
+    averageGlucose: 150, stdDev: 30, cv: 35, totalInsulinAvg: 40,
     tir: { veryLow: 0, low: 0, target: 100, high: 0, veryHigh: 0 },
   }
 
-  it('shows the given statistics', () => {
-    render(<ClinicalMetrics stats={stats} />)
+  it('shows the given statistics, without an estimated A1c', () => {
+    const { container } = render(<ClinicalMetrics stats={stats} />)
 
-    for (const text of ['150', '6.9%', '40']) expect(screen.getByText(text)).toBeInTheDocument()
+    for (const text of ['150', '35%', '40']) expect(screen.getByText(text)).toBeInTheDocument()
+    expect(container).toHaveTextContent('média dos dias com registro')
+    expect(container).not.toHaveTextContent('GMI')
+  })
+
+  it('shows dashes for what cannot be calculated', () => {
+    render(<ClinicalMetrics stats={{ averageGlucose: null, stdDev: null, cv: null, totalInsulinAvg: null, tir: null }} />)
+
+    expect(screen.getAllByText('--')).toHaveLength(3)
   })
 
   it.each([
     [35, 'rgb(16, 185, 129)'],
-    [36, 'rgb(245, 158, 11)'],
+    [36, 'rgb(16, 185, 129)'],
+    [37, 'rgb(245, 158, 11)'],
   ])('colours a variability of %i%% as %s', (cv, color) => {
     render(<ClinicalMetrics stats={{ ...stats, cv }} />)
 
@@ -321,6 +331,12 @@ describe('charts', () => {
 
     await waitFor(() => expect(container).toHaveTextContent('10/03 08:00'))
     expect(container).toHaveTextContent('100 mg/dL')
+  })
+
+  it('history chart names the chosen day when it is not today', () => {
+    render(<GlucoseHistoryChart data={[{ timestamp: Date.parse(at(8, 0, 2)), glucose: 100 }]} period="1D" />)
+
+    expect(screen.getByRole('heading')).toHaveTextContent('Visão Geral (02/03)')
   })
 
   it('time-in-range chart only has slices for ranges with readings', () => {

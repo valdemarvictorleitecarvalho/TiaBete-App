@@ -48,16 +48,12 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
         desc: "Mostra a média de todas as suas medições de glicose no período selecionado. Ajuda a entender seu controle geral."
       },
       {
-        label: "GMI (A1c estimado)",
-        desc: "O GMI é uma estimativa de como estaria seu A1c, que é o exame de sangue usado para avaliar o controle da glicose nos últimos 2 a 3 meses. Valores mais baixos indicam melhor controle da glicose ao longo do tempo."
-      },
-      {
         label: "Variabilidade (CV)",
-        desc: "Mostra o quanto sua glicose varia ao longo do período. Um CV abaixo de 36% é considerado normal (controle estável), enquanto acima de 36% indica grandes oscilações de glicose e maior risco de picos e quedas."
+        desc: "Mostra o quanto sua glicose varia ao longo do período. Um CV de até 36% é considerado estável; acima disso indica grandes oscilações de glicose e maior risco de picos e quedas. Precisa de pelo menos 2 leituras."
       },
       {
         label: "Insulina Total",
-        desc: "Quantidade média de insulina aplicada por dia, incluindo basal e rápida. Permite acompanhar seu consumo diário e comparar com padrões ideais."
+        desc: "Média de unidades por dia, somando basal, rápida e mista, contando só os dias com pelo menos uma dose registrada. O dia de hoje entra com o que foi registrado até agora."
       },
     ],
   },
@@ -73,8 +69,8 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
         desc: "Mapa de calor que indica horários com glicose baixa, dentro da meta ou alta, ajudando a identificar momentos críticos e ajustar hábitos."
       },
       {
-        label: "Tempo no Alvo (TIR)",
-        desc: "Indica a porcentagem de tempo que sua glicose esteve dentro da faixa ideal. Quanto maior a porcentagem, melhor o controle glicêmico."
+        label: "Leituras no alvo",
+        desc: "Porcentagem das leituras registradas que ficaram entre 70 e 180 mg/dL, abaixo ou acima dessa faixa. Conta leituras, não tempo."
       },
     ],
   },

@@ -84,9 +84,9 @@ export const RecordsPage = () => {
           </div>
         )}
         
-        {(stats || isDayView) && (
+        {(stats?.tir || isDayView) && (
           <div className="secondary-charts-grid animate-up" style={{ '--i': 5 } as React.CSSProperties}>
-            {stats && <TirChart tir={stats.tir} />}
+            {stats?.tir && <TirChart tir={stats.tir} />}
             
             {isDayView && (
               <MealImpactChart 

@@ -13,5 +13,6 @@ export function getPeriodRange(period: RecordPeriod, specificDate: Date, now: Da
     return { start: startOfDay(specificDate), end: endOfDay(specificDate) };
   }
 
-  return { start: subDays(endOfDay(now), DAYS_BY_PERIOD[period]), end: endOfDay(now) };
+  // Whole local days, counting today.
+  return { start: startOfDay(subDays(now, DAYS_BY_PERIOD[period] - 1)), end: endOfDay(now) };
 }

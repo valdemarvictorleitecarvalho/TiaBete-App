@@ -51,21 +51,20 @@ export interface ChartDataPoint {
   isLow?: boolean;
 }
 
+/** Null means there is not enough data to calculate the value. */
 export interface ClinicalStats {
-  averageGlucose: number;
-  gmi: number; 
-  stdDev: number; 
-  cv: number; 
+  averageGlucose: number | null;
+  stdDev: number | null;
+  cv: number | null;
   tir: {
     veryLow: number; 
     low: number;     
     target: number;  
     high: number;    
     veryHigh: number;
-  };
-  totalInsulinAvg: number;
-  basalBolusRatio: string; 
-  avgCarbs: number;
+  } | null;
+  /** Units per day, averaged over the days that have at least one dose. */
+  totalInsulinAvg: number | null;
 }
 
 export interface RecordRange {
