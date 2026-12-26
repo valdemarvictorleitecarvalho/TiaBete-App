@@ -155,8 +155,7 @@ describe('community feed', () => {
     await waitFor(() => expect(queriesFor('posts_feed')).toHaveLength(2))
   })
 
-  // BUG: signup stores `name`, but the optimistic comment reads `full_name`.
-  it.fails('signs the pending comment with the name of the user', async () => {
+  it('signs the pending comment with the name of the user', async () => {
     onTable('comments', () => new Promise(() => {}))
     renderApp(<CommunityPage />, { user: fakeUser() })
     await screen.findByRole('article')

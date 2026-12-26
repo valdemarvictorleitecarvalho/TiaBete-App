@@ -112,7 +112,7 @@ export function useCommunity() {
   const addComment = async (postId: string, text: string) => {
     if (!user) return;
 
-    const fullName = user.user_metadata?.full_name || "Você";
+    const fullName = user.user_metadata?.name || user.user_metadata?.full_name || "Você";
     const firstName = fullName.split(' ')[0];
 
     const tempComment: Comment = {
