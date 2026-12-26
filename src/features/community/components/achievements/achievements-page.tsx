@@ -13,7 +13,8 @@ export const AchievementsPage = () => {
     getTierLabel,
     equippedCount,
     loading,
-    hasError
+    hasError,
+    saveFailed
   } = useAchievements();
 
   const unlockedAchievements = achievements.filter(a => a.isUnlocked);
@@ -33,6 +34,12 @@ export const AchievementsPage = () => {
         {hasError && (
           <p className="achievements-error" role="alert">
             Não foi possível carregar suas conquistas. Verifique a conexão e abra a tela de novo.
+          </p>
+        )}
+
+        {saveFailed && (
+          <p className="achievements-error" role="alert">
+            Não foi possível salvar sua escolha. Verifique a conexão e tente de novo.
           </p>
         )}
 

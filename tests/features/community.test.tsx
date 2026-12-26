@@ -451,13 +451,41 @@ describe('achievements', () => {
     expect(document.querySelectorAll('.equipped-badge')).toHaveLength(3)
   })
 
-  it('keeps the choice on screen when it cannot be persisted', async () => {
-    supabase.auth.updateUser.mockRejectedValue(new Error('offline'))
-    await open()
+  it.each([
+    ['is refused', () => supabase.auth.updateUser.mockResolvedValueOnce({ data: { user: null }, error: { message: 'x' } })],
+    ['fails', () => supabase.auth.updateUser.mockRejectedValueOnce(new Error('offline'))],
+  ])('restores the previous choice and says so when saving it %s', async (_case, arrange) => {
+    arrange()
+    await open([ids[1]])
 
     await userEvent.click(cardOf(unlockable[0].title))
 
-    expect(cardOf(unlockable[0].title)).toHaveClass('active')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar sua escolha')
+    expect(cardOf(unlockable[0].title)).not.toHaveClass('active')
+    expect(cardOf(unlockable[1].title)).toHaveClass('active')
+    expect(screen.getByText('Exibidos no Perfil (1/3)')).toBeInTheDocument()
+
+    await userEvent.click(cardOf(unlockable[0].title))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(persisted()).toEqual([ids[0], ids[1]])
+  })
+
+  it('waits for a choice to be saved before taking another', async () => {
+    let finish = (_: unknown) => {}
+    supabase.auth.updateUser.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    await open()
+
+    await userEvent.click(cardOf(unlockable[0].title))
+    await userEvent.click(cardOf(unlockable[1].title))
+
+    expect(supabase.auth.updateUser).toHaveBeenCalledTimes(1)
+    expect(cardOf(unlockable[1].title)).not.toHaveClass('active')
+
+    await act(async () => finish({ data: {}, error: null }))
+    await userEvent.click(cardOf(unlockable[1].title))
+
+    expect(persisted()).toEqual(ids.slice(0, 2))
   })
 
   it.each([

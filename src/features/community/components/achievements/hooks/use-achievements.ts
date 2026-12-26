@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Achievement } from "../@types";
 import { getTierColor, getTierLabel } from "@features/community/domain/tier";
 import { getAchievements, MAX_EQUIPPED } from "@features/community/services/get-achievements";
@@ -12,6 +12,9 @@ export function useAchievements() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  // One save at a time: restoring a failed one must not undo a later choice.
+  const savingRef = useRef(false);
 
   // By id: choosing a badge changes the user object, and that must not load everything again.
   useEffect(() => {
@@ -47,16 +50,14 @@ export function useAchievements() {
 
   const persistEquippedBadges = async (newAchievements: Achievement[]) => {
     const equippedIds = newAchievements.filter(a => a.isEquipped).map(a => a.id);
-    try {
-      await supabase.auth.updateUser({ data: { equipped_badges: equippedIds } });
-    } catch (err) {
-      console.error(err);
-    }
+    // The client answers most failures instead of throwing them.
+    const { error } = await supabase.auth.updateUser({ data: { equipped_badges: equippedIds } });
+    if (error) throw error;
   };
 
   const toggleEquip = async (id: string) => {
     const targetAch = achievements.find(a => a.id === id);
-    if (!targetAch?.isUnlocked) return;
+    if (!targetAch?.isUnlocked || savingRef.current) return;
 
     const newAchievements = [...achievements];
     const targetIndex = newAchievements.findIndex(a => a.id === id);
@@ -67,8 +68,18 @@ export function useAchievements() {
       if (equippedCount >= MAX_EQUIPPED) return;
       newAchievements[targetIndex] = { ...targetAch, isEquipped: true };
     }
+    savingRef.current = true;
+    setSaveFailed(false);
     setAchievements(newAchievements);
-    await persistEquippedBadges(newAchievements);
+    try {
+      await persistEquippedBadges(newAchievements);
+    } catch (err) {
+      console.error(err);
+      setAchievements(achievements);
+      setSaveFailed(true);
+    } finally {
+      savingRef.current = false;
+    }
   };
 
   return {
@@ -76,6 +87,7 @@ export function useAchievements() {
     toggleEquip,
     loading,
     hasError,
+    saveFailed,
     getTierColor,
     getTierLabel,
     equippedCount
