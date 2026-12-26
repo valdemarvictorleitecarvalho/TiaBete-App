@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfigGlucosePage } from '@features/config/glucose/config-glucose-page'
 import { useConfigGlucose } from '@features/config/glucose/hooks/use-config-glucose'
 import { ConfigGoalsPage } from '@features/config/goals/config-goals-page'
+import { useConfigGoals } from '@features/config/goals/hooks/use-config-goals'
 import { ConfigInsulinRatioPage } from '@features/config/insulin-ratio/config-insulin-ratio-page'
 import { useConfigInsulinRatio } from '@features/config/insulin-ratio/hooks/use-config-insulin-ratio'
 import { ConfigPantryPage } from '@features/config/pantry/config-pantry-page'
@@ -133,6 +134,35 @@ describe('goals settings', () => {
 
     expect(await screen.findByText('Não foi possível salvar as metas')).toBeInTheDocument()
     expect(location()).toBe('/test')
+  })
+})
+
+describe('goals settings after a failed load', () => {
+  const failLoad = () => onTable('user_goals', { data: null, error: { code: 'X' } })
+
+  it('says so and does not let the empty form replace the stored goals', async () => {
+    failLoad()
+    open(<ConfigGoalsPage />)
+    expect(await screen.findByText('Não foi possível carregar as metas')).toBeInTheDocument()
+
+    type('Meta mínima em mg/dL', '80')
+    type('Meta máxima em mg/dL', '160')
+    await finish()
+
+    expect(screen.getByRole('button', { name: 'Finalizar' })).toBeDisabled()
+    expect(queriesFor('user_goals', 'upsert')).toHaveLength(0)
+    expect(location()).toBe('/test')
+  })
+
+  it('refuses to save from the hook', async () => {
+    failLoad()
+    const { result } = renderAppHook(useConfigGoals, { user: fakeUser() })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    act(() => result.current.setValue({ min: 80, max: 160 }))
+
+    await act(() => result.current.save())
+
+    expect(queriesFor('user_goals', 'upsert')).toHaveLength(0)
   })
 })
 

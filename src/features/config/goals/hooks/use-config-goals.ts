@@ -3,6 +3,10 @@ import { getMyGoals, saveGoals } from "@shared/services/onboarding/goals/goals.s
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Edits the target glucose range. If loading fails, saving is blocked so the empty form cannot
+ * replace what is stored.
+ */
 export const useConfigGoals = () => {
   const navigate = useNavigate();
 
@@ -14,25 +18,35 @@ export const useConfigGoals = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The form is empty then: saving it would replace what is stored.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const data = await getMyGoals();
+      try {
+        const data = await getMyGoals();
 
-      if (data) {
-        setValue({
-          min: data.min_glucose,
-          max: data.max_glucose,
-        });
+        if (data) {
+          setValue({
+            min: data.min_glucose,
+            max: data.max_glucose,
+          });
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Não foi possível carregar as metas");
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     }
 
     load();
   }, []);
 
   const save = async () => {
+    if (loadFailed) return;
+
     setError(null);
 
     if (value.min <= 0 || value.max <= 0 || value.min >= value.max) {
@@ -61,5 +75,6 @@ export const useConfigGoals = () => {
     loading,
     saving,
     error,
+    loadFailed,
   };
 }

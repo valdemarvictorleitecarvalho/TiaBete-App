@@ -14,7 +14,8 @@ export const ConfigGoalsPage = () => {
         save, 
         loading, 
         saving, 
-        error 
+        error,
+        loadFailed
     } = useConfigGoals();
 
     return (
@@ -32,7 +33,7 @@ export const ConfigGoalsPage = () => {
                 </div>
         
                 <div className="continue-button-goals-config">
-                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={loading || saving} />
+                    <ConfirmButton onClick={save} labelButton="Finalizar" disabled={loading || saving || loadFailed} />
                 </div>
 
                 {error && <ErrorToast message={error} />}
