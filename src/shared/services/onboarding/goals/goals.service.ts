@@ -1,15 +1,9 @@
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveGoalsDTO } from "./@types";
 
 export async function saveGoals(data: SaveGoalsDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const user = await requireUser();
 
   const { error } = await supabase.from("user_goals").upsert({
     user_id: user.id,

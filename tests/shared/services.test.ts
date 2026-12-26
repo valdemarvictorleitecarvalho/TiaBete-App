@@ -100,6 +100,22 @@ describe('goals, sensor and insulin ratio services', () => {
   })
 })
 
+describe('signed out', () => {
+  it.each([
+    ['glucose', () => saveGlucose({ value: 1 })],
+    ['goals', () => saveGoals({ min: 1, max: 2 })],
+    ['sensor', () => saveSensor({ email: 'a@b.c', password: 'pw' })],
+    ['insulin ratio', () => saveInsulinRatio({ customByTime: false, ratios: { value: '1' } })],
+    ['pantry', () => savePantry({ items: ['arroz'] })],
+  ])('refuses to save the %s', async (_name, save) => {
+    setSession(null)
+
+    await expect(save()).rejects.toThrow('Usuário não autenticado')
+    expect(queries).toHaveLength(0)
+    expect(supabase.functions.invoke).not.toHaveBeenCalled()
+  })
+})
+
 describe('database errors', () => {
   it.each([
     ['user_glucose', () => saveGlucose({ value: 1 })],

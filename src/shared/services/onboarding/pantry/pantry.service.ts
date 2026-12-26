@@ -1,15 +1,9 @@
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SavePantryDTO } from "./@types";
 
 export async function savePantry(data: SavePantryDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const user = await requireUser();
 
   const { error: deleteError } = await supabase
     .from("user_pantry")

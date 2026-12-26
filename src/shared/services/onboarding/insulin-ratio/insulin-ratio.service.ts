@@ -1,15 +1,9 @@
+import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveInsulinRatioDTO } from "./@types";
 
 export async function saveInsulinRatio(data: SaveInsulinRatioDTO) {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Usuário não autenticado");
-  }
+  const user = await requireUser();
 
   const { error } = await supabase
     .from("user_insulin_ratio")
