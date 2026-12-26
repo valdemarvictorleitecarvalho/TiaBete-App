@@ -470,6 +470,18 @@ describe('CSV export', () => {
     expect(Filesystem.writeFile).not.toHaveBeenCalled()
   })
 
+  it('writes decimals with a comma, so a pt-BR spreadsheet reads numbers', async () => {
+    const { rows, href } = await exportCsv({
+      rawData: [glucose(100.5)],
+      insulinData: [insulin({ units: 6.5 })],
+      mealData: [meal({ carbs: 40.3, description: 'Suco 1.5 L' })],
+    })
+
+    expect(rows.slice(1).map((row) => row[2])).toEqual(['100,5', '6,5', '40,3'])
+    expect(rows[3][3]).toBe('Suco 1.5 L')
+    expect(decodeURIComponent(href)).toContain(',"6,5",')
+  })
+
   it('writes only the header without data', async () => {
     const { rows } = await exportCsv({ rawData: [], insulinData: [], mealData: [] })
 

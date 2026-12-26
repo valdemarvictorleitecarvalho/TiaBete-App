@@ -9,7 +9,8 @@ import type { ExportRecordCSVProps } from "./@types";
 const BYTE_ORDER_MARK = "\uFEFF";
 
 const escapeCell = (value: string | number) => {
-  const text = String(value);
+  // pt-BR spreadsheets read "6.5" as text or as a date: numbers take a decimal comma.
+  const text = typeof value === "number" ? String(value).replace(".", ",") : value;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
