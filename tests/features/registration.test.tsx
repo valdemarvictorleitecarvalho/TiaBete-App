@@ -5,6 +5,7 @@ import { RegisterInsulinPage } from '@features/register-insulin/register-insulin
 import { useRegisterInsulin } from '@features/register-insulin/hooks/use-register-insulin'
 import { InsulinHelpModal } from '@features/register-insulin/components/insulin-help-modal'
 import { RegisterMealPage } from '@features/register-meal/register-meal-page'
+import { FOOD_GUIDE_DATA } from '@features/register-meal/@constants'
 import { useMealFoods } from '@features/register-meal/hooks/use-meal-foods'
 import { calculateTotals, inferKind, pluralize } from '@features/register-meal/utils'
 import { render } from '@testing-library/react'
@@ -280,6 +281,14 @@ describe('register meal', () => {
 
     await user().click(screen.getByRole('button', { name: 'Limpar busca' }))
     expect(screen.getByText('Arroz')).toBeInTheDocument()
+  })
+
+  it('explains in the guide that only counted measures reset the amount', () => {
+    const help = FOOD_GUIDE_DATA.find((section) => section.title === 'Trocar a Medida')!
+    const text = help.items.map((item) => item.desc).join(' ')
+
+    expect(text).toContain('Ao passar para uma medida em gramas, o peso atual é mantido.')
+    expect(text).not.toContain('valor mínimo')
   })
 
   it('opens and closes the guide', async () => {
