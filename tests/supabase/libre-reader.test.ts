@@ -154,6 +154,31 @@ describe('libre-reader function', () => {
     expect(mock.mock.calls[1][1]?.headers).toMatchObject({ Authorization: 'Bearer temp', 'Account-Id': sha('uid') })
   })
 
+  /** Repeats one answer, giving up much later so that an unbounded loop fails instead of hanging. */
+  function libreKeepsAnswering(body: unknown) {
+    let calls = 0
+    return libre.mockImplementation(async () => {
+      if (++calls > 50) throw new Error('endless loop')
+      return Response.json(body)
+    })
+  }
+
+  it('gives up when the region redirects never end', async () => {
+    const mock = libreKeepsAnswering({ status: 0, data: { redirect: true, region: 'eu' } })
+
+    expect(await errorOf(await call())).toBe('Redirecionamentos demais no login')
+    expect(mock).toHaveBeenCalledTimes(6)
+  })
+
+  it('gives up when the pending steps never end', async () => {
+    const pending = { status: 4, data: { step: { type: 'tou' }, authTicket: { token: 'temp' }, user: { id: 'uid' } } }
+    const mock = libreKeepsAnswering(pending)
+
+    expect(await errorOf(await call())).toBe('Etapas pendentes demais no LibreLinkUp')
+    // The login and then the steps.
+    expect(mock).toHaveBeenCalledTimes(11)
+  })
+
   it('fails when pending terms have no step', async () => {
     libreAnswers({ status: 4, data: {} })
 

@@ -10,6 +10,10 @@ const commonHeaders = {
   "pragma": "no-cache",
 };
 
+// Far above what a real login needs: they only stop an answer that repeats forever.
+const MAX_REGION_REDIRECTS = 5;
+const MAX_PENDING_STEPS = 10;
+
 /** Address of the region that serves the account, and the last answer of the login flow. */
 type Session = {
   baseUrl: string;
@@ -29,6 +33,8 @@ async function sha256(message: string) {
 /**
  * Logs in, following the redirect to the region of the account (only to `https://*.libreview.io`).
  * The result may still have status 4: pass it through `acceptTerms`.
+ *
+ * @throws on a refused login, an unknown redirect address or more than 5 redirects.
  */
 export async function login(email: string, password: string): Promise<Session> {
   // C# Logic: public static string baseUrl = "https://api.libreview.io";
@@ -40,7 +46,7 @@ export async function login(email: string, password: string): Promise<Session> {
 
   // LOOP 1: LOGIN E REDIRECIONAMENTO DE REGIÃO
   // C#: while (true) { ... if (!userResponse?.Data?.Redirect) break; ... }
-  while (true) {
+  for (let redirects = 0; ; ) {
     const response = await fetch(`${baseUrl}/llu/auth/login`, {
       method: "POST",
       headers: commonHeaders,
@@ -69,8 +75,11 @@ export async function login(email: string, password: string): Promise<Session> {
         if (protocol !== "https:" || !hostname.endsWith(".libreview.io")) {
           throw new Error("Redirecionamento para um endereço desconhecido");
         }
+        if (++redirects > MAX_REGION_REDIRECTS) {
+          throw new Error("Redirecionamentos demais no login");
+        }
         baseUrl = next;
-        // Continua o while(true) com a nova URL
+        // Continua o loop com a nova URL
         continue;
       }
     }
@@ -82,10 +91,16 @@ export async function login(email: string, password: string): Promise<Session> {
   return { baseUrl, loginData };
 }
 
-/** Completes every pending step LibreLinkUp reports as status 4, on behalf of the user and without asking them. */
+/**
+ * Completes every pending step LibreLinkUp reports as status 4, on behalf of the user and without asking them.
+ *
+ * @throws when a step has no type or more than 10 steps are pending.
+ */
 export async function acceptTerms({ baseUrl, loginData }: Session): Promise<Session> {
   // C#: while (userResponse != null && userResponse?.Status == 4)
-  while (loginData && loginData.status === 4) {
+  for (let steps = 1; loginData && loginData.status === 4; steps++) {
+    if (steps > MAX_PENDING_STEPS) throw new Error("Etapas pendentes demais no LibreLinkUp");
+
     const stepType = loginData.data?.step?.type;
     const tempToken = loginData.data?.authTicket?.token;
     const tempId = loginData.data?.user?.id;
