@@ -623,10 +623,7 @@ describe('support network', () => {
     expect(queriesFor('support_contacts', 'insert')).toHaveLength(0)
   })
 
-  it.each([
-    ['Rua C', 'casa/trabalho'],
-    ['', 'uma emergência'],
-  ])('asks only the tapped contact, with address "%s", for help on WhatsApp', async (address, place) => {
+  it.each(['Rua C', ''])('asks only the tapped contact, with address "%s", for help on WhatsApp', async (address) => {
     const openWindow = vi.fn()
     vi.stubGlobal('open', openWindow)
     rows = [
@@ -641,7 +638,7 @@ describe('support network', () => {
     const [url, target] = openWindow.mock.calls[0]
     expect(target).toBe('_blank')
     expect(url).toContain('https://wa.me/5511911112222?text=')
-    expect(decodeURIComponent(url)).toContain(`SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${place}.`)
+    expect(decodeURIComponent(url)).toMatch(/\?text=SOS! Estou precisando de ajuda com minha glicemia\.$/)
     expect(screen.queryByRole('button', { name: /ALERTA DE EMERGÊNCIA/ })).not.toBeInTheDocument()
   })
 

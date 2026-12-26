@@ -18,14 +18,12 @@ describe('emergency message', () => {
     expect(toWhatsAppNumber(phone)).toBe(number)
   })
 
-  it.each([
-    ['Rua C', 'casa/trabalho'],
-    ['', 'uma emergência'],
-  ])('tells where the user is for address "%s"', (address, place) => {
+  it.each(['Rua C', ''])('asks for help without guessing where the user is, for address "%s"', (address) => {
     const url = buildEmergencyUrl({ ...contact, address })
+    const [base, text] = url.split('?text=')
 
-    expect(url).toContain('https://wa.me/5511911112222?text=')
-    expect(decodeURIComponent(url)).toContain(`Estou em: ${place}.`)
+    expect(base).toBe('https://wa.me/5511911112222')
+    expect(decodeURIComponent(text)).toBe('SOS! Estou precisando de ajuda com minha glicemia.')
   })
 
   it('opens the link in a new tab', () => {

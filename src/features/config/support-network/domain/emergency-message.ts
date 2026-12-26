@@ -16,8 +16,11 @@ export function toWhatsAppNumber(phone: string) {
   return hasCountryCode ? digits : `55${digits}`;
 }
 
-/** wa.me link with the SOS text. The text of the address is not part of the message. */
+/**
+ * wa.me link with the SOS text. It says nothing about where the user is: the app does not know,
+ * and the address of a contact is the contact's, not the user's.
+ */
 export function buildEmergencyUrl(contact: SupportContact) {
-  const message = `SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${contact.address ? "casa/trabalho" : "uma emergência"}.`;
+  const message = "SOS! Estou precisando de ajuda com minha glicemia.";
   return `https://wa.me/${toWhatsAppNumber(contact.phone)}?text=${encodeURIComponent(message)}`;
 }
