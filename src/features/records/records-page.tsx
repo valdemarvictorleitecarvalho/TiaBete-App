@@ -13,13 +13,13 @@ import { useState } from "react";
 import { HelpModal } from "@shared/components/help-modal";
 import { RECORDS_GUIDE_DATA } from "./@constants";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
-import { exportRecordCSV } from "./scripts/export-record-csv";
 
 import "./records-page.css";
 
 export const RecordsPage = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
+  // The hook still generates sample values, so nothing here may leave the screen as a medical record.
   const { 
     period, setPeriod, 
     specificDate, setSpecificDate,
@@ -34,15 +34,15 @@ export const RecordsPage = () => {
   const hasChartData = chartData && chartData.length > 0;
   const hasRawData = rawData && rawData.length > 0;
 
-  const handleExport = () => {
-    exportRecordCSV({ rawData, insulinData, mealData });
-  };
-
   return (
     <div className="records-page">
       <Header highlight="Prontuário Digital" />
 
       <main className="records-content">
+        <p className="sample-data-notice" role="alert">
+          Dados de demonstração. Esta tela ainda não usa os seus registros, então não a use para decisões sobre a sua saúde.
+        </p>
+
         <div className="animate-up" style={{ '--i': 0 } as React.CSSProperties}>
           <RecordControls 
             period={period} setPeriod={setPeriod}
@@ -58,8 +58,8 @@ export const RecordsPage = () => {
           
           <button 
             className="export-btn"
-            onClick={handleExport}
-            title="Exportar dados do prontuário"
+            disabled
+            title="A exportação será liberada quando a tela usar os seus registros"
           >
             <DownloadSimpleIcon size={20} weight="bold" />
             <span>Exportar</span>

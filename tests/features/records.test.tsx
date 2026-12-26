@@ -194,14 +194,12 @@ describe('RecordsPage', () => {
     expect(screen.queryByText('Interação Alimentar')).not.toBeInTheDocument()
   })
 
-  it('exports the loaded records', async () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  it('says the data is a sample and does not let it be exported', async () => {
     await renderPage()
     await load()
 
-    fireEvent.click(screen.getByRole('button', { name: /Exportar/ }))
-
-    expect(click).toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Dados de demonstração')
+    expect(screen.getByRole('button', { name: /Exportar/ })).toBeDisabled()
   })
 
   it('opens and closes the guide', async () => {
