@@ -190,7 +190,7 @@ describe('glucose step', () => {
     type('Glicemia atual em mg/dL', '110')
     await click('Continuar')
 
-    expect(await screen.findByText('Valor de glicemia inválido')).toBeInTheDocument()
+    expect(await screen.findByText('Não foi possível salvar a glicemia')).toBeInTheDocument()
     expect(location()).toBe('/test')
   })
 

@@ -24,7 +24,7 @@ export function useOnboardingGlucose() {
       await save(formData);
       navigate("/onboarding/goals");
     } catch {
-      setError("Valor de glicemia inválido");
+      setError("Não foi possível salvar a glicemia");
     }
   };
 
