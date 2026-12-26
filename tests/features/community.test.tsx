@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommunityPage } from '@features/community/community-page'
@@ -9,7 +9,7 @@ import { BadgeWithTooltip } from '@features/community/components/posts-list/comp
 import { PostItem } from '@features/community/components/posts-list/components/post-item'
 import { AchievementsPage } from '@features/community/components/achievements/achievements-page'
 import { useAchievements } from '@features/community/components/achievements/hooks/use-achievements'
-import { MOCK_ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
+import { ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
 import type { Post } from '@features/community/@types'
 import { bySelector } from '../support/dom'
 import { argsOf, fakeUser, onTable, operationOf, queries, queriesFor, supabase } from '../support/fake-supabase'
@@ -372,25 +372,52 @@ describe('featured carousel', () => {
 })
 
 describe('achievements', () => {
-  const unlockable = MOCK_ACHIEVEMENTS.slice(0, 4)
-  const locked = MOCK_ACHIEVEMENTS[4]
+  const unlockable = ACHIEVEMENTS.slice(0, 4)
+  const locked = ACHIEVEMENTS[4]
   const ids = unlockable.map((a) => a.id)
-  const user = (equipped: string[]) => fakeUser({ unlocked_badges: ids, equipped_badges: equipped })
+  const progressRows = (unlocked: string[] = ids) => ACHIEVEMENTS.map(({ id }) => ({
+    achievement_id: id, progress: unlocked.includes(id) ? 7 : 3, goal: 7, is_unlocked: unlocked.includes(id),
+  }))
   const cardOf = (title: string) => screen.getByRole('heading', { name: title }).closest<HTMLElement>('.achievement-card')!
+  const titled = (id: string) => cardOf(ACHIEVEMENTS.find((a) => a.id === id)!.title)
   const persisted = () => supabase.auth.updateUser.mock.calls.at(-1)?.[0].data.equipped_badges
 
-  async function open(equipped: string[] = []) {
-    renderApp(<AchievementsPage />, { user: user(equipped) })
+  beforeEach(() => {
+    supabase.rpc.mockResolvedValue({ data: progressRows(), error: null })
+  })
+
+  async function open(equipped: string[] = [], metadata: Record<string, unknown> = {}) {
+    renderApp(<AchievementsPage />, { user: fakeUser({ equipped_badges: equipped, ...metadata }) })
     await screen.findByRole('heading', { name: 'Conquistas Disponíveis' })
-    await waitFor(() => expect(cardOf(unlockable[0].title)).not.toHaveClass('locked'))
   }
 
-  it('separates unlocked from locked according to the account', async () => {
+  it('separates unlocked from locked as the database answers, in the time zone of the device', async () => {
     await open()
 
+    expect(supabase.rpc).toHaveBeenCalledWith('get_achievements', { time_zone: 'America/Sao_Paulo' })
+    expect(within(cardOf(unlockable[0].title)).getByText('7/7')).toBeInTheDocument()
+    expect(within(cardOf(locked.title)).getByText('3/7')).toBeInTheDocument()
     expect(cardOf(locked.title)).toHaveClass('locked')
     expect(screen.getByText('Exibidos no Perfil (0/3)')).toBeInTheDocument()
+    expect(document.querySelectorAll('.achievement-card')).toHaveLength(14)
     expect(document.querySelectorAll('.achievement-card:not(.locked)')).toHaveLength(ids.length)
+  })
+
+  it('ignores the badges the user writes in the metadata', async () => {
+    supabase.rpc.mockResolvedValue({ data: progressRows([]), error: null })
+    await open([], { unlocked_badges: ACHIEVEMENTS.map((a) => a.id) })
+
+    expect(document.querySelectorAll('.achievement-card:not(.locked)')).toHaveLength(0)
+  })
+
+  it('tells which ones the team grants, without a progress bar', async () => {
+    supabase.rpc.mockResolvedValue({ data: progressRows(['medical-partner']), error: null })
+    await open()
+
+    expect(titled('medical-partner')).not.toHaveClass('locked')
+    expect(titled('mentor')).toHaveClass('locked')
+    expect(screen.getAllByText('Concedida pela equipe TiaBete')).toHaveLength(5)
+    expect(within(titled('medical-partner')).queryByText('7/7')).not.toBeInTheDocument()
   })
 
   it('equips up to three, persisting the choice', async () => {
@@ -416,6 +443,14 @@ describe('achievements', () => {
     expect(document.querySelectorAll('.empty-slot')).toHaveLength(3)
   })
 
+  it('gives no slot to a locked badge of the metadata, nor a fourth one', async () => {
+    await open([locked.id, 'unknown', ...ids])
+
+    expect(screen.getByText('Exibidos no Perfil (3/3)')).toBeInTheDocument()
+    expect(cardOf(locked.title)).not.toHaveClass('active')
+    expect(document.querySelectorAll('.equipped-badge')).toHaveLength(3)
+  })
+
   it('keeps the choice on screen when it cannot be persisted', async () => {
     supabase.auth.updateUser.mockRejectedValue(new Error('offline'))
     await open()
@@ -426,14 +461,23 @@ describe('achievements', () => {
   })
 
   it.each([
-    ['there is no user', null, () => {}],
-    ['the user cannot be read', fakeUser(), () => supabase.auth.getUser.mockResolvedValue({ data: { user: null }, error: {} })],
-    ['the request fails', fakeUser(), () => supabase.auth.getUser.mockRejectedValue(new Error('x'))],
-  ])('stops loading when %s', async (_case, account, arrange) => {
+    ['the database refuses', () => supabase.rpc.mockResolvedValue({ data: null, error: { message: 'x' } })],
+    ['an achievement has no answer', () => supabase.rpc.mockResolvedValue({ data: progressRows().slice(1), error: null })],
+    ['the user cannot be read', () => supabase.auth.getUser.mockResolvedValue({ data: { user: null }, error: {} })],
+    ['the request fails', () => supabase.auth.getUser.mockRejectedValue(new Error('x'))],
+  ])('shows an error instead of zeroed progress when %s', async (_case, arrange) => {
     arrange()
-    const { result } = renderAppHook(useAchievements, { user: account })
+    renderApp(<AchievementsPage />, { user: fakeUser() })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar suas conquistas')
+    expect(document.querySelectorAll('.achievement-card')).toHaveLength(0)
+  })
+
+  it('stops loading without a user', async () => {
+    const { result } = renderAppHook(useAchievements)
 
     await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(supabase.rpc).not.toHaveBeenCalled()
   })
 
   it('describes every tier', () => {

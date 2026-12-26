@@ -21,3 +21,10 @@ export interface CommentFeedDB {
   is_liked_by_user: boolean;
   author_badges: string[] | null;
 }
+
+export interface AchievementProgressDB {
+  achievement_id: string;
+  progress: number;
+  goal: number;
+  is_unlocked: boolean;
+}

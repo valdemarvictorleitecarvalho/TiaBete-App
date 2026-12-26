@@ -1,48 +1,47 @@
 import { useState, useEffect } from "react";
 import type { Achievement } from "../@types";
 import { getTierColor, getTierLabel } from "@features/community/domain/tier";
-import { getAchievementCatalog } from "@features/community/services/achievement-catalog";
+import { getAchievements, MAX_EQUIPPED } from "@features/community/services/get-achievements";
 import { useAuth } from "@shared/hooks/use-auth";
 import { supabase } from "@shared/services/supabase";
 
 export function useAchievements() {
   const { user } = useAuth();
-  
-  const [achievements, setAchievements] = useState<Achievement[]>(getAchievementCatalog);
-  
-  const [loading, setLoading] = useState(true);
+  const userId = user?.id;
 
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  // By id: choosing a badge changes the user object, and that must not load everything again.
   useEffect(() => {
-    const fetchFreshUserData = async () => {
-      if (!user) {
+    let cancelled = false;
+
+    const load = async () => {
+      if (!userId) {
         setLoading(false);
         return;
       }
 
       try {
-        const { data: { user: freshUser }, error } = await supabase.auth.getUser();
-        
-        if (error || !freshUser) return;
-
-        const meta = freshUser.user_metadata || {};
-        const unlockedIds: string[] = meta.unlocked_badges || [];
-        const equippedIds: string[] = meta.equipped_badges || [];
-
-        setAchievements(getAchievementCatalog().map(ach => ({
-          ...ach,
-          isUnlocked: unlockedIds.includes(ach.id),
-          isEquipped: equippedIds.includes(ach.id)
-        })));
-
+        const next = await getAchievements();
+        if (!cancelled) {
+          setAchievements(next);
+          setHasError(false);
+        }
       } catch (err) {
         console.error(err);
+        if (!cancelled) setHasError(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    fetchFreshUserData();
-  }, [user]);
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   const equippedCount = achievements.filter(a => a.isEquipped).length;
 
@@ -65,7 +64,7 @@ export function useAchievements() {
     if (targetAch.isEquipped) {
       newAchievements[targetIndex] = { ...targetAch, isEquipped: false };
     } else {
-      if (equippedCount >= 3) return;
+      if (equippedCount >= MAX_EQUIPPED) return;
       newAchievements[targetIndex] = { ...targetAch, isEquipped: true };
     }
     setAchievements(newAchievements);
@@ -75,7 +74,8 @@ export function useAchievements() {
   return {
     achievements,
     toggleEquip,
-    loading, 
+    loading,
+    hasError,
     getTierColor,
     getTierLabel,
     equippedCount

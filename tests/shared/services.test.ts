@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommunityService } from '@features/community/services/community.service'
 import { formatTime, getFirstName } from '@features/community/domain/post-format'
 import { mapBadges } from '@features/community/services/utils'
-import { MOCK_ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
+import { ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
 import { getMyGlucose, saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { getMyGoals, saveGoals } from '@shared/services/onboarding/goals/goals.service'
 import { getMyInsulinRatio, saveInsulinRatio } from '@shared/services/onboarding/insulin-ratio/insulin-ratio.service'
@@ -458,9 +458,9 @@ describe('community service', () => {
   })
 
   it('turns badge ids into badges, dropping unknown ids', () => {
-    const badges = mapBadges([...MOCK_ACHIEVEMENTS.map((a) => a.id), 'unknown'])
+    const badges = mapBadges([...ACHIEVEMENTS.map((a) => a.id), 'unknown'])
 
-    expect(badges.map((b) => b.title)).toEqual(MOCK_ACHIEVEMENTS.map((a) => a.title))
+    expect(badges.map((b) => b.title)).toEqual(ACHIEVEMENTS.map((a) => a.title))
     expect(badges.every((b) => /^#[0-9A-F]{6}$/i.test(b.color))).toBe(true)
     expect(mapBadges(null)).toEqual([])
   })

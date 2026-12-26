@@ -22,7 +22,7 @@ import { renderCustomizedLabel } from '@features/records/components/tir-chart/co
 import { exportRecordCSV } from '@features/records/scripts/export-record-csv'
 import type { GlucoseEntry, InsulinEntry, MealEntry } from '@features/records/@types'
 import { bySelector } from '../support/dom'
-import { fakeUser, onTable, queriesFor } from '../support/fake-supabase'
+import { argsOf, fakeUser, onTable, queriesFor } from '../support/fake-supabase'
 import { givenRecords, glucoseRow, insulinRow, mealItem, mealRow } from '../support/records'
 import { renderApp, renderAppHook } from '../support/render'
 
@@ -185,6 +185,23 @@ describe('RecordsPage', () => {
     renderApp(<RecordsPage />, { user: fakeUser() })
     await act(() => vi.advanceTimersByTimeAsync(0))
   }
+
+  it('registers one visit, leaving its time to the database', async () => {
+    await renderPage()
+    await load()
+
+    expect(queriesFor('record_views').map((q) => argsOf(q, 'insert'))).toEqual([[{ user_id: 'user-1' }]])
+  })
+
+  it('opens even when the visit cannot be registered', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    onTable('record_views', { error: { message: 'x' } })
+    await renderPage()
+    await load()
+
+    expect(screen.getByText('Glicose Média')).toBeInTheDocument()
+    expect(log).toHaveBeenCalled()
+  })
 
   it('shows metrics, charts and timeline once loaded', async () => {
     await renderPage()

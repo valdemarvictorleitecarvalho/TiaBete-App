@@ -2,6 +2,7 @@ import { Header } from "@shared/components/header";
 import { BottomNav } from "@shared/components/bottom-nav";
 import { useRecordsData } from "./hooks/use-records-data";
 import { useExportRecords } from "./hooks/use-export-records";
+import { useRegisterRecordView } from "./hooks/use-register-record-view";
 import { RecordControls } from "./components/record-controls";
 import { ClinicalMetrics } from "./components/clinical-metrics";
 import { GlucoseHistoryChart } from "./components/glucose-history-chart";
@@ -19,6 +20,7 @@ import "./records-page.css";
 
 export const RecordsPage = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  useRegisterRecordView();
 
   const { 
     status,

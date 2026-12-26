@@ -36,7 +36,9 @@ export const AchievementCard = ({
         </div>
         <p className="achievement-desc">{achievement.description}</p>
         
-        {achievement.tier !== "UNIQUE" && achievement.tier !== "MASTER" && (
+        {achievement.isGranted ? (
+          <p className="achievement-granted">Concedida pela equipe TiaBete</p>
+        ) : (
           <div className="progress-bar-container">
             <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
             <span className="progress-text">{achievement.currentProgress}/{achievement.maxProgress}</span>

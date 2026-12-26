@@ -1,9 +1,9 @@
 import type { Badge } from "../@types";
-import type { Achievement } from "../components/achievements/@types";
+import type { AchievementDefinition } from "../components/achievements/@types";
 import { getTierColor } from "./tier";
 
 /** Ids that are not in the catalog are dropped. */
-export function toBadges(badgeIds: string[] | null, catalog: Achievement[]): Badge[] {
+export function toBadges(badgeIds: string[] | null, catalog: AchievementDefinition[]): Badge[] {
   if (!badgeIds || !Array.isArray(badgeIds)) return [];
 
   return badgeIds
