@@ -6,7 +6,7 @@
 insert into public.foods (name, image_url, calories, carbs, protein, fat, fiber) values
   ('Arroz branco cozido', 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=100&h=100&fit=crop', 128, 28.1, 2.5, 0.2, 1.6), -- TACO 3: Arroz, tipo 1, cozido
   ('Arroz integral cozido', null, 124, 25.8, 2.6, 1.0, 2.7), -- TACO 1: Arroz, integral, cozido
-  ('Feijão carioca cozido', 'https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=100&h=100&fit=crop', 76, 13.6, 4.8, 0.5, 8.5), -- TACO 561: Feijão, carioca, cozido
+  ('Feijão carioca cozido', 'https://images.pexels.com/photos/30635687/pexels-photo-30635687.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop', 76, 13.6, 4.8, 0.5, 8.5), -- TACO 561: Feijão, carioca, cozido
   ('Feijão preto cozido', null, 77, 14.0, 4.5, 0.5, 8.4), -- TACO 567: Feijão, preto, cozido
   ('Pão francês', null, 300, 58.6, 8.0, 3.1, 2.3), -- TACO 53: Pão, trigo, francês
   ('Aveia em flocos', null, 394, 66.6, 13.9, 8.5, 9.1), -- TACO 7: Aveia, flocos, crua
@@ -17,7 +17,7 @@ insert into public.foods (name, image_url, calories, carbs, protein, fat, fiber)
   ('Abacate', 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=100&h=100&fit=crop', 96, 6.0, 1.2, 8.4, 6.3), -- TACO 163: Abacate, cru
   ('Ovo cozido', null, 146, 0.6, 13.3, 9.5, 0), -- TACO 488: Ovo, de galinha, inteiro, cozido/10minutos
   ('Peito de frango grelhado', null, 159, 0, 32.0, 2.5, 0), -- TACO 410: Frango, peito, sem pele, grelhado
-  ('Carne moída cozida', 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?w=100&h=100&fit=crop', 212, 0, 26.7, 10.9, 0), -- TACO 326: Carne, bovina, acém, moído, cozido
+  ('Carne moída cozida', 'https://images.pexels.com/photos/13994283/pexels-photo-13994283.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop', 212, 0, 26.7, 10.9, 0), -- TACO 326: Carne, bovina, acém, moído, cozido
   ('Leite integral', null, 61, 4.8, 3.2, 3.3, 0), -- USDA FDC 171265: Milk, whole, 3.25% milkfat, with added vitamin D
   ('Queijo minas frescal', null, 264, 3.2, 17.4, 20.2, 0), -- TACO 461: Queijo, minas, frescal
   ('Brócolis cozido', null, 25, 4.4, 2.1, 0.5, 3.4), -- TACO 100: Brócolis, cozido
