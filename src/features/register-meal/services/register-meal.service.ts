@@ -58,14 +58,14 @@ export async function saveMeal(data: RegisterMealDTO) {
 
   if (!user) throw new Error("Usuário não autenticado");
 
-  const rows = data.items.map(item => {
+  const items = data.items.map(item => {
     const portion = item.portions[item.selectedPortionIndex];
 
     return {
-      user_id: user.id,
+      food_id: item.id,
       food_name: item.name,
-      grams: item.grams,                
-      portion_label: portion.label,     
+      portion_label: portion.label,
+      grams: item.grams,
       total_calories: item.totalCalories,
       total_carbs: item.totalCarbs,
       total_protein: item.totalProtein,
@@ -74,9 +74,8 @@ export async function saveMeal(data: RegisterMealDTO) {
     };
   });
 
-  const { error } = await supabase
-    .from("meal_records")
-    .insert(rows);
+  // The function takes the user from the session and stores the meal and its items together.
+  const { error } = await supabase.rpc("register_meal", { items });
 
   if (error) throw error;
 }

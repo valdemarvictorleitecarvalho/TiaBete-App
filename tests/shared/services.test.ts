@@ -186,7 +186,6 @@ describe('database errors', () => {
     ['user_pantry', () => savePantry({ items: [] })],
     ['user_pantry', () => getMyPantry()],
     ['insulin_records', () => registerInsulin({ units: 1, type: 'basal', reason: 'other', date: NOW })],
-    ['meal_records', () => saveMeal({ items: [] })],
     ['posts_feed', () => CommunityService.getPosts()],
     ['posts_feed', () => CommunityService.getMyPosts('user-1')],
     ['comments_feed', () => CommunityService.getComments('p1')],
@@ -197,6 +196,21 @@ describe('database errors', () => {
     supabase.functions.invoke.mockResolvedValue({ data: null, error: failure })
 
     await expect(call()).rejects.toBe(failure)
+  })
+})
+
+describe('meal registration errors', () => {
+  it('propagates the error of register_meal', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: failure })
+
+    await expect(saveMeal({ items: [] })).rejects.toBe(failure)
+  })
+
+  it('refuses to register a meal when signed out', async () => {
+    setSession(null)
+
+    await expect(saveMeal({ items: [] })).rejects.toThrow('Usuário não autenticado')
+    expect(supabase.rpc).not.toHaveBeenCalled()
   })
 })
 
@@ -290,7 +304,7 @@ describe('insulin and meal records', () => {
     })
   })
 
-  it('stores one row per food, with the selected portion and computed totals', async () => {
+  it('registers the meal in one call, with the selected portion and computed totals', async () => {
     await saveMeal({
       items: [{
         id: 'f1', name: 'Arroz', image_url: '', calories: 100, carbs: 20, protein: 2, fat: 1, fiber: 1,
@@ -303,10 +317,13 @@ describe('insulin and meal records', () => {
       }],
     })
 
-    expect(argsOf(queries[0], 'insert')?.[0]).toEqual([{
-      user_id: 'user-1', food_name: 'Arroz', grams: 160, portion_label: 'concha',
-      total_calories: 160, total_carbs: 32, total_protein: 3.2, total_fat: 1.6, total_fiber: 1.6,
-    }])
+    expect(supabase.rpc).toHaveBeenCalledWith('register_meal', {
+      items: [{
+        food_id: 'f1', food_name: 'Arroz', portion_label: 'concha', grams: 160,
+        total_calories: 160, total_carbs: 32, total_protein: 3.2, total_fat: 1.6, total_fiber: 1.6,
+      }],
+    })
+    expect(queries).toHaveLength(0)
   })
 
   const foodRow = {

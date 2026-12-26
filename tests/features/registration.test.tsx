@@ -9,7 +9,7 @@ import { useMealFoods } from '@features/register-meal/hooks/use-meal-foods'
 import { calculateTotals, inferKind, pluralize } from '@features/register-meal/utils'
 import { render } from '@testing-library/react'
 import { bySelector } from '../support/dom'
-import { argsOf, fakeUser, onTable, queriesFor } from '../support/fake-supabase'
+import { argsOf, fakeUser, onTable, queriesFor, supabase } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
 
 const location = () => screen.getByTestId('location').textContent
@@ -237,14 +237,14 @@ describe('register meal', () => {
     await user().click(screen.getByRole('button', { name: 'Registrar Refeição' }))
 
     await waitFor(() => expect(location()).toBe('/records'))
-    expect(argsOf(queriesFor('meal_records')[0], 'insert')?.[0]).toEqual([
-      expect.objectContaining({ food_name: 'Banana', grams: 80, portion_label: 'unidade', total_calories: 160 }),
-    ])
+    expect(supabase.rpc).toHaveBeenCalledWith('register_meal', {
+      items: [expect.objectContaining({ food_id: 'f2', food_name: 'Banana', grams: 80, portion_label: 'unidade', total_calories: 160 })],
+    })
   })
 
   // BUG: registerMeal has no error handling; `saving` stays true and the button stays disabled.
   it.fails('allows trying again when saving fails', async () => {
-    onTable('meal_records', { error: { message: 'x' } })
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: 'x' } })
     const { result } = renderAppHook(useMealFoods, { user: fakeUser() })
 
     await act(() => result.current.registerMeal().catch(() => {}))
