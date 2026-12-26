@@ -9,6 +9,8 @@ import {
 import type { CustomTooltipProps, MacroItemProps } from "./@types";
 import { normalizeDate } from "./utils";
 
+const REASON_LABELS = { meal: "Refeição", correction: "Correção", other: "Outro motivo" };
+
 export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
 
@@ -61,7 +63,7 @@ export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) =>
             <div className="row-label">
               <span className="dot" style={{ background: "#8B5CF6" }} />
               <span>
-                Insulina ({data.insulinType === "correction" ? "Correção" : "Bolus"})
+                Insulina ({REASON_LABELS[data.insulinType ?? "other"]})
               </span>
             </div>
             <strong>{insulin} UI</strong>

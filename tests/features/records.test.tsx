@@ -639,7 +639,7 @@ describe('meal impact tooltip', () => {
     expect(container).toHaveTextContent('12:05')
     expect(container).toHaveTextContent('Refeição')
     expect(container).toHaveTextContent('130 mg/dL')
-    expect(container).toHaveTextContent('Insulina (Bolus)4 UI')
+    expect(container).toHaveTextContent('Insulina (Refeição)4 UI')
     expect(container).toHaveTextContent('12g')
     expect(container).toHaveTextContent('1 : 12.5')
   })
