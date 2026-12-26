@@ -10,7 +10,7 @@ import { formatSectionTitle } from '@features/recipe-details/utils'
 import { SupportLocationPage } from '@features/support-locations/support-location-page'
 import { saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { saveGoals } from '@shared/services/onboarding/goals/goals.service'
-import { argsOf, fakeUser, onTable, queries, queriesFor, supabase, type FakeUser } from '../support/fake-supabase'
+import { argsOf, fakeUser, onTable, queries, supabase, type FakeUser } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
 
 const location = () => screen.getByTestId('location').textContent
@@ -76,7 +76,6 @@ describe('home data', () => {
 
     expect(result.current.glucose).toEqual({ value: 140, source: 'sensor' })
     expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { method: 'POST' })
-    expect(queriesFor('user_glucose')).toHaveLength(0)
   })
 
   it.each([

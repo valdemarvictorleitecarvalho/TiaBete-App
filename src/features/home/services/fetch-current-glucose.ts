@@ -2,7 +2,7 @@ import { getMyGlucose } from "@shared/services/onboarding/glucose/glucose.servic
 import { getMySensor } from "@shared/services/onboarding/sensor/sensor.service";
 import { supabase } from "@shared/services/supabase";
 import type { HomeGlucose } from "../@types";
-import { parseSensorTimestamp } from "../domain/describe-reading";
+import { describeReading, parseSensorTimestamp } from "../domain/describe-reading";
 
 /** A sensor failure is not fatal: the caller still gets the manual reading. */
 async function fetchSensorGlucose(): Promise<HomeGlucose | null> {
@@ -32,9 +32,31 @@ async function fetchManualGlucose(): Promise<HomeGlucose | null> {
 }
 
 /**
- * The sensor reading when there is one, otherwise the latest typed by the user. The sensor
- * wins without comparing times. Null when neither exists; throws if the manual read fails.
+ * A sensor reading of unknown time counts as stale, as on the card, so only a manual reading
+ * that is not stale replaces it.
+ */
+function isManualNewer(manual: HomeGlucose, sensor: HomeGlucose) {
+  if (!sensor.measuredAt) return !describeReading(manual, Date.now()).stale;
+  return !!manual.measuredAt && Date.parse(manual.measuredAt) > Date.parse(sensor.measuredAt);
+}
+
+/**
+ * The most recently measured of the sensor reading and the latest typed by the user; the sensor
+ * on a tie. Null when neither exists; throws if the manual read fails and there is no sensor one.
  */
 export async function fetchCurrentGlucose(): Promise<HomeGlucose | null> {
-  return (await fetchSensorGlucose()) ?? (await fetchManualGlucose());
+  const [sensor, manual] = await Promise.all([
+    fetchSensorGlucose(),
+    fetchManualGlucose().then(
+      (reading) => ({ reading, error: null }),
+      (error: unknown) => ({ reading: null, error }),
+    ),
+  ]);
+
+  if (!sensor) {
+    if (manual.error) throw manual.error;
+    return manual.reading;
+  }
+
+  return manual.reading && isManualNewer(manual.reading, sensor) ? manual.reading : sensor;
 }
