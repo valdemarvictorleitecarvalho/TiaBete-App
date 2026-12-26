@@ -21,7 +21,7 @@ export function fakeUser(metadata: Record<string, unknown> = {}): FakeUser {
   }
 }
 
-const CHAIN = ['select', 'insert', 'upsert', 'update', 'delete', 'eq', 'match', 'order', 'ilike', 'or', 'single', 'overrideTypes']
+const CHAIN = ['select', 'insert', 'upsert', 'update', 'delete', 'eq', 'gte', 'lte', 'match', 'order', 'range', 'ilike', 'or', 'single', 'overrideTypes']
 
 let session: FakeUser | null = null
 const listeners = new Set<(event: string, session: { user: FakeUser } | null) => void>()

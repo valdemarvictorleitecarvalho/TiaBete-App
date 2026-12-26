@@ -19,8 +19,8 @@ import "./records-page.css";
 export const RecordsPage = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  // getRecords still returns sample values, so nothing here may leave the screen as a medical record.
   const { 
+    status,
     period, setPeriod, 
     specificDate, setSpecificDate,
     stats,
@@ -39,10 +39,6 @@ export const RecordsPage = () => {
       <Header highlight="Prontuário Digital" />
 
       <main className="records-content">
-        <p className="sample-data-notice" role="alert">
-          Dados de demonstração. Esta tela ainda não usa os seus registros, então não a use para decisões sobre a sua saúde.
-        </p>
-
         <div className="animate-up" style={{ '--i': 0 } as React.CSSProperties}>
           <RecordControls 
             period={period} setPeriod={setPeriod}
@@ -65,6 +61,18 @@ export const RecordsPage = () => {
             <span>Exportar</span>
           </button>
         </div>
+
+        {status === "loading" && (
+          <p className="records-status" role="status">Carregando seus registros...</p>
+        )}
+        {status === "error" && (
+          <p className="records-status records-status-error" role="alert">
+            Não foi possível carregar seus registros. Verifique sua conexão e abra a tela novamente.
+          </p>
+        )}
+        {status === "ready" && !stats && (
+          <p className="records-status" role="status">Nenhum registro neste período.</p>
+        )}
 
         {stats && (
           <div className="animate-up" style={{ '--i': 2 } as React.CSSProperties}>
@@ -98,7 +106,7 @@ export const RecordsPage = () => {
           </div>
         )}
 
-        {isDayView && hasRawData && (
+        {isDayView && stats && (
           <div className="animate-up" style={{ '--i': 6 } as React.CSSProperties}>
             <RecordsTable 
                 glucoseData={rawData} 

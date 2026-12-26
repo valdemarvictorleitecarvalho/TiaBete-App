@@ -4,6 +4,8 @@ import { buildChartData } from '../../src/features/records/domain/build-chart-da
 import { calculateClinicalStats } from '../../src/features/records/domain/calculate-clinical-stats'
 import { getPeriodRange } from '../../src/features/records/domain/get-period-range'
 import { getRecords } from '../../src/features/records/services/get-records'
+import { onTable } from '../support/fake-supabase'
+import { givenRecords, glucoseRow, insulinRow, mealItem, mealRow } from '../support/records'
 
 const at = (hour: number, minute = 0, day = 10) => new Date(2026, 2, day, hour, minute)
 const reading = (value: number, date = at(8)): GlucoseEntry => ({
@@ -95,11 +97,47 @@ describe('getPeriodRange', () => {
 })
 
 describe('getRecords', () => {
-  it('answers with a reading every 15 minutes of the range', async () => {
-    const { glucose, insulin, meals } = await getRecords({ start: at(0), end: at(0, 59) })
+  const range = { start: at(0), end: at(23, 59) }
 
-    expect(glucose.map((r) => r.timestamp)).toEqual([0, 15, 30, 45].map((m) => at(0, m).toISOString()))
-    expect(insulin).not.toHaveLength(0)
-    expect(meals).not.toHaveLength(0)
+  it('reads the glucose, insulin and meals stored within the range', async () => {
+    givenRecords({
+      glucose: [glucoseRow(110, at(8)), glucoseRow(90, at(8, 0, 9)), glucoseRow(95, at(0, 0, 11))],
+      insulin: [insulinRow(6.5, at(12), { type: 'mixed', reason: 'correction' })],
+      meals: [mealRow(at(13), [
+        mealItem('Arroz', { grams: 150, total_carbs: 40.1 }),
+        mealItem('Feijão', { portion_label: '1 concha', total_carbs: 0.2 }),
+      ])],
+    })
+
+    const records = await getRecords(range)
+
+    expect(records.glucose).toEqual([{ id: expect.any(String), value: 110, timestamp: at(8).toISOString(), source: 'manual' }])
+    expect(records.insulin).toEqual([
+      { id: expect.any(String), units: 6.5, type: 'mixed', reason: 'correction', timestamp: at(12).toISOString() },
+    ])
+    expect(records.meals).toEqual([{
+      id: expect.any(String), timestamp: at(13).toISOString(), description: 'Arroz, Feijão',
+      carbs: 40.3, protein: 20, fat: 10, fiber: 6, calories: 400,
+      foods: [
+        { food_name: 'Arroz', grams: 150, portion_label: '1 porção' },
+        { food_name: 'Feijão', grams: 100, portion_label: '1 concha' },
+      ],
+    }])
+  })
+
+  it('reads past the row limit of the API', async () => {
+    givenRecords({ glucose: Array.from({ length: 2001 }, (_, i) => glucoseRow(100, new Date(at(0).getTime() + i * 1000))) })
+
+    const { glucose } = await getRecords(range)
+
+    expect(glucose).toHaveLength(2001)
+    expect(new Set(glucose.map((r) => r.id)).size).toBe(2001)
+  })
+
+  it.each(['user_glucose', 'insulin_records', 'meals'])('fails when %s cannot be read', async (table) => {
+    givenRecords({ glucose: [glucoseRow(100, at(8))] })
+    onTable(table, { data: null, error: new Error('offline') })
+
+    await expect(getRecords(range)).rejects.toThrow('offline')
   })
 })

@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { cloneElement, type ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as dateFns from 'date-fns'
 import { RecordsPage } from '@features/records/records-page'
 import { useRecordsData } from '@features/records/hooks/use-records-data'
 import { ClinicalMetrics } from '@features/records/components/clinical-metrics'
@@ -20,14 +19,9 @@ import { renderCustomizedLabel } from '@features/records/components/tir-chart/co
 import { exportRecordCSV } from '@features/records/scripts/export-record-csv'
 import type { GlucoseEntry, InsulinEntry, MealEntry } from '@features/records/@types'
 import { bySelector } from '../support/dom'
-import { fakeUser } from '../support/fake-supabase'
+import { fakeUser, onTable, queriesFor } from '../support/fake-supabase'
+import { givenRecords, glucoseRow, insulinRow, mealItem, mealRow } from '../support/records'
 import { renderApp, renderAppHook } from '../support/render'
-
-// Real date-fns, with one function spied so a test can decide which instants have readings.
-vi.mock('date-fns', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('date-fns')>()
-  return { ...actual, eachMinuteOfInterval: vi.fn(actual.eachMinuteOfInterval) }
-})
 
 // jsdom has no layout: give the charts a fixed size so they draw.
 vi.mock('recharts', async (importOriginal) => ({
@@ -36,7 +30,6 @@ vi.mock('recharts', async (importOriginal) => ({
     cloneElement(children, { width: 600, height: 300 }),
 }))
 
-const realDateFns = await vi.importActual<typeof import('date-fns')>('date-fns')
 const NOW = new Date(2026, 2, 10, 15, 0)
 const at = (hour: number, minute = 0, day = 10) => new Date(2026, 2, day, hour, minute).toISOString()
 
@@ -50,30 +43,26 @@ const meal = (over: Partial<MealEntry> = {}): MealEntry => ({
   id: 'm1', timestamp: at(12, 30), carbs: 40, protein: 10, fat: 5, fiber: 3, calories: 250, foods: [], ...over,
 })
 
+const date = (hour: number, minute = 0, day = 10) => new Date(2026, 2, day, hour, minute)
+
 beforeEach(() => {
-  vi.mocked(dateFns.eachMinuteOfInterval).mockReset().mockImplementation(realDateFns.eachMinuteOfInterval)
   vi.useFakeTimers({ now: NOW })
+  // A day of records, plus one reading on each of the two days before it.
+  givenRecords({
+    glucose: [
+      glucoseRow(95, date(8, 0, 8)), glucoseRow(105, date(8, 0, 9)),
+      glucoseRow(100, date(8)), glucoseRow(190, date(12)), glucoseRow(65, date(14)),
+    ],
+    insulin: [insulinRow(6, date(12, 10))],
+    meals: [mealRow(date(12, 15))],
+  })
 })
 
-const load = () => act(() => vi.advanceTimersByTimeAsync(800))
-
-/**
- * The single place that knows how readings reach the hook today (generated inside it).
- * When the data comes from storage, only these two helpers have to change.
- */
-function givenReadingsAt(dates: Date[]) {
-  vi.mocked(dateFns.eachMinuteOfInterval).mockReturnValue(dates)
-}
+const load = () => act(() => vi.advanceTimersByTimeAsync(0))
 
 async function statsFor(values: number[]) {
-  givenReadingsAt(values.map((_, i) => new Date(2026, 2, 10, 0, i * 15)))
+  givenRecords({ glucose: values.map((value, i) => glucoseRow(value, date(0, i * 15))) })
   const view = renderAppHook(useRecordsData)
-
-  // Before 06:00 the generator yields `105 + 10 * random`, so `random` selects the exact value.
-  // Stubbed only now: the router also draws random numbers while mounting.
-  const draws = values.flatMap((value) => [(value - 105) / 10, 0])
-  let next = 0
-  vi.spyOn(Math, 'random').mockImplementation(() => draws[next++ % draws.length])
   await load()
 
   expect(view.result.current.rawData.map((r) => r.value)).toEqual(values)
@@ -105,33 +94,28 @@ describe('clinical statistics', () => {
   it('has no statistics before data arrives', () => {
     const { result } = renderAppHook(useRecordsData)
 
-    expect(result.current).toMatchObject({ loading: true, stats: null, chartData: [] })
+    expect(result.current).toMatchObject({ status: 'loading', stats: null, chartData: [] })
   })
 })
 
 describe('records period', () => {
   it('covers only the chosen day in daily view', async () => {
     const { result } = renderAppHook(useRecordsData)
-    act(() => result.current.setSpecificDate(new Date(2026, 1, 1)))
+    act(() => result.current.setSpecificDate(date(0, 0, 9)))
     await load()
 
-    const days = new Set(result.current.rawData.map((r) => new Date(r.timestamp).getDate()))
-    expect([...days]).toEqual([1])
-    expect(result.current.chartData).toHaveLength(result.current.rawData.length)
+    expect(result.current.rawData.map((r) => r.value)).toEqual([105])
+    expect(result.current.insulinData).toEqual([])
+    expect(result.current.chartData).toHaveLength(1)
   })
 
   it('attaches insulin and meals to the chart points less than 20 minutes away', async () => {
     const { result } = renderAppHook(useRecordsData)
     await load()
-    const { chartData, insulinData, mealData } = result.current
-    const near = (a: number, b: string) => Math.abs(a - Date.parse(b)) < 20 * 60_000
 
-    for (const point of chartData) {
-      expect(point.insulin).toBe(insulinData.find((i) => near(point.timestamp, i.timestamp))?.units)
-      expect(point.carbs).toBe(mealData.find((m) => near(point.timestamp, m.timestamp))?.carbs)
-      expect(point.isHigh).toBe(point.glucose! > 180)
-      expect(point.isLow).toBe(point.glucose! < 70)
-    }
+    expect(result.current.chartData.map((p) => [p.glucose, p.insulin, p.carbs])).toEqual([
+      [100, undefined, undefined], [190, 6, 40], [65, undefined, undefined],
+    ])
   })
 
   it('charts one point per reading over 7 days', async () => {
@@ -139,7 +123,7 @@ describe('records period', () => {
     act(() => result.current.setPeriod('7D'))
     await load()
 
-    expect(result.current.chartData).toHaveLength(result.current.rawData.length)
+    expect(result.current.chartData).toHaveLength(5)
   })
 
   it('charts one daily average per day over 30 days', async () => {
@@ -147,22 +131,34 @@ describe('records period', () => {
     act(() => result.current.setPeriod('30D'))
     await load()
 
-    const localDay = (r: GlucoseEntry) => new Date(r.timestamp).toDateString()
-    const days = new Set(result.current.rawData.map(localDay))
-    expect(days.size).toBe(30)
-    expect(result.current.chartData).toHaveLength(30)
-    const first = result.current.rawData.filter((r) => localDay(r) === [...days][0])
-    expect(result.current.chartData[0].glucose).toBe(Math.round(first.reduce((sum, r) => sum + r.value, 0) / first.length))
+    expect(result.current.chartData.map((p) => p.glucose)).toEqual([95, 105, 118])
   })
 
   it('groups the 30-day chart by local calendar day', async () => {
-    givenReadingsAt([new Date(2026, 2, 9, 20), new Date(2026, 2, 9, 22)])
+    givenRecords({ glucose: [glucoseRow(100, date(20, 0, 9)), glucoseRow(200, date(22, 0, 9))] })
     const { result } = renderAppHook(useRecordsData)
     act(() => result.current.setPeriod('30D'))
     await load()
 
-    expect(result.current.chartData).toHaveLength(1)
-    expect(result.current.chartData[0].timestamp).toBe(new Date(2026, 2, 9).getTime())
+    expect(result.current.chartData).toEqual([{ timestamp: date(0, 0, 9).getTime(), glucose: 150 }])
+  })
+
+  it('keeps the latest choice when an earlier one answers later', async () => {
+    let answer = () => {}
+    const late = new Promise<void>((resolve) => { answer = resolve })
+    onTable('user_glucose', async (query) => {
+      const isToday = queriesFor('user_glucose').indexOf(query) === 0
+      if (isToday) await late
+      return { data: query.ops.some((op) => op.method === 'range' && op.args[0] === 0) ? [glucoseRow(isToday ? 111 : 222, date(8))] : [] }
+    })
+    const { result } = renderAppHook(useRecordsData)
+
+    act(() => result.current.setSpecificDate(date(0, 0, 9)))
+    await load()
+    await act(async () => answer())
+    await load()
+
+    expect(result.current.rawData.map((r) => r.value)).toEqual([222])
   })
 })
 
@@ -174,8 +170,6 @@ describe('RecordsPage', () => {
 
   it('shows metrics, charts and timeline once loaded', async () => {
     await renderPage()
-    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
-
     await load()
 
     for (const title of ['Glicose Média', 'Visão Geral (Hoje)', 'Leituras no alvo', 'Interação Alimentar', 'Timeline de Registros']) {
@@ -195,12 +189,107 @@ describe('RecordsPage', () => {
     expect(screen.queryByText('Interação Alimentar')).not.toBeInTheDocument()
   })
 
-  it('says the data is a sample and does not let it be exported', async () => {
+  const metric = (label: string) => screen.getByText(label).closest('.metric-card')!
+
+  const openTimeline = () => {
+    // React warns about the missing key on the row fragment.
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    fireEvent.click(screen.getByRole('button', { name: 'Timeline de Registros' }))
+    return screen.getAllByRole('row').slice(1)
+  }
+
+  it('shows the records of the user, and only those', async () => {
+    givenRecords({
+      glucose: [glucoseRow(123, date(8))],
+      insulin: [insulinRow(7, date(9))],
+      meals: [mealRow(date(10), [mealItem('Tapioca', { total_carbs: 33 })])],
+    })
     await renderPage()
     await load()
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Dados de demonstração')
-    expect(screen.getByRole('button', { name: /Exportar/ })).toBeDisabled()
+    expect(openTimeline().map((row) => row.textContent)).toEqual([
+      '10/03 10:0033 gTapioca',
+      '10/03 09:007 UIRápida (Refeição)',
+      '10/03 08:00123 mg/dLGlicemia Manual',
+    ])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent('demonstração')
+  })
+
+  it('says it is loading, then that there is nothing in the period', async () => {
+    let answer = () => {}
+    const pending = new Promise<void>((resolve) => { answer = resolve })
+    givenRecords({})
+    onTable('meals', async () => {
+      await pending
+      return { data: [] }
+    })
+    await renderPage()
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando seus registros')
+
+    await act(async () => answer())
+    await load()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Nenhum registro neste período.')
+    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
+    expect(screen.queryByText('Timeline de Registros')).not.toBeInTheDocument()
+  })
+
+  it.each(['user_glucose', 'insulin_records', 'meals'])('shows an error and no metrics when %s fails', async (table) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    onTable(table, { data: null, error: new Error('offline') })
+    await renderPage()
+    await load()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar seus registros')
+    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
+    expect(screen.queryByText('Timeline de Registros')).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('does not keep the previous period on screen when the next one fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await renderPage()
+    await load()
+    onTable('meals', { data: null, error: new Error('offline') })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Visão Geral' }))
+    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
+    await load()
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('Glicose Média')).not.toBeInTheDocument()
+  })
+
+  it('averages insulin and lists it even without any glucose reading', async () => {
+    givenRecords({ insulin: [insulinRow(10, date(9, 0, 5)), insulinRow(20, date(9))] })
+    await renderPage()
+    await load()
+    expect(openTimeline()).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Visão Geral' }))
+    await load()
+
+    expect(metric('Insulina Total')).toHaveTextContent('15UI/dia')
+    expect(metric('Glicose Média')).toHaveTextContent('--')
+    expect(screen.queryByText('Leituras no alvo')).not.toBeInTheDocument()
+  })
+
+  it('shows a dash for insulin, never a made-up value, when there is no dose', async () => {
+    givenRecords({ meals: [mealRow(date(10))] })
+    await renderPage()
+    await load()
+
+    expect(metric('Insulina Total')).toHaveTextContent('--')
+    expect(metric('Insulina Total')).not.toHaveTextContent('29')
+    expect(openTimeline()).toHaveLength(1)
+  })
+
+  it('has a guide that never suggests adjusting doses', async () => {
+    await renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Guia do Prontuário Digital/ }))
+
+    expect(document.body).not.toHaveTextContent(/ajustes? seguros?|ajust\S* (de |das? )?doses?/i)
   })
 
   it('opens and closes the guide', async () => {

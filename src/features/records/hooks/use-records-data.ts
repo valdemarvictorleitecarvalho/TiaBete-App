@@ -7,32 +7,41 @@ import type { RecordPeriod, Records } from "../@types";
 
 const NO_RECORDS: Records = { glucose: [], insulin: [], meals: [] };
 
-export const useRecordsData = () => {
-  const [period, setPeriod] = useState<RecordPeriod>("1D");
-  const [specificDate, setSpecificDate] = useState<Date>(() => new Date());
+type Query = { period: RecordPeriod; specificDate: Date };
+/** `records` is null when they could not be read. */
+type Answer = { query: Query; records: Records | null };
 
-  const [loading, setLoading] = useState(true);
-  const [records, setRecords] = useState<Records>(NO_RECORDS);
-  const { glucose: rawData, insulin: insulinData, meals: mealData } = records;
+export const useRecordsData = () => {
+  const [query, setQuery] = useState<Query>(() => ({ period: "1D", specificDate: new Date() }));
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const { period, specificDate } = query;
+
+  const setPeriod = (next: RecordPeriod) =>
+    setQuery((current) => (current.period === next ? current : { ...current, period: next }));
+  const setSpecificDate = (next: Date) => setQuery((current) => ({ ...current, specificDate: next }));
 
   useEffect(() => {
     let cancelled = false;
 
-    const timeoutId = setTimeout(async () => {
-      setLoading(true);
-
-      const next = await getRecords(getPeriodRange(period, specificDate, new Date()));
-      if (cancelled) return;
-
-      setRecords(next);
-      setLoading(false);
-    }, 800);
+    getRecords(getPeriodRange(query.period, query.specificDate, new Date()))
+      .catch((error: unknown) => {
+        console.error(error);
+        return null;
+      })
+      .then((records) => {
+        if (!cancelled) setAnswer({ query, records });
+      });
 
     return () => {
       cancelled = true;
-      clearTimeout(timeoutId);
     };
-  }, [period, specificDate]);
+  }, [query]);
+
+  // An answer to an earlier choice is never shown under the current one.
+  const current = answer?.query === query ? answer : null;
+  const status = !current ? "loading" : current.records ? "ready" : "error";
+  const records = current?.records ?? NO_RECORDS;
+  const { glucose: rawData, insulin: insulinData, meals: mealData } = records;
 
   const stats = useMemo(() => calculateClinicalStats(records), [records]);
 
@@ -42,7 +51,7 @@ export const useRecordsData = () => {
   );
 
   return {
-    loading,
+    status,
     period,
     setPeriod,
     specificDate,

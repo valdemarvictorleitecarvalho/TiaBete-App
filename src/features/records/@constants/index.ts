@@ -6,11 +6,11 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
     items: [
       {
         label: "Prontuário Digital",
-        desc: "Aqui você visualiza seu histórico completo de glicose, insulina e refeições, com gráficos, tabelas e métricas clínicas."
+        desc: "Aqui você vê a glicose que digitou, a insulina e as refeições registradas, com gráficos, tabela e métricas. As leituras do sensor não são gravadas e não aparecem aqui."
       },
       {
         label: "Objetivo",
-        desc: "Auxiliar no acompanhamento diário, identificando padrões e permitindo ajustes seguros com base nos dados."
+        desc: "Reunir o que você registrou para acompanhar o dia a dia e conversar com sua equipe de saúde. Não substitui orientação profissional."
       },
     ],
   },
@@ -79,7 +79,7 @@ export const RECORDS_GUIDE_DATA: HelpSection[] = [
     items: [
       {
         label: "Gráfico de Impacto Alimentar",
-        desc: "Mostra como cada refeição impactou sua glicose e a insulina aplicada. Permite avaliar o efeito dos carboidratos, horários das refeições e ajustes de doses."
+        desc: "Mostra, no horário de cada registro, a glicose medida, os carboidratos das refeições e a insulina aplicada."
       },
     ],
   },
