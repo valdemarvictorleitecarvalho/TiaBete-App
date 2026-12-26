@@ -1,9 +1,11 @@
+import { forgetHomeReading } from "@shared/services/home-reading-cache";
 import { requireUser } from "@shared/services/require-user";
 import { supabase } from "@shared/services/supabase";
 import type { SaveSensorDTO } from "./@types";
 
 /**
- * Stores the LibreLinkUp credentials through the `libre-reader` Edge Function.
+ * Stores the LibreLinkUp credentials through the `libre-reader` Edge Function and drops the
+ * cached home reading.
  *
  * @throws when unauthenticated or when the function fails.
  */
@@ -16,6 +18,7 @@ export async function saveSensor(data: SaveSensorDTO) {
   });
 
   if (error) throw error;
+  forgetHomeReading();
 }
 
 

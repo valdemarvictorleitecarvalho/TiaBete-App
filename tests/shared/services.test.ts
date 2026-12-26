@@ -3,6 +3,7 @@ import { CommunityService } from '@features/community/services/community.service
 import { formatTime, getFirstName } from '@features/community/domain/post-format'
 import { mapBadges } from '@features/community/services/utils'
 import { ACHIEVEMENTS } from '@features/community/components/achievements/@constants'
+import { HOME_READING_KEYS } from '@shared/services/home-reading-cache'
 import { getMyGlucose, saveGlucose } from '@shared/services/onboarding/glucose/glucose.service'
 import { getMyGoals, saveGoals } from '@shared/services/onboarding/goals/goals.service'
 import { getMyInsulinRatio, saveInsulinRatio } from '@shared/services/onboarding/insulin-ratio/insulin-ratio.service'
@@ -62,6 +63,23 @@ describe('goals, sensor and insulin ratio services', () => {
 
     expect(supabase.functions.invoke).toHaveBeenCalledWith('libre-reader', { body: { action: 'save', email: 'a@b.c', password: 'pw' } })
     expect(queries).toHaveLength(0)
+  })
+
+  it('drops the cached home reading once another sensor account is linked', async () => {
+    localStorage.setItem(HOME_READING_KEYS.glucose, '{"value":1}')
+
+    await saveSensor({ email: 'a@b.c', password: 'pw' })
+
+    expect(localStorage.getItem(HOME_READING_KEYS.glucose)).toBeNull()
+  })
+
+  it('keeps the cached home reading when the account cannot be linked', async () => {
+    localStorage.setItem(HOME_READING_KEYS.glucose, '{"value":1}')
+    supabase.functions.invoke.mockResolvedValue({ data: null, error: failure })
+
+    await expect(saveSensor({ email: 'a@b.c', password: 'pw' })).rejects.toBe(failure)
+
+    expect(localStorage.getItem(HOME_READING_KEYS.glucose)).toBe('{"value":1}')
   })
 
   it('never reads the sensor password', async () => {
