@@ -87,19 +87,20 @@ export const RecordsTable = (props: RecordsTableProps) => {
 
   return (
     <div className="records-table-container">
-      <div 
-        className="records-table-header"
-        onClick={() => setIsOpen((prev) => !prev)}
-        role="button"
-        aria-expanded={isOpen}
-      >
-        <h3 className="chart-title">Timeline de Registros</h3>
-
-        <CaretDownIcon
-          size={20}
-          className={`chevron ${isOpen ? "open" : ""}`}
-        />
-      </div>
+      <h3 className="chart-title records-table-title">
+        <button
+          type="button"
+          className="records-table-header"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+        >
+          Timeline de Registros
+          <CaretDownIcon
+            size={20}
+            className={`chevron ${isOpen ? "open" : ""}`}
+          />
+        </button>
+      </h3>
 
       {isOpen && (
         <div className="table-wrapper">

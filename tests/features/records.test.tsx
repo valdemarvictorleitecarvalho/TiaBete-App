@@ -766,11 +766,11 @@ describe('record controls', () => {
     const input = bySelector<HTMLInputElement>('input[type="date"]')
     const click = vi.spyOn(input, 'click')
 
-    fireEvent.click(bySelector('.date-display'))
+    fireEvent.click(input)
     expect(click).toHaveBeenCalled()
 
     input.showPicker = vi.fn()
-    fireEvent.click(bySelector('.date-display'))
+    fireEvent.click(input)
     expect(input.showPicker).toHaveBeenCalled()
   })
 

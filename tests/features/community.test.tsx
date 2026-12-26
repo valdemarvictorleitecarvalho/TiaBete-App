@@ -472,6 +472,7 @@ describe('achievements', () => {
     achievement_id: id, progress: unlocked.includes(id) ? 7 : 3, goal: 7, is_unlocked: unlocked.includes(id),
   }))
   const cardOf = (title: string) => screen.getByRole('heading', { name: title }).closest<HTMLElement>('.achievement-card')!
+  const toggle = (title: string) => within(cardOf(title)).getByRole('button')
   const titled = (id: string) => cardOf(ACHIEVEMENTS.find((a) => a.id === id)!.title)
   const persisted = () => supabase.auth.updateUser.mock.calls.at(-1)?.[0].data.equipped_badges
 
@@ -516,7 +517,7 @@ describe('achievements', () => {
   it('equips up to three, persisting the choice', async () => {
     await open()
 
-    for (const a of unlockable) await userEvent.click(cardOf(a.title))
+    for (const a of unlockable) await userEvent.click(toggle(a.title))
 
     expect(screen.getByText('Exibidos no Perfil (3/3)')).toBeInTheDocument()
     expect(persisted()).toEqual(ids.slice(0, 3))
@@ -529,7 +530,7 @@ describe('achievements', () => {
     await userEvent.click(cardOf(locked.title))
     expect(supabase.auth.updateUser).not.toHaveBeenCalled()
 
-    await userEvent.click(cardOf(unlockable[0].title))
+    await userEvent.click(toggle(unlockable[0].title))
     expect(persisted()).toEqual([ids[1]])
     await userEvent.click(bySelector('.equipped-badge'))
     expect(persisted()).toEqual([])
@@ -551,14 +552,14 @@ describe('achievements', () => {
     arrange()
     await open([ids[1]])
 
-    await userEvent.click(cardOf(unlockable[0].title))
+    await userEvent.click(toggle(unlockable[0].title))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar sua escolha')
     expect(cardOf(unlockable[0].title)).not.toHaveClass('active')
     expect(cardOf(unlockable[1].title)).toHaveClass('active')
     expect(screen.getByText('Exibidos no Perfil (1/3)')).toBeInTheDocument()
 
-    await userEvent.click(cardOf(unlockable[0].title))
+    await userEvent.click(toggle(unlockable[0].title))
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(persisted()).toEqual([ids[0], ids[1]])
@@ -569,14 +570,14 @@ describe('achievements', () => {
     supabase.auth.updateUser.mockReturnValue(new Promise((resolve) => (finish = resolve)))
     await open()
 
-    await userEvent.click(cardOf(unlockable[0].title))
-    await userEvent.click(cardOf(unlockable[1].title))
+    await userEvent.click(toggle(unlockable[0].title))
+    await userEvent.click(toggle(unlockable[1].title))
 
     expect(supabase.auth.updateUser).toHaveBeenCalledTimes(1)
     expect(cardOf(unlockable[1].title)).not.toHaveClass('active')
 
     await act(async () => finish({ data: {}, error: null }))
-    await userEvent.click(cardOf(unlockable[1].title))
+    await userEvent.click(toggle(unlockable[1].title))
 
     expect(persisted()).toEqual(ids.slice(0, 2))
   })

@@ -21,6 +21,10 @@
   z-index: 101; 
 }
 
+button.mini-badge {
+  padding: 0;
+}
+
 .mini-badge:active, .mini-badge.active {
   transform: scale(0.9);
 }
@@ -37,6 +41,15 @@
   height: 100%;
   z-index: 100;
   cursor: default;
+  padding: 0;
+  border: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The global press effect would shrink the area under the finger. */
+.tooltip-backdrop:active {
+  transform: none;
 }
 
 .tiabete-tooltip {

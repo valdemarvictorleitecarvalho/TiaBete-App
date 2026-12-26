@@ -155,8 +155,8 @@ describe('register meal', () => {
     await screen.findByText('Arroz')
   }
   const addedRow = () => bySelector('.added-foods .food-row')
-  const quantity = () => bySelector('.quantity-pill span')
-  const [less, more] = [0, 1].map((i) => () => document.querySelectorAll<HTMLElement>('.quantity-pill button')[i])
+  const quantity = () => bySelector('.quantity-value')
+  const [less, more] = [0, 1].map((i) => () => document.querySelectorAll<HTMLElement>('.quantity-pill button:not(.quantity-value)')[i])
   const add = (name: string) =>
     user().click(within(screen.getByText(name).closest<HTMLElement>('.food-row')!).getByRole('button', { name: 'Adicionar' }))
 
@@ -208,10 +208,10 @@ describe('register meal', () => {
     await add('Banana')
     expect(screen.getByText('Nenhum alimento disponível')).toBeInTheDocument()
 
-    await user().click(document.querySelectorAll<HTMLElement>('.quantity-pill button')[1])
-    await user().click(document.querySelectorAll<HTMLElement>('.quantity-pill span')[0])
+    await user().click(document.querySelectorAll<HTMLElement>('.quantity-pill button:not(.quantity-value)')[1])
+    await user().click(document.querySelectorAll<HTMLElement>('.quantity-value')[0])
 
-    const pills = [...document.querySelectorAll('.quantity-pill span')].map((e) => e.textContent)
+    const pills = [...document.querySelectorAll('.quantity-value')].map((e) => e.textContent)
     expect(pills).toEqual(['1 colher', '1 unidade'])
     expect(bySelector('.total-food-calories')).toHaveTextContent('210 kcal')
   })

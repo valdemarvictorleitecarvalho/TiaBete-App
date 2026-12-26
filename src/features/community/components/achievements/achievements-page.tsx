@@ -49,8 +49,10 @@ export const AchievementsPage = () => {
             
             <div className="equipped-slots">
               {!loading && achievements.filter(a => a.isEquipped).map((ach, index) => (
-                <div 
+                <button
+                  type="button"
                   key={ach.id} 
+                  aria-label={`Remover ${ach.title} do perfil`}
                   className="equipped-badge"
                   style={{ 
                     '--tier-color': getTierColor(ach.tier),
@@ -60,7 +62,7 @@ export const AchievementsPage = () => {
                 >
                   <ach.icon size={24} weight="fill" />
                   <span className="equipped-tier-label">{getTierLabel(ach.tier)}</span>
-                </div>
+                </button>
               ))}
               
               {[...Array(3 - (loading ? 0 : equippedCount))].map((_, i) => (

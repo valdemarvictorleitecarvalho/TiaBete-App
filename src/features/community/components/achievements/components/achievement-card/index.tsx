@@ -14,13 +14,21 @@ export const AchievementCard = ({
   return (
     <div 
       className={`achievement-card ${!achievement.isUnlocked ? "locked" : ""} ${achievement.isEquipped ? "active" : ""}`}
-      onClick={onToggle}
       style={{ 
         '--tier-color': color,
         '--i': index 
       } as React.CSSProperties} 
     >
-        
+      {achievement.isUnlocked && (
+        <button
+          type="button"
+          className="achievement-toggle"
+          aria-label={`Exibir ${achievement.title} no perfil`}
+          aria-pressed={achievement.isEquipped}
+          onClick={onToggle}
+        />
+      )}
+
       <div className="achievement-icon-wrapper">
         {achievement.isUnlocked ? (
           <achievement.icon size={32} weight={achievement.tier === "UNIQUE" ? "duotone" : "fill"} />

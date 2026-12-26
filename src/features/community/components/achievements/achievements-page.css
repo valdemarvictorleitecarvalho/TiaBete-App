@@ -95,6 +95,11 @@
   animation-delay: calc(200ms + (var(--i) * 100ms)); 
 }
 
+button.equipped-badge {
+  padding: 0;
+  font: inherit;
+}
+
 .equipped-badge:active {
   transform: scale(0.95);
 }
@@ -156,6 +161,18 @@
   opacity: 0;
   animation: slideUpFade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   animation-delay: calc(250ms + (var(--i) * 100ms));
+}
+
+/* Covers the card: a button cannot contain the heading and the progress bar. */
+.achievement-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 
 .achievement-card:active {

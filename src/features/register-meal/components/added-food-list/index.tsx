@@ -33,19 +33,25 @@ export const AddedFoodList = ({
                     <MinusIcon size={14} weight="bold" />
                   </button>
 
-                  <span onClick={() => onCyclePortion(food.id)}>
-                    {(() => {
-                      const portion = food.portions[food.selectedPortionIndex];
+                  {(() => {
+                    const portion = food.portions[food.selectedPortionIndex];
+                    const amount = Math.round(food.grams / portion.grams);
+                    const quantity =
+                      portion.kind === "GRAM"
+                        ? `${food.grams} g`
+                        : `${amount} ${pluralize(portion.label, amount)}`;
 
-                      if (portion.kind === "GRAM") {
-                        return `${food.grams} g`;
-                      }
-
-                      const amount = Math.round(food.grams / portion.grams);
-
-                      return `${amount} ${pluralize(portion.label, amount)}`;
-                    })()}
-                  </span>
+                    return (
+                      <button
+                        type="button"
+                        className="quantity-value"
+                        aria-label={`Trocar medida, atual: ${quantity}`}
+                        onClick={() => onCyclePortion(food.id)}
+                      >
+                        {quantity}
+                      </button>
+                    );
+                  })()}
 
                   <button onClick={() => onUpdateQuantity(food.id, 1)}>
                     <PlusIcon size={14} weight="bold" />

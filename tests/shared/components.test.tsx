@@ -188,8 +188,8 @@ describe('HelpModal', () => {
     expect(screen.getByText('segundo')).toBeInTheDocument()
 
     fireEvent.click(screen.getByText('primeiro'))
-    fireEvent.click(screen.getByRole('button'))
-    fireEvent.click(bySelector('.insulin-help-overlay'))
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar guia' }))
     expect(onClose).not.toHaveBeenCalled()
 
     act(() => void vi.advanceTimersByTime(300))
