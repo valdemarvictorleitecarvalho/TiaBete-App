@@ -66,3 +66,14 @@ export interface ClinicalStats {
   basalBolusRatio: string; 
   avgCarbs: number;
 }
+
+export interface RecordRange {
+  start: Date;
+  end: Date;
+}
+
+export interface Records {
+  glucose: GlucoseEntry[];
+  insulin: InsulinEntry[];
+  meals: MealEntry[];
+}

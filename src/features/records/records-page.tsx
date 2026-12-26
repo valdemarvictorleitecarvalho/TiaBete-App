@@ -19,7 +19,7 @@ import "./records-page.css";
 export const RecordsPage = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  // The hook still generates sample values, so nothing here may leave the screen as a medical record.
+  // getRecords still returns sample values, so nothing here may leave the screen as a medical record.
   const { 
     period, setPeriod, 
     specificDate, setSpecificDate,
