@@ -75,12 +75,3 @@
   display: flex;
   justify-content: center;
 }
-
-.btn-back-clean {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-}

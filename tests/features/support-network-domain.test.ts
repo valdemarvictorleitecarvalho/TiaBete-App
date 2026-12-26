@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildEmergencyUrl, toWhatsAppNumber } from '../../src/features/config/support-network/domain/emergency-message'
-import { createContactsRepository } from '../../src/features/config/support-network/services/contacts-repository'
+import { findContactProblem } from '../../src/features/config/support-network/domain/validate-contact'
 import { notifyContact } from '../../src/features/config/support-network/services/notify-contact'
 
 const contact = { id: '1', name: 'Carla', phone: '(11) 91111-2222', address: '' }
@@ -10,6 +10,7 @@ describe('emergency message', () => {
     ['(11) 91111-2222', '5511911112222'],
     ['1133334444', '551133334444'],
     ['+55 11 91111-2222', '5511911112222'],
+    ['+1 415 555-2671', '14155552671'],
   ])('dials %s as %s', (phone, number) => {
     expect(toWhatsAppNumber(phone)).toBe(number)
   })
@@ -34,24 +35,21 @@ describe('emergency message', () => {
   })
 })
 
-describe('contacts repository', () => {
-  const data = { name: 'Carla', phone: '1', address: '' }
+describe('contact validation', () => {
+  const valid = { name: 'Carla', phone: '11911112222', address: '' }
 
-  it('adds and removes contacts', () => {
-    const repository = createContactsRepository()
-
-    repository.add(data)
-    repository.add({ ...data, name: 'Bia' })
-    const [carla, bia] = repository.list()
-    repository.remove(carla.id)
-
-    expect(carla).toEqual({ ...data, id: expect.any(String) })
-    expect(repository.list()).toEqual([bia])
+  it.each(['1133334444', '(11) 91111-2222', '+55 11 91111-2222', '+351 912 345 678 901'])('accepts %s', (phone) => {
+    expect(findContactProblem({ ...valid, phone })).toBeNull()
   })
 
-  it('starts empty on every instance', () => {
-    createContactsRepository().add(data)
+  it.each(['', '123', '911112222', '1234567890123456', '11911112222 ramal 3', '11+911112222'])(
+    'refuses "%s"',
+    (phone) => {
+      expect(findContactProblem({ ...valid, phone })).toMatch('telefone')
+    },
+  )
 
-    expect(createContactsRepository().list()).toEqual([])
+  it('requires a name that is not blank', () => {
+    expect(findContactProblem({ ...valid, name: '  ' })).toMatch('nome')
   })
 })

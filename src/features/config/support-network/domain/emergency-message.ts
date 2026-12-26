@@ -1,9 +1,11 @@
 import type { SupportContact } from "../@types";
 
-// wa.me only takes digits with the country code. A Brazilian number with area code has 10 or 11 digits.
+// wa.me only takes digits with the country code. A Brazilian number with area code has 10 or 11 digits,
+// unless a leading "+" says the country code is already there.
 export function toWhatsAppNumber(phone: string) {
   const digits = phone.replace(/\D/g, "");
-  return digits.length <= 11 ? `55${digits}` : digits;
+  const hasCountryCode = phone.trim().startsWith("+") || digits.length > 11;
+  return hasCountryCode ? digits : `55${digits}`;
 }
 
 export function buildEmergencyUrl(contact: SupportContact) {

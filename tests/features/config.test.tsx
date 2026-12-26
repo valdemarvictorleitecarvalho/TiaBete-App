@@ -12,7 +12,7 @@ import { ConfigProfilePage } from '@features/config/profile/config-profile-page'
 import { ConfigSensorPage } from '@features/config/sensor/config-sensor-page'
 import { ConfigSupportNetworkPage } from '@features/config/support-network/support-network-page'
 import { bySelector } from '../support/dom'
-import { argsOf, fakeUser, onTable, queriesFor, supabase } from '../support/fake-supabase'
+import { argsOf, fakeUser, onTable, operationOf, queriesFor, supabase } from '../support/fake-supabase'
 import { renderApp, renderAppHook } from '../support/render'
 
 const location = () => screen.getByTestId('location').textContent
@@ -408,96 +408,197 @@ describe('sensor settings', () => {
 })
 
 describe('support network', () => {
+  type Row = { id: string; name: string; phone: string; address: string }
   const cards = () => [...document.querySelectorAll<HTMLElement>('.support-network-card')]
   const cardOf = (name: string) => screen.getByRole('heading', { name }).closest<HTMLElement>('.support-network-card')!
+  const emptyText = 'Você ainda não tem contatos de emergência cadastrados.'
+  const failure = { error: { message: 'x' } }
 
-  async function addContact(name: string, phone: string, address = '') {
-    fireEvent.click(screen.getByRole('button', { name: 'Novo Contato' }))
+  let rows: Row[] = []
+  let failing: string | null = null
+
+  /** A stateful stand-in for the table, so that a second visit reads what the first one wrote. */
+  beforeEach(() => {
+    rows = []
+    failing = null
+    onTable('support_contacts', (query) => {
+      const operation = operationOf(query)
+      if (operation === failing) return failure
+      if (operation === 'insert') {
+        const row = { id: `c${rows.length + 1}`, ...(argsOf(query, 'insert')![0] as Omit<Row, 'id'>) }
+        rows = [...rows, row]
+        return { data: row }
+      }
+      if (operation === 'delete') rows = rows.filter((row) => row.id !== argsOf(query, 'eq')![1])
+      return { data: rows }
+    })
+  })
+
+  const newContact = () => screen.getByRole('button', { name: 'Novo Contato' })
+  const submit = () => screen.getByRole('button', { name: 'Adicionar Contato' })
+
+  async function openNetwork() {
+    const view = open(<ConfigSupportNetworkPage />)
+    await waitFor(() => expect(newContact()).toBeEnabled())
+    return view
+  }
+
+  function fill(name: string, phone: string, address = '') {
+    fireEvent.click(newContact())
     type('Nome do Contato', name)
     type('WhatsApp (Com DDD)', phone)
     type('Endereço', address)
-    fireEvent.click(screen.getByRole('button', { name: 'Adicionar Contato' }))
-    await act(() => vi.advanceTimersByTimeAsync(500))
   }
 
-  async function openNetwork() {
-    vi.useFakeTimers()
-    open(<ConfigSupportNetworkPage />)
-    await act(() => vi.advanceTimersByTimeAsync(0))
+  async function addContact(name: string, phone: string, address = '') {
+    fill(name, phone, address)
+    fireEvent.click(submit())
+    await screen.findByRole('heading', { name: name.trim() })
   }
 
-  it('adds a contact and lists it', async () => {
+  it('saves a contact and lists it again on the next visit', async () => {
+    const first = await openNetwork()
+    expect(screen.getByText(emptyText)).toBeInTheDocument()
+
+    await addContact(' Carla ', ' 11911112222 ', 'Rua C')
+
+    expect(saved('support_contacts', 'insert')).toEqual({ name: 'Carla', phone: '11911112222', address: 'Rua C' })
+    fireEvent.click(newContact())
+    expect(screen.getByPlaceholderText('Nome do Contato')).toHaveValue('')
+
+    first.unmount()
     await openNetwork()
-    const before = cards().length
 
-    await addContact('Carla', '11911112222', 'Rua C')
-
-    expect(cards()).toHaveLength(before + 1)
+    expect(cards()).toHaveLength(1)
     expect(cardOf('Carla')).toHaveTextContent('11911112222')
     expect(cardOf('Carla')).toHaveTextContent('Rua C')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Novo Contato' }))
-    expect(screen.getByPlaceholderText('Nome do Contato')).toHaveValue('')
   })
 
-  it('requires name and phone', async () => {
+  it.each([
+    ['', '11911112222', 'Informe o nome do contato'],
+    ['Carla', '', 'Informe um telefone com DDD'],
+    ['Carla', '123', 'Informe um telefone com DDD'],
+  ])('says why it does not save name "%s" and phone "%s"', async (name, phone, reason) => {
+    await openNetwork()
+    fill(name, phone)
+
+    fireEvent.click(submit())
+
+    expect(await screen.findByText(new RegExp(reason))).toBeInTheDocument()
+    expect(queriesFor('support_contacts', 'insert')).toHaveLength(0)
+    expect(submit()).toBeEnabled()
+  })
+
+  it('saves once on a double tap', async () => {
+    await openNetwork()
+    fill('Carla', '11911112222')
+    const button = submit()
+
+    act(() => {
+      button.click()
+      button.click()
+    })
+
+    await screen.findByRole('heading', { name: 'Carla' })
+    expect(queriesFor('support_contacts', 'insert')).toHaveLength(1)
+  })
+
+  it('keeps what was typed when saving fails', async () => {
+    failing = 'insert'
+    await openNetwork()
+    fill('Carla', '11911112222', 'Rua C')
+
+    fireEvent.click(submit())
+
+    expect(await screen.findByText('Não foi possível salvar o contato')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Nome do Contato')).toHaveValue('Carla')
+    expect(screen.getByPlaceholderText('WhatsApp (Com DDD)')).toHaveValue('11911112222')
+    expect(screen.getByPlaceholderText('Endereço')).toHaveValue('Rua C')
+
+    fireEvent.click(bySelector('.return-arrow-button'))
+
+    expect(screen.queryByText('Não foi possível salvar o contato')).not.toBeInTheDocument()
+  })
+
+  it('reports a failed load instead of an empty list', async () => {
+    failing = 'select'
+
     await openNetwork()
 
-    await addContact('Carla', '')
+    expect(screen.getByText('Não foi possível carregar os contatos')).toBeInTheDocument()
+    expect(screen.queryByText(emptyText)).not.toBeInTheDocument()
+  })
 
-    expect(screen.getByRole('button', { name: 'Adicionar Contato' })).toBeInTheDocument()
+  it('does not claim the list is empty while it loads', () => {
+    onTable('support_contacts', () => new Promise(() => {}))
+
+    open(<ConfigSupportNetworkPage />)
+
+    return waitFor(() => {
+      expect(newContact()).toBeDisabled()
+      expect(screen.queryByText(emptyText)).not.toBeInTheDocument()
+    })
+  })
+
+  it('removes a contact from the account', async () => {
+    rows = [{ id: 'c1', name: 'Carla', phone: '11911112222', address: '' }]
+    await openNetwork()
+
+    fireEvent.click(bySelector('.delete', cardOf('Carla')))
+
+    expect(await screen.findByText(emptyText)).toBeInTheDocument()
+    expect(rows).toEqual([])
+  })
+
+  it('keeps the contact when removing fails', async () => {
+    rows = [{ id: 'c1', name: 'Carla', phone: '11911112222', address: '' }]
+    failing = 'delete'
+    await openNetwork()
+
+    fireEvent.click(bySelector('.delete', cardOf('Carla')))
+
+    expect(await screen.findByText('Não foi possível remover o contato')).toBeInTheDocument()
+    expect(cards()).toHaveLength(1)
   })
 
   it('can leave the form without adding', async () => {
     await openNetwork()
-    fireEvent.click(screen.getByRole('button', { name: 'Novo Contato' }))
+    fireEvent.click(newContact())
 
     fireEvent.click(bySelector('.return-arrow-button'))
 
     expect(screen.getByRole('heading', { name: 'Rede de Apoio' })).toBeInTheDocument()
+    expect(queriesFor('support_contacts', 'insert')).toHaveLength(0)
   })
 
   it.each([
     ['Rua C', 'casa/trabalho'],
     ['', 'uma emergência'],
-  ])('asks a contact with address "%s" for help on WhatsApp', async (address, place) => {
+  ])('asks only the tapped contact, with address "%s", for help on WhatsApp', async (address, place) => {
     const openWindow = vi.fn()
     vi.stubGlobal('open', openWindow)
+    rows = [
+      { id: 'c1', name: 'Carla', phone: '(11) 91111-2222', address },
+      { id: 'c2', name: 'Bia', phone: '11933334444', address: '' },
+    ]
     await openNetwork()
-    await addContact('Carla', '5511911112222', address)
 
-    fireEvent.click(cardOf('Carla').querySelector('.alert')!)
+    fireEvent.click(bySelector('.alert', cardOf('Carla')))
 
+    expect(openWindow).toHaveBeenCalledTimes(1)
     const [url, target] = openWindow.mock.calls[0]
     expect(target).toBe('_blank')
     expect(url).toContain('https://wa.me/5511911112222?text=')
     expect(decodeURIComponent(url)).toContain(`SOS! Estou precisando de ajuda com minha glicemia. Estou em: ${place}.`)
-  })
-
-  it('builds a valid WhatsApp link from a formatted phone', async () => {
-    const openWindow = vi.fn()
-    vi.stubGlobal('open', openWindow)
-    await openNetwork()
-    await addContact('Carla', '(11) 91111-2222')
-
-    fireEvent.click(cardOf('Carla').querySelector('.alert')!)
-
-    expect(openWindow.mock.calls[0][0]).toContain('https://wa.me/5511911112222?')
-  })
-
-  it('starts empty and offers no alert to everyone at once', async () => {
-    await openNetwork()
-
-    expect(cards()).toHaveLength(0)
-    await addContact('Carla', '1')
     expect(screen.queryByRole('button', { name: /ALERTA DE EMERGÊNCIA/ })).not.toBeInTheDocument()
   })
 
-  it('removes contacts until the empty state', async () => {
+  it('promises neither location sharing nor the loss of contacts', async () => {
     await openNetwork()
-    await addContact('Carla', '1')
-    for (const card of cards()) fireEvent.click(card.querySelector('.delete')!)
+    expect(document.body).not.toHaveTextContent(/localização|não ficam salvos/)
 
-    expect(screen.getByText('Você ainda não tem contatos de emergência cadastrados.')).toBeInTheDocument()
+    fireEvent.click(newContact())
+
+    expect(document.body).not.toHaveTextContent(/localização|não ficam salvos/)
   })
 })

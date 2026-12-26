@@ -4,3 +4,5 @@ export interface SupportContact {
   phone: string;
   address: string;
 }
+
+export type NewSupportContact = Omit<SupportContact, "id">;

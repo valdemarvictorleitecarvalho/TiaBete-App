@@ -1,16 +1,24 @@
-import type { SupportContact } from "../@types";
+import { supabase } from "@shared/services/supabase";
+import type { NewSupportContact, SupportContact } from "../@types";
 
-/** In memory and one per screen: contacts are lost when the user leaves it. */
-export function createContactsRepository() {
-  let contacts: SupportContact[] = [];
+// Row level security limits every query to the contacts of the signed-in user,
+// and the owner column is filled by the database.
+const table = () => supabase.from("support_contacts");
+const COLUMNS = "id, name, phone, address";
 
-  return {
-    list: (): SupportContact[] => contacts,
-    add(contact: Omit<SupportContact, "id">) {
-      contacts = [...contacts, { id: Math.random().toString(36).substr(2, 9), ...contact }];
-    },
-    remove(id: string) {
-      contacts = contacts.filter((c) => c.id !== id);
-    },
-  };
+export async function listContacts(): Promise<SupportContact[]> {
+  const { data, error } = await table().select(COLUMNS).order("created_at");
+  if (error) throw error;
+  return data;
+}
+
+export async function addContact(contact: NewSupportContact): Promise<SupportContact> {
+  const { data, error } = await table().insert(contact).select(COLUMNS).single();
+  if (error) throw error;
+  return data;
+}
+
+export async function removeContact(id: string) {
+  const { error } = await table().delete().eq("id", id);
+  if (error) throw error;
 }
